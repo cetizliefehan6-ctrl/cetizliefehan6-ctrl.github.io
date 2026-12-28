@@ -1,107 +1,26 @@
-// The country between two towns, made from what the real road does (maps/yollar.json): where it bends, how it climbs, which side the
-// mountains and the sea lie on, its tunnels, the rivers it crosses and the places on the way. The distance is squeezed into one stretch of
-// land, so the bends and heights keep their order and proportion, not their size. `invented` is used when the data cannot be loaded.
-import { fbm, hill, ridge, smoothstep } from './land.js';
-import { smooth } from './kit.js';
-import { LAND, gentle } from './viraj.js';
-import { RNG, clamp, lerp } from '../util.js';
-import { PLANE, gate } from './seam.js';
+// What the country roads have in common: how the land looks in each region, and how a road grows out of the last street of a town. The stretches themselves are in parca.js.
+import { smoothstep } from './land.js';
+import { clamp, lerp } from '../util.js';
+import { PLANE } from './seam.js';
 
-// Which side the sea is on, for the roads that run along it.
-const COAST = { 'antalya-mersin': 's', 'mugla-antalya': 's', 'canakkale-izmir': 'w', 'istanbul-tekirdag': 's', 'mersin-adana': '', 'rize-trabzon': 'n', 'trabzon-giresun': 'n', 'giresun-ordu': 'n', 'ordu-samsun': 'n', 'samsun-sinop': 'n', 'kocaeli-yalova': 's', 'istanbul-kocaeli': 's', 'bartin-zonguldak': 'n' };
-const LAKE = { 'bitlis-van': 'n', 'van-agri': 'w', 'kocaeli-sakarya': 'n' };
-const LOOK = { // hills, how many trees, share of pines, dryness of the country
+export const LOOK = { // hills, how many trees, share of pines, dryness of the country
   marmara: [26, 0.42, 0.25], ege: [34, 0.34, 0.35], akdeniz: [46, 0.46, 0.7], ic: [16, 0.05, 0.3], karadeniz: [78, 0.85, 0.55], dogu: [84, 0.08, 0.6], guneydogu: [20, 0.05, 0.15],
 };
-const seed = (s) => { let h = 11; for (const c of s) h = (Math.imul(h, 33) + c.charCodeAt(0)) | 0; return Math.abs(h) % 9973; };
+export const seed = (s) => { let h = 11; for (const c of s) h = (Math.imul(h, 33) + c.charCodeAt(0)) | 0; return Math.abs(h) % 9973; };
 
-let known = null;
-export const roadData = () => (known ||= fetch('./maps/yollar.json').then((r) => (r.ok ? r.json() : {})).catch(() => { known = null; return {}; }));
-// `ends`: what lies at the two ends when it is not the edge of the town itself, for example the road one comes from on the way round a town.
-export async function corridor(r, ends = {}) {
-  const D = (await roadData())[r.id], g = async (q, to) => gate(q.id, to.id).catch(() => null), E = { a: ends.a || (await g(r.a, r.b)), b: ends.b || (await g(r.b, r.a)) }, def = D ? real(r, D, E) : invented(r, E); def.joined = E; return def;
-}
 // How much of the ground belongs to the town at the end of the road: all of it on the line, nothing four hundred metres further on.
 const owned = (x) => 1 - smoothstep(24, 430, PLANE - Math.abs(x));
 // The road leaves the line where, and in the direction in which, the road of the town arrives there.
-function square(line, E) {
+export function square(line, E) {
   for (const [k, f] of [['a', 1], ['b', -1]]) { const g = E[k]; if (!g) continue; const L = f > 0 ? line : line.reverse(); while (L.length > 3 && L[1][0] * -f > 1130) L.splice(1, 1); while (L.length > 3 && Math.abs(L[0][0]) > 1130) L.shift(); const n = L[0], t = clamp(g.tan, -1.4, 1.4), z = clamp(n[1] - f * t * 190, -1050, 1050), X = (d) => -f * (PLANE - d), Z = (d) => z + f * t * d; L.unshift([X(-26), Z(-26)], [X(0), Z(0)], [X(60), Z(60)], [X(130), Z(118)]); if (f < 0) line.reverse(); }
 }
 // Lays the ground of both towns over the ends of the map, water included.
-function dress(def, E, roadZ, both) {
+export function dress(def, E, roadZ, both) {
   const f = { a: 1, b: -1 }, at = (x) => (x < 0 ? 'a' : 'b'); for (const k of ['a', 'b']) { const g = E[k]; if (!g) continue; for (const [l0, l1] of g.sea) { const z0 = roadZ(-f[k] * PLANE), lo = Math.min(f[k] * l0, f[k] * l1), hi = Math.max(f[k] * l0, f[k] * l1); if (both[lo + hi > 0 ? 0 : 1]) continue; /* the shore of the road itself is led to the water there */ const far = (l) => (Math.abs(l) > 2690 ? Math.sign(l) * 6000 : l), X = (d) => -f[k] * (PLANE - d), m = Math.min(210, (hi - lo) * 0.7); def.sea.push([[X(-4600), z0 + far(lo)], [X(0), z0 + far(lo)], [X(m * 0.5), z0 + lerp(far(lo), far(hi), 0.12)], [X(m), z0 + lerp(lo, hi, 0.5)], [X(m * 0.5), z0 + lerp(far(lo), far(hi), 0.88)], [X(0), z0 + far(hi)], [X(-4600), z0 + far(hi)]]); } }
   def.ends = (x, z, raw) => { const w = owned(x), k = at(x), g = E[k]; if (w <= 0 || !g) return raw(x, z); const h = g.h(f[k] * (z - roadZ(x))); return w >= 1 ? h : lerp(raw(x, z), h, w); }; def.nodeY = (id) => (id === 'X_a' ? E.a?.y : id === 'X_b' ? E.b?.y : undefined); return def;
 }
 // Distance from the road to the water on one side of one end.
-const wetAt = (g, k, sg) => { const s = (k === 'a' ? 1 : -1) * sg; let d = 1400; for (const [a, b] of g.sea) { if (s > 0 && b > 0) d = Math.min(d, Math.max(a, 26)); if (s < 0 && a < 0) d = Math.min(d, Math.max(-b, 26)); } return d; };
+export const wetAt = (g, k, sg) => { const s = (k === 'a' ? 1 : -1) * sg; let d = 1400; for (const [a, b] of g.sea) { if (s > 0 && b > 0) d = Math.min(d, Math.max(a, 26)); if (s < 0 && a < 0) d = Math.min(d, Math.max(-b, 26)); } return d; };
 // Mountain roads begin and end as the wide road that the town built.
-const legs = (type, P, o) => { if (type === 'highway') return [[type, P, { ...o, hard: true }]]; const i = P.findIndex((p) => p[0] > -1020), j = P.findIndex((p) => p[0] > 1020), h = { ...o, free: true, hard: true }; return [['highway', P.slice(0, i + 1), { ...h, to: 'T_a' }], [type, P.slice(i, j + 1), { ...o, from: 'T_a', to: 'T_b', hard: true }], ['highway', P.slice(j), { ...h, from: 'T_b' }]]; };
-const S = 2932, X = (t) => -1466 + S * t, soft = (v, m) => m * Math.tanh(v / m);
-// A row of values along the road, read at any x.
-const row = (a) => (x) => { const u = clamp((x + 1466) / S, 0, 1) * (a.length - 1), i = Math.min(a.length - 2, Math.floor(u)), f = u - i, g = f * f * (3 - 2 * f); return lerp(a[i], a[i + 1], g); };
-function real(r, D, J = {}) {
-  const s = seed(r.id), rng = new RNG(s + 3), A = LOOK[r.a.r], E = LOOK[r.b.r], mix = (x) => smoothstep(-900, 900, x), o1 = s * 0.37, motor = r.k !== 'd', main = motor ? 'highway' : 'rural', k = S / D.l, M = D.h.length;
-  // The line: the real offsets at the real scale, with the bends of winding stretches in between.
-  const line = [], n = D.z.length - 1, lim = motor ? 860 : 980; for (let i = 0; i <= n; i++) { const x = X(i / n), z = soft(D.z[i] * k, lim); line.push([x, z]); if (i < n) { const w = clamp(D.w[i] - 1.12, 0, 1.4), z2 = soft(D.z[i + 1] * k, lim), sd = (i + s) % 2 ? 1 : -1; if (w > 0.1 && i && i < n - 1) for (const q of motor ? [0.5] : [0.33, 0.67]) line.push([x + (S / n) * q, lerp(z, z2, q) + sd * (q < 0.6 ? 1 : -1) * w * (motor ? 62 : 74)]); } }
-  // Both ends leave the square straight.
-  line[0][1] = line[1][1] * 0.4 + line[0][1] * 0.6; line.splice(1, 0, [-1300, lerp(line[0][1], line[1][1], 0.35)]); { const l = line.length; line[l - 1][1] = line[l - 2][1] * 0.4 + line[l - 1][1] * 0.6; line.splice(l - 1, 0, [1300, lerp(line[l - 1][1], line[l - 2][1], 0.35)]); } square(line, J);
-  const st = D.b.find((b) => b[0] === '1915 Çanakkale Köprüsü'), xs = st ? X(st[1]) : null; // a strait that the road crosses on a great bridge, in a straight line
-  if (st) { const l = line.filter((p) => Math.abs(p[0] - xs) > 440), m = line.filter((p) => Math.abs(p[0] - xs) <= 440).reduce((q, p, i, a) => q + p[1] / a.length, 0); l.push([xs - 380, m], [xs - 130, m], [xs + 130, m], [xs + 380, m]); l.sort((a, b) => a[0] - b[0]); line.splice(0, line.length, ...l); }
-  const P = gentle(smooth(line), LAND[main], 74), roadZ = (x) => { if (x <= P[0][0]) return P[0][1]; let lo = 0, hi = P.length - 1; if (x >= P[hi][0]) return P[hi][1]; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (P[m][0] <= x) lo = m; else hi = m; } return lerp(P[lo][1], P[hi][1], clamp((x - P[lo][0]) / (P[hi][0] - P[lo][0] || 1), 0, 1)); };
-  // The shore on each side: as far from the road as it really is.
-  const sea = [], edge = [1, -1].map((sg, j) => { const d = D.s.map((q, i) => { const a = q[j], b = q[1 - j]; if (!a || a > 5 || (b && b < a)) return 1100; return Math.min(1100, 100 + a * k * 0.8 + 16 * Math.sin(i * 2.1 + s)); }), near = d.filter((v) => v < 700).length; if (near < 3 || st) return null; for (let i = 1; i < M; i++) d[i] = Math.min(d[i], d[i - 1] + 115); for (let i = M - 2; i >= 0; i--) d[i] = Math.min(d[i], d[i + 1] + 115); const f0 = row(d.map((v, i) => Math.min(v, ((d[Math.max(0, i - 1)] + d[Math.min(M - 1, i + 1)]) / 2) * 1.2))), wa = J.a ? wetAt(J.a, 'a', sg) : 0, wb = J.b ? wetAt(J.b, 'b', sg) : 0, f = (x) => { const e = x < 0 ? wa : wb, w = owned(x); return e && w > 0 ? lerp(f0(x), e, w) : f0(x); }, pts = []; for (let x = -6000; x <= 6000; x += x > -1700 && x < 1700 ? 65 : 700) pts.push([x, roadZ(x) + sg * (f(x) + 13 * Math.sin(x / 97 + s * 2) + 9 * Math.sin(x / 41 + s))]); sea.push([...pts, [6000, sg * 6000], [-6000, sg * 6000]]); return f; });
-  if (st) { const l = [], q = []; for (let z = -6000; z <= 6000; z += Math.abs(z) < 1700 ? 80 : 700) { l.push([xs - 235 + 26 * Math.sin(z / 210), z]); q.push([xs + 235 + 24 * Math.sin(z / 170 + 2), z]); } sea.push([...l, ...q.reverse()]); }
-  const room = (x, j) => (edge[j] ? Math.min(edge[j](x - 200), edge[j](x), edge[j](x + 200)) : 1e4), free = (x) => (room(x, 0) >= 470 ? (room(x, 1) >= 470 ? 0 : 1) : room(x, 1) >= 470 ? -1 : null); // the side away from the water
-  // Tunnels: the two that matter most, at their place and with their share of the way.
-  const tun = []; for (const [nm, t, m] of D.t) { const x = X(t), half = clamp((m / 1000) * k * 0.5, 34, 190); if (Math.abs(x) > 1080 - half || tun.length > 1 || tun.some((q) => Math.abs(q.x - x) < q.half + half + 420)) continue; tun.push({ n: nm, x, half, m, z: roadZ(x) }); }
-  // Rivers, where they do not meet a tunnel or the strait.
-  const rivers = [], rv = []; for (const [nm, t, km] of D.r) { const x = X(t); if (Math.abs(x) > 1150 || tun.some((q) => Math.abs(q.x - x) < q.half + 230) || rv.some((q) => Math.abs(q.x - x) < 420) || (st && Math.abs(x - xs) < 520)) continue; const w = km > 500 ? 32 : km > 150 ? 22 : 13, a = roadZ(x), c = rng.range(-90, 90); rv.push({ n: nm, x, w }); rivers.push({ w, pts: [[x + c * 2.4, -3000], [x + c * 1.7, a - 1100], [x - c * 0.7, a - 420], [x, a], [x + c * 0.8, a + 420], [x - c * 1.2, a + 1100], [x - c * 2, 3000]] }); }
-  // Heights: the climb of the real road, as steep as a road may be.
-  const lo = Math.min(...D.h), hi = Math.max(...D.h), step = S / (M - 1), g = step * (motor ? 0.043 : 0.07), y = D.h.map((h) => 14 + (h - lo) * Math.min(0.15, 185 / Math.max(1, hi - lo))), cap = y.map((_, i) => { const x = X(i / (M - 1)); let c = 1e9; for (const q of rv) c = Math.min(c, 17 + 0.055 * Math.abs(x - q.x)); if (st) c = Math.min(c, 15 + 0.05 * Math.max(0, Math.abs(x - xs) - 300)); edge.forEach((f) => { if (f) c = Math.min(c, 11 + Math.max(0, f(x) - 70) * 0.16); }); return c; });
-  for (let i = 0; i < M; i++) y[i] = Math.min(y[i], cap[i]); const up = y.slice(), dn = y.slice(); for (let i = 1; i < M; i++) { up[i] = Math.min(up[i], up[i - 1] + g); } for (let i = M - 2; i >= 0; i--) up[i] = Math.min(up[i], up[i + 1] + g); for (let i = 1; i < M; i++) dn[i] = Math.max(dn[i], dn[i - 1] - g); for (let i = M - 2; i >= 0; i--) dn[i] = Math.max(dn[i], dn[i + 1] - g); const H = row(y.map((_, i) => Math.min(cap[i] + 4, up[i] * 0.6 + dn[i] * 0.4)));
-  // What rises or falls beside the road, right and left.
-  const big = (v) => (v > 0 ? 165 * (1 - Math.exp(-v / 520)) : 26 * (Math.exp(v / 160) - 1)), side = D.m.map((l) => row(l.map((v, i) => (big(l[Math.max(0, i - 1)]) + 2 * big(v) + big(l[Math.min(M - 1, i + 1)])) / 4))), wild = clamp((Math.max(...D.m.flat()) - 60) / 700, 0, 1);
-  // The places on the way that have a name: two of them stand beside the road, the others are on the signs.
-  const ends = new Set([r.a.n, r.b.n]), places = D.p.filter(([nm, t]) => t > 0.07 && t < 0.93 && !ends.has(nm)), taken = [], rank = (q) => Math.log10((q[2] || 3000) + 10) - Math.abs(Math.abs(q[1] - 0.5) - 0.23) * 2; const ok = (x) => Math.abs(x) < 1010 && tun.every((q) => Math.abs(q.x - x) > q.half + (motor ? 330 : 220)) && rv.every((q) => Math.abs(q.x - x) > (motor ? 270 : 220) + q.w) && (!st || Math.abs(x - xs) > 560) && taken.every((q) => Math.abs(q.x - x) > 620) && Math.abs(roadZ(x)) < 1050 && free(x) !== null && (motor || free(x) === 0);
-  for (const q of [...places].sort((a, b) => rank(b) - rank(a))) { if (taken.length > 1) break; for (const o of [0, 90, -90, 180, -180, 260, -260]) if (ok(X(q[1]) + o)) { taken.push({ n: q[0], pop: q[2], x: X(q[1]) + o }); break; } } for (let i = 0; taken.length < 1 && i < 40; i++) { const x = rng.range(-950, 950); if (ok(x)) taken.push({ n: '', pop: 900, x }); }
-  const V = taken.sort((a, b) => a.x - b.x).map((q, i) => { const x = q.x, sd = free(x) || (side[0](x) < side[1](x) ? 1 : -1), z = roadZ(x) + (motor ? sd * 235 : 0); return { id: `koy${i}`, n: q.n ? [q.n, q.n] : ['Village', 'Köy'], style: 'tasra', fl: q.pop > 90000 ? [3, 6] : q.pop > 15000 ? [2, 4] : [1, 2], pal: r.a.r === 'guneydogu' || r.a.r === 'dogu' ? 'mud' : 'white', trees: 0.5, rural: !motor, poly: [[x - 190, z - 120], [x + 190, z - 130], [x + 200, z + 120], [x - 180, z + 130]], c: [x, z], sd }; });
-  const inV = (x, z) => { let d = 1e9; for (const v of V) d = Math.min(d, Math.max(Math.abs(x - v.c[0]) - 200, Math.abs(z - v.c[1]) - 130)); return d; };
-  const relief = (x, z) => { const zr = roadZ(x), e = z - zr, d = Math.abs(e), f = smoothstep(motor ? 46 : 26, 560, d) * smoothstep(-10, 190, inV(x, z)), sh = e > 0 ? side[0](x) : side[1](x), h = H(x), up2 = sh > 0 ? sh * (0.5 + 1.05 * ridge(x / 560 + o1, z / 560, 4)) : sh; return Math.max(3.2, h + 5 * fbm(x / 300 + o1, z / 300, 3) * (0.3 + 0.7 * smoothstep(20, 160, d)) + f * (up2 + (10 + 34 * wild) * fbm(x / 420 + o1 * 2, z / 420, 3))); };
-  const at = (x) => [x, roadZ(x)], km = (x) => Math.round(((x + 1466) / S) * r.km), names = [], hang = {}, deck = []; if (st) { deck.push({ a: at(xs - 285), b: at(xs + 285), y: 27, name: 'k0' }); hang.k0 = { tower: 52, half: 178, col: [0.42, 0.028, 0.02] }; }
-  // Boards beside the road, for both directions: [x, lines, look, what kind of board].
-  const kind = motor && r.k === 'o' ? 'motor' : 'state', board = []; for (const v of V) if (v.n[0] !== 'Village') board.push({ x: v.c[0], off: 330, lines: [v.n[1]], kind, big: true }); for (const q of tun) if (q.n) board.push({ x: q.x, off: q.half + 95, lines: [q.n, ...(q.n === 'Zigana Tüneli' ? ['14,5 km'] : [])], kind }); for (const q of rv) board.push({ x: q.x, off: q.w / 2 + 34, lines: [q.n], kind: 'state', small: true }); if (st) board.push({ x: xs, off: 400, lines: ['1915 Çanakkale', 'Köprüsü'], kind });
-  { const i = D.h.indexOf(hi), x = clamp(X(i / (M - 1)), -1150, 1150); if (hi > 1150 && hi - lo > 300 && tun.every((q) => Math.abs(q.x - x) > q.half + 60)) board.push({ x, off: 0, lines: [`Rakım ${hi.toLocaleString('tr-TR')} m`], kind: 'white', small: true }); }
-  for (const q of places) if (!V.some((v) => v.n[1] === q[0]) && Math.abs(X(q[1])) < 1200 && board.every((b) => Math.abs(b.x - X(q[1])) > 260) && names.length < 5) { names.push(q[0]); board.push({ x: X(q[1]), off: 0, lines: [q[0]], kind }); }
-  const spot = (a, b, m) => { for (let i = 0; i < 60; i++) { const x = rng.range(a, b); if (tun.every((q) => Math.abs(q.x - x) > q.half + 150) && rv.every((q) => Math.abs(q.x - x) > 130) && (!st || Math.abs(x - xs) > 420) && V.every((v) => Math.abs(v.c[0] - x) > m)) return x; } return (a + b) / 2; }, rest = spot(-700, 700, 300), sr = free(rest) || (s % 2 ? 1 : -1), gas = clamp((V[V.length - 1]?.c[0] ?? 300) + 330, -1100, 1150), ref = D.ref.filter((q) => (r.k === 'o' ? q[0][0] === 'O' : true))[0]?.[0] || D.ref[0]?.[0];
-  return dress({
-    id: `yol:${r.id}`, city: s, road: r, km: r.km, main, n: [`${r.a.n} – ${r.b.n}`, `${r.a.n} – ${r.b.n}`], sea, rivers, beach: [6, 60, 0.13], rim: 24 + 60 * wild, quarters: V, relief, palms: ['akdeniz', 'ege'].includes(r.a.r) && ['akdeniz', 'ege'].includes(r.b.r), solar: ['akdeniz', 'ege', 'guneydogu'].includes(r.a.r), pine: lerp(A[2], E[2], 0.5), trees: 0.03, board, kmAt: km, ref,
-    horizon: (x, z) => (20 + 90 * wild) * smoothstep(1500, 3600, Math.max(Math.abs(x), Math.abs(z))) * ridge(x / 1500 + o1, z / 1500, 4), forest: (x, z) => lerp(A[1], E[1], mix(x)) * (0.35 + 0.9 * smoothstep(-0.25, 0.35, fbm(x / 260 + 4, z / 260 + o1, 3))),
-    spur: tun.length ? (x, z) => { let h = 0; for (const q of tun) h = Math.max(h, 42 * smoothstep(q.half + 70, q.half - 52, Math.abs(x - q.x)) * smoothstep(300, 105, Math.abs(z - roadZ(x)))); if (h > 0 && edge.some(Boolean)) { const e = z - roadZ(x), f = edge[e > 0 ? 0 : 1]; if (f) h *= smoothstep(4, 50, f(x) - Math.abs(e)); } return h; } : null,
-    exits: { [r.a.id]: { at: line[0], node: 'X_a', from: r.b.id, to: [r.a.id], road: ref }, [r.b.id]: { at: line[line.length - 1], node: 'X_b', from: r.a.id, to: [r.b.id], road: ref } },
-    roads: () => [...legs(main, P, { free: motor, from: 'X_a', to: 'X_b', ...(deck.length ? { deck } : {}) }), ...(motor ? V : []).flatMap((v) => { const [x, z] = v.c, zr = roadZ(x), a = v.sd; return [['rural', [[x, zr], [x + 14, zr + a * 70], [x + 4, zr + a * 150], [x, z + a * 100]], { ramp: true }], ['street', [[x - 150, z - a * 40], [x - 60, z - a * 30], [x + 60, z - a * 40], [x + 150, z - a * 30]], { q: 1 }], ['street', [[x - 150, z + a * 60], [x, z + a * 66], [x + 150, z + a * 60]], { q: 1 }], ['street', [[x - 120, z - a * 60], [x - 118, z + a * 90]], { q: 1 }], ['street', [[x + 122, z - a * 60], [x + 120, z + a * 90]], { q: 1 }]]; })],
-    lots: [{ kind: 'rest', at: [rest, roadZ(rest) + sr * 900], w: 92, d: 44, on: [main] }, { kind: 'gas', at: [gas, roadZ(gas)], w: 40, d: 36, on: [main] }],
-    landmarks: V.map((v) => ({ k: 'mescit', at: [v.c[0] + 40, v.c[1] + v.sd * 14], yaw: 2.6, size: [16, 18] })), hang, climate: r,
-  }, J, roadZ, edge.map(Boolean));
-}
-
-function invented(r, J = {}) {
-  const s = seed(r.id), rng = new RNG(s + 3), A = LOOK[r.a.region ?? r.a.r], D = LOOK[r.b.region ?? r.b.r], mount = r.k === 'd', coast = COAST[r.id] || COAST[`${r.b.id}-${r.a.id}`] || LAKE[r.id] || LAKE[`${r.b.id}-${r.a.id}`] || '', H = Math.max(A[0], D[0]) * (mount ? 1.25 : 1), mix = (x) => smoothstep(-900, 900, x), o1 = s * 0.37, main = mount ? 'rural' : 'highway';
-  // The road crosses the square from west to east and swings on the way; mountain roads climb in long bends.
-  const n = mount ? 9 : 6, amp = mount ? 620 : coast ? 160 : 520, z0 = coast === 'n' ? -80 : coast === 's' ? 60 : 0, line = [[-1466, z0 + rng.range(-120, 120)], [-1290, z0 + rng.range(-120, 120)]]; for (let k = 1; k < n; k++) line.push([-1290 + (k * 2580) / n + rng.range(-60, 60), z0 + (k % 2 ? 1 : -1) * amp * rng.range(0.45, 1) * (rng.chance(0.85) ? 1 : -0.4)]); line.push([1290, z0 + rng.range(-120, 120)], [1466, z0 + rng.range(-120, 120)]); if (coast === 'w') line.forEach((p) => { p[1] *= 0.6; }); square(line, J); const P = gentle(smooth(line), LAND[main], 74);
-  const roadZ = (x) => { if (x <= P[0][0]) return P[0][1]; let lo = 0, hi = P.length - 1; if (x >= P[hi][0]) return P[hi][1]; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (P[m][0] <= x) lo = m; else hi = m; } return lerp(P[lo][1], P[hi][1], clamp((x - P[lo][0]) / (P[hi][0] - P[lo][0] || 1), 0, 1)); };
-  const sgn = coast === 'n' ? -1 : 1, sea = []; if (coast) { const Q = []; for (let x = -6000; x <= 6000; x += x > -1700 && x < 1700 ? 130 : 700) Q.push([x, roadZ(clamp(x, -1466, 1466)) + sgn * (120 + 46 * Math.sin(x / 260 + s) + 34 * Math.sin(x / 97 + s * 2))]); sea.push([...Q, [6000, sgn * 6000], [-6000, sgn * 6000]]); }
-  const rx = rng.range(-500, 500), river = !coast && rng.chance(0.75) ? [{ pts: [[rx - 160, -3000], [rx - 90, -1500], [rx + 70, -700], [rx - 30, 0], [rx + 110, 700], [rx + 10, 1500], [rx + 90, 3000]], w: rng.range(16, 30) }] : [];
-  // Two villages beside the road and one or two service areas.
-  const V = [rng.range(-900, -500), rng.range(420, 900)].map((x, i) => { const sd = coast ? -sgn : i ? 1 : -1, z = roadZ(x) + (mount ? 0 : sd * 235); return { id: `koy${i}`, n: ['Village', 'Köy'], style: 'tasra', fl: [1, 2], pal: r.a.r === 'guneydogu' || r.a.r === 'dogu' ? 'mud' : 'white', trees: 0.5, rural: mount, poly: [[x - 190, z - 120], [x + 190, z - 130], [x + 200, z + 120], [x - 180, z + 130]], c: [x, z], sd }; });
-  const relief = (x, z) => { const h = lerp(A[0], D[0], mix(x)) / Math.max(A[0], D[0]), d = Math.abs(z - roadZ(clamp(x, -1466, 1466))), off = mount ? smoothstep(20, 420, d) * 0.75 + 0.25 : smoothstep(60, 520, d) * 0.85 + 0.15; return 13 + 7 * fbm(x / 400 + o1, z / 400, 3) + H * h * off * (0.35 + 1.5 * ridge(x / 640 + o1, z / 640, 4)) + (mount ? 46 * fbm(x / 520 + o1 * 2, z / 520, 3) + 30 : 0) + (r.k !== 'd' && H > 30 ? hill(x, z, tun[0], tun[1], 58, 95, 190) : 0); };
-  const tx = rng.range(-150, 150), tun = [tx, roadZ(tx)], names = [r.a, r.b];
-  return dress({
-    id: `yol:${r.id}`, city: s, road: r, km: r.km, main, n: [`${names[0].n} – ${names[1].n}`, `${names[0].n} – ${names[1].n}`], sea, rivers: river, beach: [6, 60, 0.13], rim: 30 + H * 0.7, quarters: V, relief, palms: ['akdeniz', 'ege'].includes(r.a.r) && ['akdeniz', 'ege'].includes(r.b.r), solar: ['akdeniz', 'ege', 'guneydogu'].includes(r.a.r), pine: lerp(A[2], D[2], 0.5), trees: 0.03,
-    horizon: (x, z) => H * 0.9 * smoothstep(1500, 3600, Math.max(Math.abs(x), Math.abs(z))) * ridge(x / 1500 + o1, z / 1500, 4), forest: (x, z) => lerp(A[1], D[1], mix(x)) * (0.35 + 0.9 * smoothstep(-0.25, 0.35, fbm(x / 260 + 4, z / 260 + o1, 3))),
-    spur: H > 30 && !mount ? (x, z) => 40 * Math.exp(-(((x - tun[0]) / 60) ** 2)) * smoothstep(330, 120, Math.abs(z - tun[1])) : null,
-    exits: { [r.a.id]: { at: line[0], node: 'X_a', from: r.b.id, to: [r.a.id] }, [r.b.id]: { at: line[line.length - 1], node: 'X_b', from: r.a.id, to: [r.b.id] } },
-    roads: () => [...legs(main, P, { free: !mount, from: 'X_a', to: 'X_b' }), ...(mount ? [] : V).flatMap((v, i) => { const [x, z] = v.c, zr = roadZ(x), a = v.sd; return [['rural', [[x, zr], [x + 14, zr + a * 70], [x + 4, zr + a * 150], [x, z + a * 100]], { ramp: true }], ['street', [[x - 150, z - a * 40], [x - 60, z - a * 30], [x + 60, z - a * 40], [x + 150, z - a * 30]], { q: 1 }], ['street', [[x - 150, z + a * 60], [x, z + a * 66], [x + 150, z + a * 60]], { q: 1 }], ['street', [[x - 120, z - a * 60], [x - 118, z + a * 90]], { q: 1 }], ['street', [[x + 122, z - a * 60], [x + 120, z + a * 90]], { q: 1 }]]; })],
-    lots: [{ kind: 'rest', at: [rng.range(-260, 120), z0 + (coast ? -sgn : 1) * 900], w: 92, d: 44, on: [main] }, { kind: 'gas', at: [V[1].c[0] + 330, V[1].c[1]], w: 40, d: 36, on: [main] }],
-    landmarks: V.map((v) => ({ k: 'mescit', at: [v.c[0] + 40, v.c[1] + v.sd * 14], yaw: 2.6, size: [16, 18] })), hang: {}, climate: r,
-  }, J, roadZ, [coast && sgn > 0, coast && sgn < 0]);
-}
+// Only at a town: `first` and `last` say at which ends there is one.
+export const legs = (type, P, o, first = true, last = true) => { if (type === 'highway' || (!first && !last)) return [[type, P, { ...o, hard: true }]]; const i = first ? P.findIndex((p) => p[0] > -1020) : 0, j = last ? P.findIndex((p) => p[0] > 1020) : P.length - 1, h = { ...o, free: true, hard: true }; return [...(first ? [['highway', P.slice(0, i + 1), { ...h, to: 'T_a' }]] : []), [type, P.slice(i, j + 1), { ...o, ...(first ? { from: 'T_a' } : {}), ...(last ? { to: 'T_b' } : {}), hard: true }], ...(last ? [['highway', P.slice(j), { ...h, from: 'T_b' }]] : [])]; };

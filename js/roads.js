@@ -45,7 +45,7 @@ for (let i = 0; i < 7; i++) if (i !== 3) ROUTES.push(['street', GX.map((_, j) =>
 for (let j = 0; j < 5; j++) ROUTES.push(['street', RX.map((_, i) => `r_${i}_${j}`)]);
 for (let i = 0; i < 4; i++) ROUTES.push(['street', RZ.map((_, j) => `r_${i}_${j}`)]);
 // The way out to the rest of the country. It comes last, so that the numbers of the other roads stay what they were.
-NODES.X_antalya = HOME.exits.antalya.at; ROUTES.push(['highway', ['FE', [1240, -6], [1350, -2], 'X_antalya']]);
+NODES.X_antalya = HOME.exits.antalya_serik.at; ROUTES.push(['highway', ['FE', [1240, -6], [1350, -2], 'X_antalya']]);
 
 export class Network {
   // `whole` builds the net at once; without it the steps are taken one by one.

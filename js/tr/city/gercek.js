@@ -1,8 +1,9 @@
 // Towns drawn from the real map: the main roads, the shore, the rivers and the height of the land come from open data, squeezed towards the centre so that a whole town fits.
-// Data: maps/il-<first letter>.json, made from OpenStreetMap (ODbL, through Overture Maps) and open terrain tiles. What stands in the streets is still built by the game.
+// Data: maps/il-*.json, made from OpenStreetMap (ODbL, through Overture Maps) and open terrain tiles. What stands in the streets is still built by the game.
 import { fbm, hill, reachNow, smoothstep } from '../land.js';
 import { inside, segDist } from '../kit.js';
 import { BY } from '../atlas.js';
+import { ILDOSYA } from '../agveri.js';
 import { clamp, lerp } from '../../util.js';
 import { town } from '../plan.js';
 import { TOWNS } from './genel.js';
@@ -16,9 +17,13 @@ const OLD = { marmara: 'eski', ege: 'eski', akdeniz: 'eski', ic: 'eski', karaden
 const GRID = { eski: [88, 78, 11], tas: [90, 80, 11], bazalt: [90, 80, 10], is: [106, 94, 4], apart: [112, 98, 6], site: [128, 112, 6], kule: [134, 124, 4], sanayi: [156, 122, 0], tasra: [116, 102, 9] };
 const WORKS = ['Industry', 'Sanayi'];
 
+// On steep ground a road cannot follow every step of the hill. Where it would run in a deep cutting or high above the ground, the hillside is led up or down to it:
+// [x, z, metres] for points on the roads, measured beforehand.
+const eased = (l) => { if (!l?.length) return () => 0; const C = 200, m = new Map(); for (let i = 0; i < l.length; i += 3) { const k = `${Math.floor(l[i] / C)},${Math.floor(l[i + 1] / C)}`; let q = m.get(k); if (!q) m.set(k, q = []); q.push(l[i], l[i + 1], l[i + 2]); } return (x, z) => { const a = Math.floor(x / C), b = Math.floor(z / C); let s = 0, w = 0; for (let i = a - 1; i <= a + 1; i++) for (let j = b - 1; j <= b + 1; j++) { const q = m.get(`${i},${j}`); if (q) for (let k = 0; k < q.length; k += 3) { const d = (q[k] - x) ** 2 + (q[k + 1] - z) ** 2; if (d < 40000) { const e = Math.exp(-d / 7000) * (1 - d / 40000); s += e * q[k + 2]; w += e; } } } return w ? s / Math.max(1, w) : 0; }; };
+
 // `own`: the hand-drawn plan of a big town; its landmarks are kept and stand at their real place.
 export function plan(J, own = null) {
-  const id = J.id, D = TOWNS[id] || { s: 4, L: own.landmarks.filter((l) => l.n) }, me = BY.get(id), s = D.s, near = field(read(J.h1, 10), 1800), far = field(read(J.h2, 4), 6600), sea = J.sea.map(pairs), rivers = J.rivers.map((r) => ({ pts: pairs(r.p), w: r.w, n: r.n })), seed = me.p * 0.7;
+  const id = J.id, D = TOWNS[id] || (own ? { s: 4, L: own.landmarks.filter((l) => l.n) } : { s: 1, L: [] }), me = BY.get(id), s = D.s, near = field(read(J.h1, 10), 1800), far = field(read(J.h2, 4), 6600), sea = J.sea.map(pairs), rivers = J.rivers.map((r) => ({ pts: pairs(r.p), w: r.w, n: r.n })), seed = (me.il ? me.x + me.y : me.p) * 0.7;
   /* ----- free ground: how far a point is from every real road, shore and river ----- */
   const WAY = { highway: 14.5, avenue: 12.5, coast: 11, rural: 8.5, street: 9.5 }, cut = (l, w, close) => l.slice(close ? 0 : 1).map((p, i) => { const a = close ? l[(i || l.length) - 1] : l[i]; return [a[0], a[1], p[0], p[1], w]; }), gap = reachNow([...J.roads.flatMap(([t, p]) => cut(pairs(p), WAY[t] || 10)), ...sea.flatMap((p) => cut(p, 9, true)), ...rivers.flatMap((r) => cut(r.pts, r.w / 2 + 11))], 1560, 12, () => 0), taken = [];
   const fits = (x, z, w, d, yaw) => { const c = Math.cos(yaw), s2 = Math.sin(yaw), n = Math.max(2, Math.ceil(Math.max(w, d) / 13)), R = Math.hypot(w, d) / 2; if (Math.abs(x) > 1380 || Math.abs(z) > 1380 || sea.some((p) => inside(p, x, z)) || taken.some((t) => Math.hypot(t[0] - x, t[1] - z) < (t[2] + R) * 0.86)) return false; for (let i = 0; i <= n; i++) for (let j = 0; j <= n; j++) { const a = (i / n - 0.5) * w, b = (j / n - 0.5) * d; if (gap(x + c * a + s2 * b, z - s2 * a + c * b) < 0.6) return false; } return true; };
@@ -56,7 +61,7 @@ export function plan(J, own = null) {
   /* ----- roads ----- */
   const hang = {}, spans = J.decks.map(([i, ax, az, bx, bz, n, big, len], k) => { const name = `k${k}`; if (big) hang[name] = { tower: 42, half: len * 0.36, ...(k % 2 ? { col: [0.62, 0.66, 0.7] } : {}) }; return { i, a: [ax, az], b: [bx, bz], y: big ? 27 : len > 90 ? 9 : 5.5, name, title: n }; });
   const roads = J.roads.map(([t, p, n], ri) => { const deck = spans.filter((d) => d.i === ri); let nm = n ? [n, n] : t === 'highway' ? ['Ring road', 'Çevre Yolu'] : t === 'coast' ? ['Shore road', 'Sahil Yolu'] : undefined; if (n[0] === '>') { const [to, ref] = n.slice(1).split('|'), v = BY.get(to).n; nm = [`${ref ? `${ref} ` : ''}${v} road`, `${ref ? `${ref} ` : ''}${v} Yolu`]; } return [t, pairs(p), { ramp: true, ...(t === 'highway' ? { free: true } : {}), ...(deck.length ? { deck } : {}), n: nm }]; });
-  const relief = (x, z) => { const m = Math.max(Math.abs(x), Math.abs(z)); let h = m < 1600 ? near(x, z) : m > 1790 ? far(x, z) : lerp(near(x, z), far(x, z), smoothstep(1600, 1790, m)); h += 1.3 * fbm(x / 110 + seed, z / 110, 2) * smoothstep(300, 1100, m); for (const [cx, cz, up, r] of crag) h += hill(x, z, cx, cz, up, r); for (const a of arenas) { const d = Math.hypot(x - a.at[0], z - a.at[1]); if (d < a.R + 70) h = lerp(near(a.at[0], a.at[1]), h, smoothstep(a.R + 8, a.R + 70, d)); } /* a stadium stands on level ground */ return h; };
+  const level = eased(J.yd), relief = (x, z) => { const m = Math.max(Math.abs(x), Math.abs(z)); let h = m < 1600 ? near(x, z) : m > 1790 ? far(x, z) : lerp(near(x, z), far(x, z), smoothstep(1600, 1790, m)); h += level(x, z) + 1.3 * fbm(x / 110 + seed, z / 110, 2) * smoothstep(300, 1100, m); for (const [cx, cz, up, r] of crag) h += hill(x, z, cx, cz, up, r); for (const a of arenas) { const d = Math.hypot(x - a.at[0], z - a.at[1]); if (d < a.R + 70) h = lerp(near(a.at[0], a.at[1]), h, smoothstep(a.R + 8, a.R + 70, d)); } /* a stadium stands on level ground */ return h; };
   // From the nearest street to the gate of each stadium.
   for (const a of arenas) { let b = null, bd = 1e9; for (const s of [1, -1]) { const g = [a.at[0] + Math.cos(a.yaw) * s * (a.w / 2 + 16), a.at[1] - Math.sin(a.yaw) * s * (a.w / 2 + 16)]; for (const [t, l] of roads) { if (t === 'highway') continue; for (let i = 1; i < l.length; i++) for (let k = 0; k <= 4; k++) { const q = [lerp(l[i - 1][0], l[i][0], k / 4), lerp(l[i - 1][1], l[i][1], k / 4)], d = Math.hypot(q[0] - g[0], q[1] - g[1]) + (Math.cos(a.yaw) * s * (q[0] - g[0]) - Math.sin(a.yaw) * s * (q[1] - g[1]) < 0 ? 120 : 0); if (d < bd) { bd = d; b = [q, g]; } } } } if (b && bd < 420 && bd > 24) roads.push(['rural', [b[0], [lerp(b[0][0], b[1][0], 0.5), lerp(b[0][1], b[1][1], 0.5)], b[1]], { ramp: true, open: true, gate: true, n: ['Stadium road', 'Stadyum Yolu'] }]); }
   const wood = WOOD[me.r], hw = ['highway'], away = J.roads.filter((r) => r[0] === 'highway'), pt = (r, f) => { const p = pairs(r[1]); return p[Math.floor(p.length * f)]; };
@@ -67,5 +72,5 @@ export function plan(J, own = null) {
     lots: [...J.gas.map((at) => ({ kind: 'gas', at })), ...(away.length ? [{ kind: 'rest', at: pt(away[Math.min(1, away.length - 1)], 0.5), w: 84, d: 42, on: hw }] : []), { kind: 'dealer', at: J.deal[0] || [420, 200], w: 54, d: 34 }, { kind: 'tune', at: J.deal[1] || [-420, 240], w: 44, d: 30 }, { kind: 'park', at: [60, 40], w: 44, d: 28 }, { kind: 'park', at: [-200, 260], w: 46, d: 28 }],
   });
 }
-// Towns with the same first letter share a file.
-export default async function real(id, own = null) { const r = await fetch(`./maps/il-${id[0]}.json`), d = r.ok ? (await r.json())[id] : null; if (!d) throw new Error(`map ${id} ${r.status}`); return plan(d, own); }
+// Neighbouring provinces share a file.
+export default async function real(id, own = null) { const r = await fetch(`./maps/il-${ILDOSYA[BY.get(id).p]}.json`), d = r.ok ? (await r.json())[id] : null; if (!d) throw new Error(`map ${id} ${r.status}`); return plan(d, own); }

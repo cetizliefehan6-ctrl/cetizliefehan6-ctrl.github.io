@@ -2,8 +2,8 @@
 import { landing } from './land.js';
 import { graphing } from './kit.js';
 import { LAND } from './viraj.js';
-import { corridor } from './corridor.js';
-import { ROADS } from './atlas.js';
+import { DISTRICTS } from './atlas.js';
+import { readId, stretch } from './parca.js';
 import small, { TOWNS } from './city/genel.js';
 import real from './city/gercek.js';
 
@@ -24,15 +24,12 @@ const CITY = {
   samsun: () => import('./city/samsun.js'),
   diyarbakir: () => import('./city/diyarbakir.js'),
   van: () => import('./city/van.js'),
-  mugla: () => import('./city/mugla.js'),
   balikesir: () => import('./city/balikesir.js'),
   sakarya: () => import('./city/sakarya.js'),
   kocaeli: () => import('./city/kocaeli.js'),
 };
-// All towns stand on their real road map (city/gercek.js). The twenty above also have a drawing of their own, which gives the landmarks and is the fallback; the other sixty-one have a short row each.
-export const DRAWN = Object.keys(CITY), SMALL = Object.keys(TOWNS), READY = [...DRAWN, ...SMALL];
-// Muğla keeps its drawing: it shows the old town and Bodrum together, which lie forty kilometres apart.
-const OWN = new Set(['mugla']);
+// All towns stand on their real road map (city/gercek.js). The nineteen above also have a drawing of their own, which gives the landmarks and is the fallback; the other provinces have a short row each, and the districts come from the map alone.
+export const DRAWN = Object.keys(CITY), SMALL = [...Object.keys(TOWNS), ...DISTRICTS.filter((q) => !q.in).map((q) => q.id)], READY = [...DRAWN, ...SMALL];
 // Reads the description and prepares what every builder needs: the land and the road graph.
 // `ends` is what a country road finds at its two ends when that is not the town itself. With `lazy` the last part of the work is left to `finish`, which does it in steps.
 // How far a road of a town may be moved: not into the water, a stadium or a famous place.
@@ -40,6 +37,6 @@ export const roomOf = (def) => { const l = [...(def.arenas || []).map((a) => [a.
 export function* finish(def) { if (def && !def.G) { def.L = yield* landing(def); yield 0; def.G = yield* graphing(def.roads(), null, def.road ? LAND : undefined, def.road ? null : roomOf(def)); } return def; }
 export async function loadMap(id, ends = {}, lazy = false) {
   if (!id || id === 'home') return null; let def;
-  if (id.startsWith('yol:')) { const r = ROADS.find((q) => q.id === id.slice(4)); if (!r) return null; def = await corridor(r, ends); } else { if (CITY[id]) { const own = (await CITY[id]()).default; def = OWN.has(id) ? own : await real(id, own).catch((e) => { console.warn('map', id, e); return own; }); } else if (TOWNS[id]) def = await real(id).catch(() => small(id)); else return null; }
+  if (id.startsWith('yol:')) { const q = readId(id); if (!q) return null; def = await stretch(q.r, q.i, ends); if (!def) return null; } else { if (CITY[id]) { const own = (await CITY[id]()).default; def = await real(id, own).catch((e) => { console.warn('map', id, e); return own; }); } else if (TOWNS[id]) def = await real(id).catch(() => small(id)); else if (SMALL.includes(id)) def = await real(id); else return null; }
   if (!lazy) for (const _ of finish(def)) void _; return def;
 }

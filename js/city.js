@@ -1,4 +1,5 @@
 // Everything built by hand on the land: city blocks, houses, fuel stations, landmarks, street furniture.
+import { BY, total, way } from './tr/atlas.js';
 import { Boards } from './tr/boards.js';
 import { defineStreet, kerbLife } from './tr/sokak.js';
 import * as THREE from 'three';
@@ -218,7 +219,7 @@ export function* buildCity(world) {
     if (l.kind === 'view') { for (let k = 0; k < 9; k++) { const q = P(-l.w / 2 + k * (l.w / 8), l.d / 2 + 1); cb.prop.box(q[0], l.y - 1, q[2], 0.12, 2.1, 0.12, WOOD); } const q0 = P(-l.w / 2, l.d / 2 + 1, 1), q1 = P(l.w / 2, l.d / 2 + 1, 1); cb.prop.bar(q0, q1, 0.1, 0.14, WOOD); cb.prop.bar([q0[0], q0[1] - 0.5, q0[2]], [q1[0], q1[1] - 0.5, q1[2]], 0.08, 0.12, WOOD); phys.box(...P(0, l.d / 2 + 1, 0.5), l.w, 1.4, 0.3, l.yaw); }
   }
   { // Over the way out to the country: what lies at the end of it.
-    const e = net.nodes.get('X_antalya').edges[0], end = e.end ? 1 : -1, E = e.e, g = new Boards(1024, 1024), hw = E.spec.w / 2, S = (d, off) => net.at(E, e.end ? E.len - d : d, off * end, {}), side = S(240, hw + 1.8), mid = S(240, hw * 0.5), inn = S(240, 1.5), tx = side.tx * end, tz = side.tz * end, yaw = Math.atan2(-tx, -tz), w = 6.8, l = [['Antalya', '58'], ['Konya', '326'], ['İzmir', '517']], h = 4;
+    const e = net.nodes.get('X_antalya').edges[0], end = e.end ? 1 : -1, E = e.e, g = new Boards(1024, 1024), hw = E.spec.w / 2, S = (d, off) => net.at(E, e.end ? E.len - d : d, off * end, {}), side = S(240, hw + 1.8), mid = S(240, hw * 0.5), inn = S(240, 1.5), tx = side.tx * end, tz = side.tz * end, yaw = Math.atan2(-tx, -tz), w = 6.8, l = ['antalya_serik', 'antalya', 'konya'].map((t) => [BY.get(t).n, String(total(way('meridian', t)).km)]), h = 4;
     late.bar([side.x, side.y - 1, side.z], [side.x, side.y + 9.6, side.z], 0.34, 0.34, STEEL); for (const y of [6.3, 8.9]) late.bar([side.x, side.y + y, side.z], [inn.x, inn.y + y, inn.z], 0.24, 0.24, STEEL); g.put(mid.x - tx * 0.3, mid.y + 5.7, mid.z - tz * 0.3, yaw, w, h, g.draw(l, 'state', 1024, h / w, 'TÜRKİYE')); g.flush(world); props.solid(side.x, side.y, side.z, 0.25, 8);
   }
   yield 0.76; buildZones(world, cb, lotAsphalt); yield 0.77; buildIndustry(world, cb.prop); yield 0.78; buildAuto(world, cb.prop); yield 0.79; buildMarina(world, cb.prop); yield 0.8; for (const _ of new Raceway(world).steps()) { void _; yield 0.81; } terrain.special = (x, z) => world.raceway.surface(x, z);

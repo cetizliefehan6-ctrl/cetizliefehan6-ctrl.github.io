@@ -36,11 +36,11 @@ const R = {
 const lonOf = (x) => 25.502 + x * 0.012866, latOf = (y) => (42.299 - y * 0.010003) * 0.017453, cache = new Map();
 // Where the weather is asked for: a town, a road between two towns (half of each) or the present map. A winter storm on a pass is met at the height of the pass.
 export function spot(id = MAP.id) {
-  if (!id || id === 'home') id = 'meridian'; if (cache.has(id)) return cache.get(id); let o; const road = id.startsWith?.('yol:') && MAP.cur?.road?.id === id.slice(4) ? MAP.cur.road : null;
-  if (road) return roadSpot(road);
+  if (!id || id === 'home') id = 'meridian'; if (cache.has(id)) return cache.get(id); let o; const road = id.startsWith?.('yol:') && MAP.cur?.id === id ? MAP.cur.road : null;
+  if (road) return roadSpot(road, MAP.cur);
   const q = BY.get(id) || BY.get('meridian'), k = q.id === 'meridian' ? R.home : R[q.r]; let h = 7; for (const c of q.id) h = (h * 31 + c.charCodeAt(0)) % 997; o = { id: q.id, r: q.r, a: k, b: k, k, x: q.x, y: q.y, alt: q.alt, seed: h }; cache.set(id, o); return o;
 }
-export function roadSpot(road) { const a = spot(road.a.id), b = spot(road.b.id); return { id: `yol:${road.id}`, r: road.a.r, a: a.k, b: b.k, x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, alt: Math.max(road.a.alt, road.b.alt, (road.a.alt + road.b.alt) / 2 + (road.k === 'd' ? 250 : 0)), seed: (a.seed + b.seed) % 997 }; }
+export function roadSpot(road, def = null) { const a = spot(road.a.id), b = spot(road.b.id), t = def?.secs ? (def.sec + 0.5) / def.secs : 0.5; return { id: `yol:${road.id}`, r: road.a.r, a: a.k, b: b.k, x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, alt: def?.alt ?? Math.max(road.a.alt, road.b.alt, road.top || 0), seed: (a.seed + b.seed) % 997 }; }
 // How warm or cold the place is against the coast in winter: decides how early leaves turn and fall.
 export const chill = (p) => clamp((9 - month(p, 't', 15)) / 18, -0.2, 1);
 const month = (p, key, doy) => { const m = (((doy - 15) / 30.44) % 12 + 12) % 12, i = Math.floor(m), f = m - i, j = (i + 1) % 12, v = (k) => lerp(k[key][i], k[key][j], f); return (v(p.a) + v(p.b)) / 2; };

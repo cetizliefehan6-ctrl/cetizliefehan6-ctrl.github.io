@@ -3,7 +3,7 @@
 export const MAP = { cur: null, id: 'home' };
 export const useMap = (def) => { MAP.cur = def; MAP.id = def?.id || 'home'; return def; };
 // The home city has no description of its own; this is what the country needs to know about it.
-export const HOME = { id: 'meridian', exits: { antalya: { at: [1466, 0], node: 'X_antalya', to: ['antalya'], from: 'meridian' } } };
+export const HOME = { id: 'meridian', exits: { antalya_serik: { at: [1466, 0], node: 'X_antalya', to: ['antalya_serik'], from: 'meridian' } } };
 export const exitsNow = () => (MAP.cur || HOME).exits || {};
 // Places of the home city keep their positions while another map is loaded, but far outside it, so nothing there is ever near the player.
 export const AWAY = 60000;

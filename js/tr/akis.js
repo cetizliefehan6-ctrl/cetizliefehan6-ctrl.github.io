@@ -3,8 +3,9 @@
 // map's coordinates. Nothing is loaded, nothing stands still.
 import * as THREE from 'three';
 import { MAP, HOME, exitsNow, useMap } from './active.js';
-import { PLANE, crossing, gate, inverse, joint } from './seam.js';
-import { BY, ROADS, other, roadOf, way } from './atlas.js';
+import { PLANE, crossing, inverse, joint } from './seam.js';
+import { firstFrom, gate, pieceId, pieces, readId, turnOff } from './parca.js';
+import { BY, other, roadOf, shared, way } from './atlas.js';
 import { SMALL, finish, loadMap } from './maps.js';
 import { dryness } from './far.js';
 import { World } from '../world.js';
@@ -30,9 +31,13 @@ export class Flow {
   doors() { const w = this.g.world; if (w.doors) return w.doors; const l = []; for (const [k, x] of Object.entries(exitsNow())) { const c = crossing(w.net, x); if (c) l.push({ key: k, x, c }); } return (w.doors = l); }
   // The map behind a door, as { id, ends }.
   behind(d) {
-    const t = this.tr, r = MAP.cur?.road, dest = t.d.dest; if (!r) { const here = t.here, to = d.x.to || [d.key], l = dest ? way(here, dest) : [], q = l[0] && to.includes(other(l[0], BY.get(here)).id) ? l[0] : roadOf(here, to[0]); return q && { id: `yol:${q.id}`, road: q, from: here }; }
-    // At the end of a country road: the town, the road one came round it on, or the road that goes on round a small town.
-    const past = MAP.cur.past?.[d.key]; if (past) return { id: `yol:${past}`, road: ROADS.find((q) => q.id === past), from: d.key }; const on = dest && dest !== d.key && t.d.round !== false && SMALL.includes(d.key) ? way(d.key, dest)[0] : null; if (on && on !== r) return { id: `yol:${on.id}`, road: on, from: d.key, past: { [d.key]: r.id }, round: other(r, BY.get(d.key)).id }; return { id: d.key === 'meridian' ? 'home' : d.key, from: '' };
+    const t = this.tr, r = MAP.cur?.road, dest = t.d.dest; if (!r) { const here = t.here, to = d.x.to || [d.key], l = dest ? way(here, dest) : [], q = l[0] && to.includes(other(l[0], BY.get(here)).id) ? l[0] : roadOf(here, to[0]); return q && { id: firstFrom(q, here), road: q, from: here }; }
+    // At the end of a stretch: back onto the road one turned off from, onto the road that leads past a town, the next stretch of the same road, or into the town.
+    const past = MAP.cur.past?.[d.key]; if (past) return { id: past, road: readId(past).r, from: d.key };
+    const on = dest && dest !== d.key && t.d.round !== false && BY.get(dest)?.in?.id !== d.key ? way(d.key, dest)[0] : null, c = on && on !== r ? shared(r, on) : null, sec = MAP.cur.sec, left = r.b.id === d.key ? pieces(r) - 1 - sec : sec, old = { past: { [d.key]: pieceId(r, sec) }, round: other(r, BY.get(d.key)).id };
+    if (c?.i && c.i === left) return { id: pieceId(on, on.a.id === d.key ? c.j : pieces(on) - 1 - c.j), road: on, from: d.key, ...old, join: { r, sec } };
+    if (d.x.sec !== undefined) return { id: pieceId(r, d.x.sec), road: r, from: t.d.from, inner: true };
+    if (on && on !== r && SMALL.includes(d.key)) return { id: firstFrom(on, d.key), road: on, from: d.key, ...old }; return { id: d.key === 'meridian' ? 'home' : d.key, from: '' };
   }
   // The door somebody is most likely heading for, with its distance; null when none is near.
   want() {
@@ -56,7 +61,7 @@ export class Flow {
   begin(door, n) { const j = (this.job = { key: door.key, n, gen: null, dist: door.dist }); this.make(door, n, j).then((gen) => { if (this.job === j) j.gen = gen; }, (e) => { console.warn('flow', n.id, e); if (this.job === j) { this.job = null; this.t = 6; } }); }
   // Reads the description of the next map, then hands back the steps that build it.
   async make(door, n, j) {
-    const ends = {}; if (n.round) { const r = n.road, k = r.a.id === n.from ? 'a' : 'b'; ends[k] = await gate(n.from, n.round, true); } const def = await loadMap(n.id === 'home' ? null : n.id, ends, true), town = await World.ready(def); if (def && n.past) def.past = n.past; if (this.job !== j) throw new Error('given up'); return this.steps(door, n, def, town);
+    const ends = {}; if (n.round) { const r = n.road, k = r.a.id === n.from ? 'a' : 'b'; ends[k] = n.join ? await turnOff(n.join.r, n.join.sec, n.from) : await gate(n.from, n.round, true); } const def = await loadMap(n.id === 'home' ? null : n.id, ends, true), town = await World.ready(def); if (def && n.past) def.past = n.past; if (this.job !== j) throw new Error('given up'); return this.steps(door, n, def, town);
   }
   work() {
     const g = this.g, j = this.job; if (!j.gen) return; const d = this.costOf(j.key) - 60, sp = Math.max(8, g.player.ph.speed), left = d / sp; /* more work per picture when the line comes near */ const ms = left > 22 ? 3.5 : left > 10 ? 7 : left > 4 ? 14 : 26, t = performance.now(); if (j.end) return;
@@ -72,7 +77,7 @@ export class Flow {
     const g = this.g, w0 = g.world, road = !!MAP.cur?.road, root = new THREE.Group(), here = road ? MAP.cur.exits[door.key].from : this.tr.here, b = { id: n.id, n, def, root, key: door.key, c: door.c, sys: {} }; b.sys.scene = root; b.sys.focus = new THREE.Vector3(); b.sys.viewDir = new THREE.Vector3(0, 0, -1); b.sys.sight = ALL; yield { b }; yield* finish(def);
     const w = (b.sys.world = new World(root, g.q, g.renderer)); w.sky = g.weather; yield* w.steps(town);
     // The door on the other side: towns name it after the neighbour, country roads after the town they end at.
-    const X = (def || HOME).exits, back = def?.road ? (n.round ? n.from : road ? door.key : here) : Object.keys(X).find((k) => (X[k].to || [k]).includes(here)); b.back = back; b.d = X[back] && crossing(w.net, X[back]); if (!b.d) throw new Error(`no way in from ${here}`); b.T = joint(b.c, b.d); b.I = inverse(b.T); yield 0;
+    const X = (def || HOME).exits, back = def?.road ? (n.inner ? here : n.round ? n.from : road ? door.key : here) : Object.keys(X).find((k) => (X[k].to || [k]).includes(here)); b.back = back; b.d = X[back] && crossing(w.net, X[back]); if (!b.d) throw new Error(`no way in from ${here}`); b.T = joint(b.c, b.d); b.I = inverse(b.T); yield 0;
     this.ghost(b); w.water.sea.visible = false; yield* splitting(root); w.terrain.trimmed(yield* w.terrain.trim(b.d.side)); this.edge(w, b.d.side, X[back].node, false); if (w.veg.grassMesh) w.veg.grassMesh.visible = false; w.veg.setQuality(g.q); w.veg.grassMesh.visible = false; yield 0;
     { const N = (b.sys.nav = new g.nav.constructor(w, false)); N.lead = g.nav.lead; yield* N.paint(); } for (const k of AHEAD) { b.sys[k] = new g[k].constructor(g); yield 0; } b.sys.traffic.density = g.settings.traffic; b.sys.traffic.onHorn = g.traffic.onHorn;
     twins(root); yield 0; if (g.packs) yield* bundling(root, g.coarse ? 3e4 : 9e4); b.cut = yield* w0.terrain.trim(b.c.side); return b;
@@ -109,7 +114,7 @@ export class Flow {
     const g = this.g, b = this.side, w0 = g.world, def0 = MAP.cur, id0 = MAP.id, I = b.I, T = b.T, pl = g.player, name = b.key; if (g.missions.active) g.ui.pop(L('Job given up', 'Görev bırakıldı'), L('You left the town', 'Şehirden çıktın')); g.missions.stop(); g.show.drop?.(); g.nav.clear();
     // Everything that stands in the old map goes into one group, which then lies beside the new one.
     const old = new THREE.Group(), stay = new Set([...g.base, b.root, pl.model.group, g.walker.fig.mesh, g.fx.mesh, g.carGlow.mesh, g.beams?.m]), kids = [], rest = []; for (const o of g.scene.children) if (o.userData.mission) o.parent = null; else (stay.has(o) || o.userData.stay ? rest : kids).push(o); g.scene.children = rest.filter((o) => o !== b.root); for (const o of kids) o.parent = old; old.children = kids; b.root.parent = null;
-    const sys = {}; for (const k of PARTS) sys[k] = g[k]; sys.scene = old; sys.sight = ALL; sys.focus = new THREE.Vector3(); sys.viewDir = new THREE.Vector3(); const back = { id: id0 === 'home' ? 'home' : id0, n: { id: id0, road: def0?.road || null, from: def0?.road ? (b.def?.road ? b.back : b.id === 'home' ? 'meridian' : b.id) : '' }, def: def0, root: old, key: b.back, back: name, c: b.d, d: b.c, T: I, I: T, sys, old: true };
+    const sys = {}; for (const k of PARTS) sys[k] = g[k]; sys.scene = old; sys.sight = ALL; sys.focus = new THREE.Vector3(); sys.viewDir = new THREE.Vector3(); const back = { id: id0 === 'home' ? 'home' : id0, n: b.n.inner || (b.old && b.n.road && def0?.road === b.def?.road) ? { id: id0, road: def0.road, from: this.tr.d.from, inner: true } : { id: id0, road: def0?.road || null, from: def0?.road ? (b.def?.road ? b.back : b.id === 'home' ? 'meridian' : b.id) : '' }, def: def0, root: old, key: b.back, back: name, c: b.d, d: b.c, T: I, I: T, sys, old: true };
     // The new map takes the place of the old one.
     const r = b.root; r.position.set(0, 0, 0); r.quaternion.identity(); r.updateMatrix(); const mine = r.children; r.children = []; for (const o of mine) { o.parent = g.scene; g.scene.children.push(o); o.updateMatrixWorld(true); } useMap(b.def); for (const k of PARTS) if (!['scene', 'focus', 'player', 'viewDir', 'sight'].includes(k) && b.sys[k] !== undefined) g[k] = b.sys[k];
     g.newMissions();
@@ -123,7 +128,7 @@ export class Flow {
 
   /* ---------- letting go ---------- */
   // The line is reached and the next map is not there: a loading page after all.
-  async late(door) { const g = this.g, t = g.tr, r = MAP.cur?.road; if (t.busy || Math.hypot(g.player.vel.x, g.player.vel.z) < 0.5 && !this.job) return; t.busy = true; const n = this.job?.key === door.key ? this.job.n : null; g.ui.tourOpen([n?.road ? `${n.road.a.n} – ${n.road.b.n}` : BY.get(door.key)?.n || '', ''], ''); let ok = false; try { ok = n ? await this.hurry() : false; } finally { t.busy = false; g.ui.tourClose(); g.last = performance.now(); } if (ok) return; const b = this.behind(door); if (!b) return; if (b.road) { if (t.barred([b.road])) return; if (r) t.drive2(b.road, b.from); else t.drive(b.road); } else t.arrive(door.key, t.here); }
+  async late(door) { const g = this.g, t = g.tr, r = MAP.cur?.road; if (t.busy || Math.hypot(g.player.vel.x, g.player.vel.z) < 0.5 && !this.job) return; t.busy = true; const n = this.job?.key === door.key ? this.job.n : null; g.ui.tourOpen([n?.road ? `${n.road.a.n} – ${n.road.b.n}` : BY.get(door.key)?.n || '', ''], ''); let ok = false; try { ok = n ? await this.hurry() : false; } finally { t.busy = false; g.ui.tourClose(); g.last = performance.now(); } if (ok) return; const b = this.behind(door); if (!b) return; if (b.inner) { t.go(b.id, { via: MAP.cur.exits[door.key].from, title: [`${b.road.a.n} – ${b.road.b.n}`, `${t.left()} km`] }); return; } if (b.road) { if (t.barred([b.road])) return; if (b.join || b.id !== firstFrom(b.road, b.from)) { t.d.from = b.from; t.go(b.id, { via: b.from, title: [`${b.road.a.n} – ${b.road.b.n}`, `${b.road.km} km`] }); } else if (r) t.drive2(b.road, b.from); else t.drive(b.road); } else t.arrive(door.key, t.here); }
   // Finishes a map at once when somebody reaches the line before it is ready. The picture stands still for that moment.
   async hurry() { const j = this.job; if (!j) return false; while (this.job === j && !j.gen && !j.end) await new Promise((f) => setTimeout(f, 20)); while (this.job === j && !j.end) { const t = performance.now(); do { if (this.piece(j)) break; } while (performance.now() - t < 28); this.g.ui.tourAt?.(0.5); await new Promise((f) => setTimeout(f, 0)); } while (this.job === j) { this.g.stage.run(16, 4e7); await new Promise((f) => setTimeout(f, 0)); } return !!this.side?.shown; }
   stop() { const j = this.job; this.job = null; if (j?.b && !j.end) this.dispose(j.b); }

@@ -120,9 +120,11 @@ export class Belediye {
   street(e) { const N = this.g.world.net, p = N.at(e, e.len / 2, 0, {}), n = { e, y: p.y, x: p.x, z: p.z, s: e.len / 2, side: 0, dist: 0 }; return streetName(n, p, this.g); }
   // Roads between towns: the snow of the last five days decides. Worked out at most every three hours of the game.
   passes() {
-    const w = this.W, k = Math.floor(w.t / 3) + w.date * 10; if (this.closedT === k) return this.pass || []; this.closedT = k; const out = []; shut.clear(); const m = w.cal.m; if (m > 3 && m < 10) return (this.pass = out);
-    for (const r of ROADS) { const p = roadSpot(r); if (p.alt < 500) continue; const S = newGround(); for (let t = w.t - 120; t < w.t; t += 3) { const d = w.doy(t), h = ((t % 24) + 24) % 24; age(S, 3, sky(p, t, d, w.salt), h, sunAt(p, d, h)[1], 0.75, leaves(p, d).fallen); } if (S.m > 3.2 || (S.s > 26 && S.i > 0.45)) { out.push({ r, cm: Math.round(S.s), n: `${r.a.n} – ${r.b.n}` }); shut.add(r); } else if (S.m > 1.1 || S.i > 0.4) out.push({ r, cm: Math.round(S.s), n: `${r.a.n} – ${r.b.n}`, soft: true }); }
-    return (this.pass = out.sort((a, b) => (a.soft ? 1 : 0) - (b.soft ? 1 : 0) || b.cm - a.cm));
+    const w = this.W, k = Math.floor(w.t / 3) + w.date * 10, m = w.cal.m; if (this.closedT !== k) { this.closedT = k; this.passJob = { i: 0, out: [], t: w.t }; if (m > 3 && m < 10) { this.passJob = null; shut.clear(); return (this.pass = []); } }
+    // There are more than a thousand roads: after the first time only a few of them are looked at in each step.
+    const J = this.passJob; if (!J) return this.pass || []; const end = this.pass ? Math.min(ROADS.length, J.i + 24) : ROADS.length;
+    for (; J.i < end; J.i++) { const r = ROADS[J.i], p = roadSpot(r); if (p.alt < 700) continue; const S = newGround(); for (let t = J.t - 120; t < J.t; t += 4) { const d = w.doy(t), h = ((t % 24) + 24) % 24; age(S, 4, sky(p, t, d, w.salt), h, sunAt(p, d, h)[1], 0.75, leaves(p, d).fallen); } if (S.m > 3.2 || (S.s > 26 && S.i > 0.45)) J.out.push({ r, cm: Math.round(S.s), n: `${r.a.n} – ${r.b.n}` }); else if (S.m > 1.1 || S.i > 0.4) J.out.push({ r, cm: Math.round(S.s), n: `${r.a.n} – ${r.b.n}`, soft: true }); }
+    if (J.i < ROADS.length) return this.pass || []; this.passJob = null; shut.clear(); for (const q of J.out) if (!q.soft) shut.add(q.r); return (this.pass = J.out.sort((a, b) => (a.soft ? 1 : 0) - (b.soft ? 1 : 0) || b.cm - a.cm));
   }
   // May this car use a road that is closed because of snow?
   fit() { const ph = this.g.player?.ph; return !!this.g.rec.chain?.on || (!!ph && ph.tt.sn > 0.33 && ph.E.drive === 'awd'); }
