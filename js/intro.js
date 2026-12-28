@@ -1,4 +1,4 @@
-// The opening film, shot with the game's own cars, roads and physics: starts, black smoke, the speedometer, drifts, Cappadocia and İstanbul, then the first fifteen cars. It runs from the first second, while the world loads, and stays behind the main menu.
+// The opening film, shot with the game's own cars, motorcycles, roads and physics: starts, black smoke, wheelies, drifts, bends by the sea, Cappadocia and İstanbul, and at the end all forty-seven on the airfield. It runs from the first second, while the world loads, and stays behind the main menu.
 // The picture element is in index.html, so that it starts before any of the game's code. If it cannot be shown, the menu falls back to the live view of the player's car.
 import { G } from './materials.js';
 
