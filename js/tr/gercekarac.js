@@ -1,0 +1,20 @@
+// Measures of the service vehicles, buses and vans that come from real models (cars/h-*.json): length, width, height, wheel radius, front axle, rear axles, track.
+export const REAL = {
+  kar: { len: 7.075, wid: 2.45, h: 2.854, r: 0.497, axF: 2.183, rear: [-1.684], tr: 1.818 },
+  tuz: { len: 8.483, wid: 2.496, h: 3.319, r: 0.502, axF: 2.831, rear: [-1.733, -3.022], tr: 2.05 },
+  cop: { len: 7.326, wid: 2.504, h: 3.407, r: 0.502, axF: 2.344, rear: [-1.535], tr: 1.774 },
+  cop2: { len: 8.068, wid: 2.384, h: 3.258, r: 0.504, axF: 2.708, rear: [-0.443, -1.697], tr: 1.823 },
+  bahce: { len: 5.36, wid: 1.767, h: 2.526, r: 0.371, axF: 2.047, rear: [-1.132], tr: 1.5 },
+  grey: { len: 8.512, wid: 2.4, h: 3.429, r: 0.666, axF: 3.559, rear: [-1.606, -2.976], tr: 1.865 },
+  karm: { len: 5.391, wid: 1.989, h: 2.732, r: 0.413, axF: 1.357, rear: [-1.447], tr: 1.294 },
+  supur: { len: 4.895, wid: 2.1, h: 3.257, r: 0.323, axF: 1.206, rear: [-0.932], tr: 2.258 },
+  yika: { len: 7.78, wid: 2.5, h: 3.284, r: 0.518, axF: 2.426, rear: [-1.049, -2.469], tr: 1.904 },
+  minibus: { len: 5.922, wid: 2.02, h: 2.544, r: 0.365, axF: 1.946, rear: [-1.718], tr: 1.941 },
+  van: { len: 6.268, wid: 2.0, h: 2.351, r: 0.337, axF: 2.23, rear: [-1.097], tr: 1.538 },
+  ambulans: { len: 6.873, wid: 2.2, h: 3.041, r: 0.376, axF: 2.429, rear: [-1.346], tr: 2.073 },
+  bus: { len: 11.989, wid: 2.5, h: 3.314, r: 0.518, axF: 2.917, rear: [-2.786], tr: 2.032 },
+  midi: { len: 8.732, wid: 2.3, h: 2.778, r: 0.448, axF: 1.701, rear: [-1.821], tr: 1.741 },
+  coach: { len: 12.787, wid: 2.45, h: 3.505, r: 0.492, axF: 3.803, rear: [-2.588, -3.855], tr: 2.058 },
+  truck: { len: 6.979, wid: 2.4, h: 2.76, r: 0.509, axF: 2.242, rear: [-0.76, -2.168], tr: 1.686 },
+  cekici: { len: 6.121, wid: 2.5, h: 3.741, r: 0.506, axF: 1.756, rear: [-0.978, -2.249], tr: 1.875 },
+};

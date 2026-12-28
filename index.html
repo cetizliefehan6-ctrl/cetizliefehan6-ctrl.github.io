@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com/gsi/client 'sha256-P9PnYsETLZtK1tmwvlGtBh0qS0LaHLyNfj2YuGva+90=' 'sha256-6lEx+NsXCpIf9eYi8GXprXFmYMXTvZ/hTqU13BkPf7w='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; frame-src https://accounts.google.com/gsi/; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://ahbkoavadwmfyjnehfqp.supabase.co https://accounts.google.com/gsi/; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Street Drive 3D</title>
+<meta name="description" content="Tarayıcıda oynanan açık dünya 3D araba oyunu. Hesabınla gir, herhangi bir bilgisayardan kaldığın yerden devam et.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#101214">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;0,800;1,800&family=Barlow:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","rapier":"./vendor/rapier.js"}}</script>
+</head>
+<body>
+<canvas id="view" aria-label="Street Drive 3D"></canvas>
+<video id="film" poster="film/intro.jpg" muted loop playsinline disablepictureinpicture preload="auto" aria-hidden="true" tabindex="-1"></video>
+<p id="cap" aria-hidden="true"></p>
+<script>
+{ // The opening film starts before the game's own code has arrived. Small screens and saving modes get the lighter copy.
+  const v = document.getElementById('film'), R = document.documentElement, c = navigator.connection || {}, px = Math.max(innerWidth, innerHeight) * Math.min(devicePixelRatio || 1, 2), src = px < 1500 || c.saveData || /2g|3g/.test(c.effectiveType || '') ? 'film/intro-720.mp4' : 'film/intro-1080.mp4', shown = () => R.classList.add('film'); let tries = 0;
+  const p = new Image(); p.onload = shown; p.src = 'film/intro.jpg'; v.addEventListener('loadeddata', shown); v.muted = v.defaultMuted = true;
+  // Some browsers want to jump about in a film file, which not every server allows: then the file is fetched whole and played from memory.
+  v.addEventListener('error', async () => { if (tries++) { v.dataset.bad = '1'; if (!p.naturalWidth) R.classList.remove('film'); return; } try { const r = await fetch(src); if (!r.ok) throw 0; v.src = URL.createObjectURL(await r.blob()); go(); } catch { v.dataset.bad = '1'; } });
+  // Which car is in the picture, by the second at which it comes in.
+  const cap = document.getElementById('cap'), WHO = [[0, 'Datsun 280Z', 'Skyline GT-R Kenmeri'], [3.47, 'Golf 8 R', ''], [10.57, 'Honda Civic', 'Kapadokya'], [13.07, 'Alfa Romeo Giulia', 'Kapadokya'], [14.37, 'Datsun 280Z', 'Drift'], [16.97, 'Skyline GT-R Kenmeri', 'Drift'], [19.37, 'Volkswagen Beetle', 'Galata'], [21.77, 'Mazda MX-5', 'Kapadokya'], [23.97, 'İstanbul', 'Boğaz Köprüsü'], [27.37, '', '']]; let now = -1;
+  v.addEventListener('timeupdate', () => { let i = 0; while (i < WHO.length - 1 && v.currentTime >= WHO[i + 1][0]) i++; if (i === now) return; now = i; cap.classList.remove('in'); setTimeout(() => { const [, a, b] = WHO[i]; cap.replaceChildren(a); if (b) { const s = document.createElement('i'); s.textContent = b; cap.append(s); } if (a) cap.classList.add('in'); }, 160); });
+  const go = () => { if (!matchMedia('(prefers-reduced-motion: reduce)').matches) v.play()?.catch(() => {}); }; v.src = src; go();
+}
+</script>
+<div id="ui">
+  <div id="hud" hidden></div>
+  <div id="screen" class="screen"></div>
+  <div id="dialog" hidden></div>
+  <div id="toasts" aria-live="polite"></div>
+  <div id="fade"></div>
+</div>
+<div id="load"><h1 lang="en">Street Drive <i>3D</i></h1><div class="kerb"></div><p>Loading</p><div class="track"><i></i></div><small></small></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

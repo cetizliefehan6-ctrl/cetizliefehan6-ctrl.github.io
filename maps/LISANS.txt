@@ -1,0 +1,12 @@
+Bu klasördeki harita verisi (il planları, ulke.json, yollar.json)
+OpenStreetMap verisinden türetilmiştir.
+
+© OpenStreetMap contributors, Overture Maps Foundation (sürüm 2026-12-16.0)
+Lisans: Open Database License (ODbL) 1.0
+https://opendatacommons.org/licenses/odbl/1-0/
+https://www.openstreetmap.org/copyright
+
+Bu dosyaları değiştirip yayımlayan, sonucu yine ODbL ile paylaşmalıdır.
+
+Ek kaynaklar: Wikidata (CC0), Terrain Tiles (Mapzen; NASA SRTM, USGS GMTED2010,
+NOAA ETOPO1, EU-DEM / Copernicus), Natural Earth (kamu malı).

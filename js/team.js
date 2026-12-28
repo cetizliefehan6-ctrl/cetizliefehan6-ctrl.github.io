@@ -1,0 +1,50 @@
+// Racing team: drivers, crew, development and sponsors, a championship of eight rounds, and results that count whether you drive or send your people.
+import { L } from './config.js';
+import { TIERS, simLap, skill, trackJob } from './circuit.js';
+import { LAYOUT } from './raceway.js';
+import { clamp, fmtMoney } from './util.js';
+
+export const POINTS = [10, 8, 6, 5, 4, 3, 2, 1], PRIZE = [9000, 6000, 4200, 3000, 2200, 1500, 900, 500], FOUND = 40000, TLV = 3;
+export const POOL = [['Ada Koral', 0.9, 900], ['Theo Marin', 0.94, 1400], ['Selin Ünver', 0.98, 2200], ['Marco Diaz', 1.01, 3200], ['Yuki Hara', 1.04, 4600], ['Emre Saygın', 1.07, 6500]];
+export const DEV = { eng: [['Engine', 'Motor'], 9000, ['More speed on the straights', 'Düzlükte daha fazla hız']], aero: [['Aerodynamics', 'Aerodinamik'], 8000, ['More grip in corners', 'Virajda daha fazla tutuş']], rel: [['Reliability', 'Dayanıklılık'], 5000, ['Fewer breakdowns', 'Daha az arıza']], pit: [['Pit crew', 'Pit ekibi'], 4000, ['Quicker stops and repairs', 'Daha hızlı duruş ve onarım']] };
+export const SPONSORS = [['Route 66 Grill', 0, 900, 1500, 6], ['Nova Oil', 12, 2200, 3500, 4], ['Velox Tyres', 30, 4200, 7000, 3], ['Meridian Bank', 60, 8000, 14000, 2]]; // name, reputation needed, per round, bonus, place for the bonus
+export const NAMES = ['Meridian Racing', 'Night Shift GP', 'Redline Works', 'Blue Harbour', 'Falcon Sport', 'Anatolia Racing'];
+const RIVALS = [['Velox GP', [['Vera Lind', 'm5', '#16181b'], ['Rook Hale', 'cls', '#5a2d82']]], ['Kaya Racing', [['Kaan Tuna', 'spyder', '#f2b705'], ['Elif Soray', 'm4', '#1746a2']]], ['Nova Motorsport', [['Ines Costa', 'rs7', '#a11c25'], ['Tomas Vik', 'rs6', '#3c4a34']]]];
+const ORDER = ['pro', 'speed', 'tech', 'pro', 'tech', 'speed', 'pro', 'pro'], LAPS = [5, 8, 8, 6, 10, 8, 8, 12];
+
+export const newTeam = () => ({ on: false, name: '', rep: 0, lv: { eng: 0, aero: 0, rel: 0, pit: 0 }, drv: [], sp: -1, season: 1, div: 1, round: 0, due: 0, pts: {}, tpts: {}, log: [], cups: 0 });
+export function cleanTeam(r) {
+  const d = newTeam(), num = (v, a, b, e) => (typeof v === 'number' && isFinite(v) ? Math.round(clamp(v, a, b)) : e); if (!r || typeof r !== 'object' || !r.on) return d; d.on = true; d.name = (typeof r.name === 'string' && r.name.trim() || NAMES[0]).slice(0, 24); d.rep = num(r.rep, 0, 999, 0); for (const k in d.lv) d.lv[k] = num(r.lv?.[k], 0, 5, 0); if (Array.isArray(r.drv)) d.drv = [...new Set(r.drv.map((v) => num(v, 0, POOL.length - 1, -1)).filter((v) => v >= 0))].slice(0, 2); d.sp = num(r.sp, -1, SPONSORS.length - 1, -1); d.season = num(r.season, 1, 9999, 1); d.div = num(r.div, 1, 3, 1); d.round = num(r.round, 0, 8, 0); d.due = num(r.due, 0, 1e7, 0); d.cups = num(r.cups, 0, 9999, 0);
+  const names = new Set([...RIVALS.flatMap((t) => t[1].map((q) => q[0])), ...POOL.map((q) => q[0]), 'you']); for (const k of Object.keys(r.pts || {})) if (names.has(k)) d.pts[k] = num(r.pts[k], 0, 999, 0); for (const k of Object.keys(r.tpts || {})) if (k === 'own' || RIVALS.some((t) => t[0] === k)) d.tpts[k] = num(r.tpts[k], 0, 999, 0); if (Array.isArray(r.log)) d.log = r.log.slice(-8).filter((q) => q && Object.hasOwn(LAYOUT, q.k)).map((q) => ({ k: q.k, a: num(q.a, 0, 9, 0), b: num(q.b, 0, 9, 0), c: num(q.c, -1e7, 1e7, 0), d: num(q.d, 0, 1e7, 0) })); return d;
+}
+export class Team {
+  constructor(game) { this.g = game; }
+  get d() { return this.g.save.data.team; }
+  get tier() { return this.d.div; } // division: 1 club cars, 3 the elite
+  get next() { const r = this.d.round; return { k: ORDER[r], laps: LAPS[r], due: this.d.due }; }
+  get open() { return this.d.on && this.g.weather.day >= this.d.due; }
+  found(name) { const g = this.g, d = this.d; if (d.on || g.career.level < TLV || !g.bank.spend(FOUND, L('Racing team', 'Yarış takımı'), { cat: 'race' })) return false; Object.assign(d, newTeam(), { on: true, name: String(name).slice(0, 24) || NAMES[0], due: g.weather.day }); g.career.xp(200); g.persist(); return true; }
+  hire(i) { const d = this.d; if (d.drv.includes(i)) { d.drv = d.drv.filter((q) => q !== i); return true; } if (d.drv.length > 1) return false; const p = POOL[i]; if (d.rep < i * 9) return false; if (!this.g.bank.spend(p[2] * 2, L('Signing fee', 'İmza parası'), { cat: 'race' })) return false; d.drv.push(i); return true; }
+  cost(k) { return Math.round((DEV[k][1] * 1.55 ** this.d.lv[k]) / 100) * 100; }
+  develop(k) { const d = this.d; if (d.lv[k] >= 5 || !this.g.bank.spend(this.cost(k), L(`${DEV[k][0][0]} upgrade`, `${DEV[k][0][1]} geliştirme`), { cat: 'race' })) return false; d.lv[k]++; return true; }
+  sponsor(i) { const d = this.d; if (d.rep < SPONSORS[i][1]) return false; d.sp = d.sp === i ? -1 : i; return true; }
+  wages() { return this.d.drv.reduce((a, i) => a + POOL[i][2], 0) + 600; }
+  // Skill of a hired driver in the team's car.
+  form(i) { const l = this.d.lv, q = POOL[i][1], s = TIERS[this.tier].sk; return { top: s.top * (0.93 + 0.022 * l.eng), acc: s.acc * (0.9 + 0.035 * l.eng) * q, grip: s.grip * (0.93 + 0.022 * l.aero) * q }; }
+  field() { let n = 0; const day = this.g.weather.day; return RIVALS.flatMap(([t, a]) => a.map(([name, car, col]) => { const w = Math.sin((day + 1) * 12.9 + n * 78.2) * 0.012; return { n: name, car, col, team: t, sk: skill(this.tier, 1.015 - n++ * 0.016 + w) }; })); }
+  // You take one car, a hired driver the other.
+  drive() { const d = this.d, F = this.field(); if (d.drv.length) F.unshift({ n: POOL[d.drv[0]][0], car: 'm4', col: '#e6e4dd', team: d.name, sk: this.form(d.drv[0]) }); return trackJob('race', { layout: this.next.k, laps: this.next.laps, tier: this.tier, field: F, n: F.length + 1, name: ['Championship round', 'Şampiyona yarışı'], id: 'track_team', team: (rows, res) => { const c = this.score(rows.map((r) => ({ n: r.me ? 'you' : r.n, team: r.me ? d.name : r.team, dnf: r.dnf }))); res.cash = Math.max(0, c); res.note = [res.note, L(`Team balance of the weekend ${fmtMoney(c)}`, `Takımın hafta sonu bakiyesi ${fmtMoney(c)}`)].filter(Boolean).join(' · '); } }); }
+  // Both hired drivers race without you. Times come from the same model the rivals on the track use.
+  send() {
+    const d = this.d, g = this.g; if (!d.drv.length) return null; const line = g.world.raceway.laps[this.next.k].line, laps = this.next.laps, F = [...d.drv.map((i) => ({ n: POOL[i][0], team: d.name, sk: this.form(i), own: true })), ...this.field()].map((r) => { const lap = simLap(line, r.sk), stop = laps >= 8 ? 26 - (r.own ? d.lv.pit * 1.2 : 3) : 0, risk = r.own ? 0.13 - d.lv.rel * 0.024 : 0.05, dnf = Math.random() < risk; return { ...r, dnf, t: dnf ? 1e9 : lap * laps * (1 + (Math.random() - 0.5) * 0.014) + stop }; }).sort((a, b) => a.t - b.t); const c = this.score(F); return { rows: F, c };
+  }
+  score(rows) {
+    const d = this.d, g = this.g, best = rows.filter((r) => r.team === d.name), ref = `team:${d.season}:${d.round}`; let c = 0, pos = [], top = 9; rows.forEach((r, i) => { const p = r.dnf ? 0 : POINTS[i] || 0, own = r.team === d.name; d.pts[r.n] = (d.pts[r.n] || 0) + p; const k = own ? 'own' : r.team; d.tpts[k] = (d.tpts[k] || 0) + p; if (own) { pos.push(r.dnf ? 0 : i + 1); if (!r.dnf) { top = Math.min(top, i + 1); c += Math.round(PRIZE[i] * [0, 0.6, 1, 1.7][this.tier]); } } }); const S = SPONSORS[d.sp]; if (S) c += S[2] + (top <= S[4] ? S[3] : 0); const w = this.wages(); if (c) g.earn(c, L(`${d.name} income`, `${d.name} geliri`), 'race', ref); g.bank.move(-w, L('Team wages', 'Takım maaşları'), { cat: 'race', part: true }); d.rep = clamp(d.rep + [0, 9, 6, 4, 2, 1, 0, -1, -2, -3][top], 0, 999); g.career.xp(30 + Math.max(0, 9 - top) * 12); void best;
+    d.log.push({ k: this.next.k, a: pos[0] || 0, b: pos[1] || 0, c: c - w, d: g.weather.day }); if (d.log.length > 8) d.log.shift(); d.round++; d.due = g.weather.day + 1; if (d.round >= 8) this.close(); g.persist(); return c - w;
+  }
+  table() { const d = this.d, all = [...RIVALS.flatMap(([t, a]) => a.map((q) => [q[0], t])), ...d.drv.map((i) => [POOL[i][0], d.name]), ['you', d.name]]; for (const k in d.pts) if (!all.some((q) => q[0] === k)) all.push([k, d.name]); return all.map(([n, t]) => ({ n, t, p: d.pts[n] || 0 })).filter((r) => r.p || r.t !== d.name || r.n !== 'you').sort((a, b) => b.p - a.p); }
+  teams() { const d = this.d; return [...RIVALS.map((t) => ({ n: t[0], p: d.tpts[t[0]] || 0 })), { n: d.name, p: d.tpts.own || 0, own: true }].sort((a, b) => b.p - a.p); }
+  close() { const g = this.g, d = this.d, T = this.teams(), p = T.findIndex((t) => t.own) + 1, cash = [0, 60000, 32000, 16000, 6000][p] * (0.7 + 0.3 * this.tier); g.earn(cash, L('Championship prize', 'Şampiyona ödülü'), 'race', `season:${d.season}`); if (p === 1) d.cups++; const up = p < 3 && d.div < 3 ? 1 : p === 4 && d.div > 1 ? -1 : 0; d.div += up; g.career.xp(300 / p); g.ui.notify(L(`Season ${d.season} is over`, `${d.season}. sezon bitti`), L(`${d.name} finished ${p} of 4. Prize ${fmtMoney(cash)}${up > 0 ? '. Promoted' : up < 0 ? '. Relegated' : ''}`, `${d.name} 4 takım içinde ${p}. oldu. Ödül ${fmtMoney(cash)}${up > 0 ? '. Üst lige çıktınız' : up < 0 ? '. Alt lige düştünüz' : ''}`), 'jobs'); d.season++; d.round = 0; d.pts = {}; d.tpts = {}; d.due = g.weather.day + 2; }
+  // A round nobody attended for two days is run by the hired drivers, or missed.
+  update() { const d = this.d; if (!d.on || this.g.missions.active) return; const day = this.g.weather.day; if (day > d.due + 1) { const name = L(...LAYOUT[this.next.k].n), r = d.drv.length ? this.send() : null; if (r) this.g.ui.notify(L('Your drivers raced without you', 'Pilotların sensiz yarıştı'), `${name}: ${d.log[d.log.length - 1].a || '—'}. ${d.log[d.log.length - 1].b ? `/ ${d.log[d.log.length - 1].b}.` : ''} ${fmtMoney(r.c)}`, 'jobs'); else { d.round++; d.due = day + 1; if (d.round >= 8) this.close(); this.g.ui.notify(L('Race missed', 'Yarış kaçırıldı'), name, 'jobs'); } this.told = -1; } else if (day >= d.due && this.told !== d.due) { this.told = d.due; this.g.ui.notify(L('Race day', 'Yarış günü'), `${d.name} · ${L(...LAYOUT[this.next.k].n)}, ${this.next.laps} ${L('laps', 'tur')}`, 'jobs'); } }
+}

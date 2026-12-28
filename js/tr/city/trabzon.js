@@ -1,0 +1,23 @@
+// Trabzon: a strip of town between the Black Sea and steep green hills, the coast motorway, the square, Boztepe above it, tea and hazel on every slope.
+import { fbm, hill, ridge, smoothstep } from '../land.js';
+import { A, H, R, town } from '../plan.js';
+
+const SEA = [[-6000, -1500], [-3000, -700], [-1536, -330], [-1180, -300], [-860, -360], [-540, -330], [-240, -420], [60, -440], [330, -380], [620, -420], [930, -350], [1240, -390], [1536, -340], [3000, -500], [6000, -1300], [6000, -6000], [-6000, -6000]];
+export default town({
+  id: 'trabzon', centre: [40, -110], sea: [SEA], beach: [6, 60, 0.12], sand: 0.1, palms: false, pine: 0.6, trees: 0.12, forest: (x, z) => 0.35 + 0.65 * smoothstep(80, 420, z), rim: 60, snowline: 330,
+  relief: (x, z) => 13 + 5 * fbm(x / 340, z / 340, 3) + smoothstep(-160, 420, z) * 44 + smoothstep(200, 1350, z) * (150 + 90 * ridge(x / 460, z / 460, 4)) * (1 - 0.72 * Math.exp(-(((x - 560 - 50 * Math.sin(z / 260)) / 130) ** 2))) * (1 - 0.6 * Math.exp(-(((x + 620 + 40 * Math.sin(z / 220)) / 110) ** 2))) + hill(x, z, 190, 170, 58, 130, 110), horizon: (x, z) => 330 * smoothstep(1300, 3200, z) * (0.5 + ridge(x / 1200, z / 1200, 4)),
+  exits: { giresun: [-1466, -230], rize: [1466, -250], gumushane: [600, 1466] },
+  Q: {
+    meydan: { n: 'Meydan', style: 'is', fl: [5, 8], poly: [[-120, -290], [330, -280], [340, -60], [120, 20], [-130, -10]], yaw: 0.04, sx: 98, sz: 86, bend: 8 }, ortahisar: { n: 'Ortahisar', style: 'eski', fl: [3, 4], poly: [[-420, -270], [-160, -290], [-160, 30], [-420, 60]], yaw: 0.12, sx: 90, sz: 82, bend: 12 }, boztepe: { n: 'Boztepe', style: 'tasra', fl: [2, 4], poly: [[60, 90], [330, 60], [380, 260], [120, 330]], yaw: 0.3, sx: 110, sz: 96, bend: 12 },
+    besirli: { n: 'Beşirli', style: 'apart', fl: [7, 11], poly: [[-1300, -170], [-760, -210], [-520, -200], [-530, -20], [-900, 20], [-1290, 30]], yaw: 0.04, sx: 110, sz: 92, bend: 6 }, yomra: { n: 'Yalıncak', style: 'site', fl: [8, 12], poly: [[760, -220], [1300, -260], [1320, -50], [780, -20]], yaw: -0.05, sx: 118, sz: 100 }, degirmendere: { n: 'Değirmendere', style: 'sanayi', fl: [2, 3], poly: [[470, -210], [700, -230], [700, 380], [470, 380]], yaw: 0, sx: 130, sz: 130 },
+    macka: { n: 'Maçka', style: 'tasra', fl: [2, 3], poly: [[430, 820], [760, 820], [760, 1080], [430, 1080]], yaw: 0.1, sx: 110, sz: 100, bend: 8 },
+  },
+  roads: [
+    H([[-1466, -230], [-1180, -238], [-860, -290], [-540, -268], [-240, -352], [60, -372], [330, -318], [620, -345], [930, -285], [1240, -322], [1466, -250]], { n: ['Black Sea coast road', 'Karadeniz Sahil Yolu'] }),
+    A([[-1180, -238], [-1150, -70], [-860, -90], [-540, -110], [-300, -110], [-100, -130], [120, -130], [330, -160], [480, -110], [580, 40]], ['Maraş Avenue', 'Maraş Caddesi']), A([[120, -130], [110, -240], [100, -364]], 'Meydan Caddesi'), A([[-860, -90], [-850, -200], [-860, -285]], 'Beşirli Caddesi'), A([[600, -340], [590, -160], [580, 40], [600, 260], [560, 520], [610, 760], [560, 980], [620, 1220], [600, 1466]], ['Maçka road', 'Maçka Yolu D-885']), A([[930, -285], [940, -120], [1120, -110], [1240, -180], [1240, -318]], 'Yalıncak Caddesi'),
+    R([[330, -160], [400, -20], [360, 80], [250, 90], [310, 190], [190, 210], [110, 160], [60, 280], [-60, 330], [-180, 250], [-160, 120], [-240, 20], [-300, -110]], 'Boztepe Yolu'), R([[-540, -110], [-600, 80], [-560, 280], [-640, 480], [-600, 700], [-420, 860], [-160, 820], [100, 900], [330, 860], [560, 980]], ['Plateau road', 'Yayla Yolu']),
+  ],
+  landmarks: [{ k: 'mosque', n: ['Hagia Sophia', 'Ayasofya'], at: [-640, -160], r: 5.6, minarets: 0, h: 26, size: [22, 34] }, { k: 'mosque', n: 'Gülbahar Hatun Camii', at: [-300, -30], r: 6, minarets: 1, h: 28, size: [22, 36] }, { k: 'castle', n: ['Trabzon Castle', 'Trabzon Kalesi'], at: [-400, -180], r: 34, h: 10, size: [54, 48] }, { k: 'mast', n: ['Boztepe mast', 'Boztepe Vericisi'], at: [220, 190], h: 64, size: [16, 16] }, { k: 'port', n: ['Trabzon Port', 'Trabzon Limanı'], at: [420, -446], water: true, yaw: 3.1, w: 120, y: 2.6 }, ...[[-1000, -60], [900, -160], [540, 900], [220, -210]].map((at) => ({ k: 'mescit', at, size: [18, 20], yaw: 2.6 }))],
+  parks: [{ at: [60, -200], r: 28, pool: true }, { at: [210, 130], r: 30 }, { at: [-700, -240], r: 26 }],
+  lots: [{ kind: 'gas', at: [-1000, -60] }, { kind: 'gas', at: [1050, -80] }, { kind: 'gas', at: [640, 420] }, { kind: 'rest', at: [1100, -200], w: 84, d: 42, on: ['highway'] }, { kind: 'dealer', at: [640, 160], w: 54, d: 34 }, { kind: 'tune', at: [540, 280], w: 44, d: 30 }, { kind: 'park', at: [160, -60], w: 44, d: 28 }, { kind: 'park', at: [-700, -60], w: 48, d: 30 }],
+});

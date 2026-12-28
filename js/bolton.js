@@ -1,0 +1,57 @@
+// Bolt-on parts, fitted to the measured outline of each car: bumpers, skirts, wings, extra exhaust tips and tyre marks.
+import * as THREE from 'three';
+import { SHAPE } from './carData.js';
+import { GeoBuilder, clamp, lerp, mat4, srgb } from './util.js';
+
+const W = [1, 1, 1], tube = (g, pts, r, c = W, seg = 8) => { const cv = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p)), false, 'catmullrom', 0.1); g.geo(new THREE.TubeGeometry(cv, pts.length * 6, r, seg), null, c); };
+const med = (a) => [...a].sort((x, y) => x - y)[a.length >> 1];
+// The lower edge of a bumper, smoothed and made symmetric: [x, z] pairs from left to right.
+function edge(E) { const n = E.length, P = E.map((p, i) => { const q = E[n - 1 - i]; return [(p[0] - q[0]) / 2, (p[2] + q[2]) / 2]; }); return P.map((p, i) => (i && i < n - 1 ? [p[0], (P[i - 1][1] + 2 * p[1] + P[i + 1][1]) / 4] : p)); }
+// A flat blade that follows such an edge. `out` reaches past it, `back` runs under the car.
+function blade(g, P, sg, y, h, out, back, i0 = 0) {
+  const n = P.length, f = (i, e) => { const a = P[Math.max(0, i - 1)], b = P[Math.min(n - 1, i + 1)], dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1, t = (dx / l) * sg < 0 ? -1 : 1; return [P[i][0] - (dz / l) * t * e, P[i][1] + (dx / l) * t * e]; };
+  for (let i = i0; i < n - 1 - i0; i++) { const A = f(i, out), B = f(i + 1, out), C = [P[i + 1][0] * 0.96, P[i + 1][1] - sg * back], D = [P[i][0] * 0.96, P[i][1] - sg * back], q = (p, yy) => [p[0], yy, p[1]]; g.quad(q(D, y + h), q(C, y + h), q(B, y + h), q(A, y + h), W); g.quad(q(A, y), q(B, y), q(C, y), q(D, y), W); g.quad(q(B, y), q(A, y), q(A, y + h), q(B, y + h), W); }
+  return f;
+}
+export function buildFront(id, n) {
+  const g = new GeoBuilder(), S = SHAPE[id], P = edge(S.front), y = Math.max(0.07, med(S.front.map((p) => p[1]))), nose = S.zc - S.len / 2, e = P[0];
+  if (n === 1) { blade(g, P, -1, y - 0.035, 0.042, 0.05, 0.14); for (const s of [-1, 1]) g.quad([s * e[0] * -1, y + 0.02, e[1] - 0.02], [s * (-e[0] + 0.05), y + 0.04, e[1] + 0.08], [s * (-e[0] + 0.05), y + 0.1, e[1] + 0.2], [s * (-e[0] - 0.01), y + 0.09, e[1] + 0.2], W); return [g.build(), 'paint']; }
+  if (n === 2) { blade(g, P, -1, y - 0.03, 0.018, 0.13, 0.16); for (const s of [-1, 1]) { const m = P[Math.round((P.length - 1) * (s < 0 ? 0.3 : 0.7))]; g.bar([m[0], y - 0.012, m[1] - 0.09], [m[0] * 0.98, y + 0.2, m[1] - 0.004], 0.012, 0.012, W); g.box(s * (S.wid / 2 - 0.05), y - 0.03, e[1] + 0.1, 0.012, 0.11, 0.24, W, 0, 0, { bottom: true }); for (const k of [0, 1]) { const x = s * (S.wid / 2 - 0.1), yy = y + 0.2 + k * 0.12, zz = e[1] - 0.02 + k * 0.05, a = [x - s * 0.05, yy, zz], b = [x + s * 0.12, yy + 0.02, zz + 0.05], c = [x + s * 0.12, yy + 0.07, zz + 0.25], d = [x, yy + 0.06, zz + 0.25]; g.quad(a, b, c, d, W); } } return [g.build(), 'carbon']; }
+  const f = nose - 0.075, yb = y + 0.13, yt = clamp(S.prof[0][1] + 0.12, 0.62, 1.08), w = S.wid / 2, x = w * 0.6; for (const h of [0, 0.5, 1]) tube(g, [[-w * 0.86, lerp(yb, yt, h * 0.72), f + 0.22], [-x, lerp(yb, yt, h), f + 0.02], [0, lerp(yb, yt, h), f - 0.03], [x, lerp(yb, yt, h), f + 0.02], [w * 0.86, lerp(yb, yt, h * 0.72), f + 0.22]], 0.026); for (const s of [-1, 1]) { tube(g, [[s * 0.34, yb, f - 0.01], [s * 0.34, (yb + yt) / 2, f - 0.02], [s * 0.34, yt, f - 0.01]], 0.022); g.geo(new THREE.CylinderGeometry(0.085, 0.07, 0.09, 20), mat4(s * 0.2, yt + 0.09, f - 0.01, 0, 1, Math.PI / 2), W); } return [g.build(), 'chrome'];
+}
+export function buildRear(id, n) {
+  const g = new GeoBuilder(), S = SHAPE[id], P = edge(S.rear), y = med(S.rear.map((p) => p[1])), r = S.zc + S.len / 2, w = S.wid / 2; if (n === 1) { blade(g, P, 1, y - 0.03, 0.035, 0.04, 0.12, 1); for (let i = -2; i <= 2; i++) { const q = P[Math.round(((i * 0.2 - P[0][0]) / (-2 * P[0][0])) * (P.length - 1))]; g.box(i * 0.2, y - 0.09, q[1] - 0.09, 0.014, 0.1, 0.24, W, 0, 0, { bottom: true }); } return [g.build(), 'paint']; }
+  if (n === 2) { const z = P[P.length >> 1][1]; for (let i = -4; i <= 4; i++) { const x = i * 0.15, h = 0.2 - Math.abs(i) * 0.012, a = [x, y - 0.15, z - 0.42], b = [x, y - 0.13, z + 0.09], c = [x, y - 0.13 + h, z + 0.07], d = [x, y - 0.06, z - 0.42]; g.quad([a[0] - 0.007, a[1], a[2]], [b[0] - 0.007, b[1], b[2]], [c[0] - 0.007, c[1], c[2]], [d[0] - 0.007, d[1], d[2]], W); g.quad([b[0] + 0.007, b[1], b[2]], [a[0] + 0.007, a[1], a[2]], [d[0] + 0.007, d[1], d[2]], [c[0] + 0.007, c[1], c[2]], W); g.quad([b[0] - 0.007, b[1], b[2]], [b[0] + 0.007, b[1], b[2]], [c[0] + 0.007, c[1], c[2]], [c[0] - 0.007, c[1], c[2]], W); } g.quad([-0.64, y - 0.07, z - 0.42], [-0.64, y - 0.005, z + 0.05], [0.64, y - 0.005, z + 0.05], [0.64, y - 0.07, z - 0.42], W); for (const s of [-1, 1]) g.box(s * (w - 0.12), y - 0.1, P[1][1] - 0.12, 0.014, 0.2, 0.34, W, 0, 0, { bottom: true }); return [g.build(), 'carbon']; }
+  const z = r + 0.085, yb = y + 0.13; tube(g, [[-w * 0.88, yb, z - 0.26], [-w * 0.64, yb, z], [w * 0.64, yb, z], [w * 0.88, yb, z - 0.26]], 0.033); tube(g, [[-w * 0.5, yb, z], [-w * 0.42, yb + 0.16, z - 0.01], [w * 0.42, yb + 0.16, z - 0.01], [w * 0.5, yb, z]], 0.022); g.geo(new THREE.TorusGeometry(0.045, 0.016, 8, 18), mat4(0, yb - 0.07, z + 0.01), W); return [g.build(), 'chrome'];
+}
+export function buildSkirts(id, n) {
+  const g = new GeoBuilder(), [z0, z1, y, x] = SHAPE[id].skirt, L = z1 - z0, m = (z0 + z1) / 2; for (const s of [1, -1]) { if (n === 1) { g.box(s * (x - 0.01), y - 0.035, m, 0.13, 0.02, L, W, 0, 0, { bottom: true }); g.box(s * (x + 0.05), y - 0.035, z1 - 0.13, 0.012, 0.09, 0.22, W, 0, 0, { bottom: true }); } else { const x0 = s * (x - 0.03), x1 = s * (x + 0.07), a = y + 0.13, b = y - 0.03, P = (p, q, r) => [p, q, r]; g.quad(P(x1, b, z1), P(x1, b, z0), P(x0, a, z0 + 0.05), P(x0, a, z1 - 0.05), W); g.quad(P(x1, b - 0.035, z1), P(x1, b - 0.035, z0), P(x1, b, z0), P(x1, b, z1), W); g.quad(P(x0, b - 0.035, z1), P(x0, b - 0.035, z0), P(x1, b - 0.035, z0), P(x1, b - 0.035, z1), W); for (const [zz, zt] of [[z0, z0 + 0.05], [z1, z1 - 0.05]]) g.quad(P(x0, b - 0.035, zz), P(x1, b - 0.035, zz), P(x1, b, zz), P(x0, a, zt), W); } } return [g.build(), n === 1 ? 'carbon' : 'paint'];
+}
+// Everything at once, in carbon.
+export function buildKit(id) {
+  const g = new GeoBuilder(), S = SHAPE[id], F = edge(S.front), R = edge(S.rear), yf = Math.max(0.065, med(S.front.map((p) => p[1]))), yr = med(S.rear.map((p) => p[1])), [z0, z1, y, x] = S.skirt; blade(g, F, -1, yf - 0.028, 0.02, 0.075, 0.16); blade(g, R, 1, yr - 0.03, 0.02, 0.05, 0.16, 1); for (let i = -3; i <= 3; i++) g.box(i * 0.17, yr - 0.1, R[R.length >> 1][1] - 0.1, 0.012, 0.1, 0.26, W, 0, 0, { bottom: true }); for (const s of [1, -1]) { g.box(s * (x + 0.005), y - 0.03, (z0 + z1) / 2, 0.11, 0.018, z1 - z0, W, 0, 0, { bottom: true }); g.box(s * (x + 0.055), y - 0.03, z1 - 0.12, 0.012, 0.07, 0.2, W, 0, 0, { bottom: true }); } return g.build();
+}
+// Lip, ducktail or wing along the rear edge of the boot lid, or of the roof on tall cars.
+export function buildSpoiler(id, kind) {
+  const g = new GeoBuilder(), S = SHAPE[id], top = S.deck[S.deck.length >> 1], D = S.deck.filter((p) => top[1] - p[1] < 0.05 && top[2] - p[2] < 0.15), n = D.length, hw = D[n - 1][0], P = D.map((p, i) => { const q = D[n - 1 - i]; return [(p[0] - q[0]) / 2, (p[1] + q[1]) / 2, (p[2] + q[2]) / 2]; }), rf = S.roofed;
+  if (kind !== 'wing') { const up = kind === 'lip' ? 0.028 : rf ? 0.05 : 0.075, out = kind === 'lip' ? 0.02 : rf ? 0.13 : 0.06, b = kind === 'lip' ? 0.05 : 0.13; for (let i = 0; i < n - 1; i++) { const k = (j) => { const t = Math.abs(P[j][0]) / hw; return 1 - 0.55 * t ** 5; }, A = (j) => [P[j][0], P[j][1] + 0.002, P[j][2] - b], T = (j) => [P[j][0], P[j][1] + up * k(j), P[j][2] + out], B = (j) => [P[j][0], P[j][1] - 0.012, P[j][2] + out * 0.35]; g.quad(A(i + 1), A(i), T(i), T(i + 1), W); g.quad(T(i + 1), T(i), B(i), B(i + 1), W); } for (const j of [0, n - 1]) g.tri([P[j][0], P[j][1] + 0.002, P[j][2] - b], [P[j][0], P[j][1] + up * 0.45, P[j][2] + out], [P[j][0], P[j][1] - 0.012, P[j][2] + out * 0.35], W); return [g.build(), 'paint']; }
+  const c = P[n >> 1], h = rf ? 0.1 : id === 's' || id === 'cls' ? 0.2 : 0.25, z = c[2] - (rf ? -0.02 : 0.05), ww = Math.min(S.wid / 2 - 0.12, 0.8), y = c[1] + h, N = 14, sec = [[-0.13, 0], [-0.1, 0.012], [-0.02, 0.022], [0.07, 0.034], [0.13, 0.05], [0.13, 0.044], [0.06, 0.022], [-0.03, 0.004], [-0.11, -0.006]], pt = (i, j) => { const t = (i / N) * 2 - 1, s = sec[j % sec.length]; return [t * ww, y + s[1] - 0.025 * t * t, z + s[0]]; };
+  for (let i = 0; i < N; i++) for (let j = 0; j < sec.length; j++) g.quad(pt(i + 1, j), pt(i, j), pt(i, j + 1), pt(i + 1, j + 1), W); for (const s of [-1, 1]) { g.box(s * ww, y - 0.075, z + 0.01, 0.01, 0.14, 0.31, W, 0, 0, { bottom: true }); const x = s * Math.min(0.42, hw - 0.12), q = P.reduce((a, p) => (Math.abs(p[0] - x) < Math.abs(a[0] - x) ? p : a)); g.bar([x, q[1] - 0.02, q[2] - 0.1], [x, y + 0.004, z - 0.01], 0.014, 0.09, W); } return [g.build(), 'carbon'];
+}
+export const TIP_COLORS = { black: ['#141517', 0.35, 0.7], titan: ['#7a6bd0', 0.22, 1], quad: ['#d5d8da', 0.12, 1] };
+// A second pair of exhaust tips beside the factory ones.
+export function buildTips(id) {
+  const g = new GeoBuilder(), dk = srgb('#0b0b0c'), T = SHAPE[id].tips; for (const s of [-1, 1]) { const q = T.filter((p) => p[0] * s > 0).sort((a, b) => Math.abs(a[0]) - Math.abs(b[0]))[0]; if (!q) continue; const r = clamp(q[3], 0.036, 0.055), x = q[0] - s * (r * 2.35 + 0.02), y = q[1], z = q[2]; g.geo(new THREE.CylinderGeometry(r, r * 0.94, 0.22, 22, 1, true), mat4(x, y, z - 0.12, 0, 1, Math.PI / 2), W); g.geo(new THREE.TorusGeometry(r, 0.0055, 6, 22), mat4(x, y, z - 0.012), W); g.geo(new THREE.CylinderGeometry(r * 0.86, r * 0.86, 0.2, 18, 1, true), mat4(x, y, z - 0.12, 0, [-1, 1, 1], Math.PI / 2), dk); g.geo(new THREE.CircleGeometry(r * 0.9, 18), mat4(x, y, z - 0.09), dk); } return g.build();
+}
+export const TIRE_MARK = { road: null, sport: '#f2c21a', slick: '#e03224', drift: '#c23bd6', rain: '#2f7bff', terrain: '#f4f4f1', winter: '#9fe3ff', season: '#7fd08a' };
+// Painted ring on the outer wall of a tyre lying along x, outer side towards -x.
+export const tyreRing = (r, w, rim) => new THREE.TorusGeometry(rim + (r - rim) * 0.5, 0.0065, 6, 56).rotateY(Math.PI / 2).translate(-(w / 2) * 0.985, 0, 0);
+// Snow chain round a tyre lying along x: a zigzag over the tread and a cable on each side wall.
+class Zigzag extends THREE.Curve {
+  constructor(r, w, n) { super(); this.r = r; this.w = w; this.n = n; }
+  getPoint(t, o = new THREE.Vector3()) { const k = (t % 1) * this.n * 2, i = Math.floor(k), f = k - i, x = (i % 2 ? 1 - 2 * f : 2 * f - 1) * this.w, a = t * Math.PI * 2, r = this.r - Math.max(0, Math.abs(x) / this.w - 0.82) * 0.16; return o.set(x, Math.cos(a) * r, Math.sin(a) * r); }
+}
+export function chainGeo(R, w) {
+  const l = [new THREE.TubeGeometry(new Zigzag(R + 0.004, w * 0.53, 11), 176, 0.0075, 4, true)]; for (const s of [-1, 1]) l.push(new THREE.TorusGeometry(R - 0.035, 0.005, 4, 44).rotateY(Math.PI / 2).translate(s * w * 0.52, 0, 0)); const P = [], N = [], I = []; let n = 0; for (const g of l) { P.push(...g.attributes.position.array); N.push(...g.attributes.normal.array); for (const i of g.index.array) I.push(i + n); n += g.attributes.position.count; g.dispose(); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setIndex(I); return g;
+}

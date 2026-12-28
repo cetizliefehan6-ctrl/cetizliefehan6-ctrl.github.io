@@ -1,0 +1,13 @@
+// Work inside a town: couriers, taxi rides and car transports between its own quarters. The list changes with the map.
+import { MAP } from './active.js';
+import { RNG } from '../util.js';
+
+export function townJobs(w, length, haulTimes, near) {
+  const def = MAP.cur, r = new RNG(def.city * 13 + 5), out = []; if (def.road) return out; const Q = def.quarters.filter((q) => !q.rural).map((q) => { const n = q.poly.length, x = q.poly.reduce((s, p) => s + p[0], 0) / n, z = q.poly.reduce((s, p) => s + p[1], 0) / n, s = near(w.net, x, z); return { n: q.n, p: [s.x, s.y, s.z], yaw: s.yaw, st: q.style }; });
+  const pair = (i, far) => { const a = Q[i % Q.length], l = Q.filter((q) => q !== a).map((q) => [length(a.p, q.p), q]).sort((u, v) => u[0] - v[0]); return [a, ...l[Math.min(l.length - 1, Math.floor(l.length * far))]]; }, pay = (m, k) => { const b = Math.round((420 + m * k) / 10) * 10; return [b, Math.round(b * 1.5), Math.round(b * 2.2)]; }, T = (l, v) => v.map((q) => Math.round(l / q) + 18);
+  [0.35, 0.6, 0.95].forEach((f, i) => { const [a, len, b] = pair(i * 2 + r.int(0, 1), f); out.push({ id: `tr:${def.id}:d${i}`, type: 'deliver', lv: 1 + i * 2, name: [`Courier: ${a.n[0]} to ${b.n[0]}`, `Kurye: ${a.n[1]} – ${b.n[1]}`], len, target: T(len, [10, 12.8, 15.6]), reward: pay(len, 0.5), frag: 0.7 + i * 0.3, cargo: CARGO[(def.city + i) % CARGO.length], x: a.p[0], y: a.p[1], z: a.p[2], yaw: a.yaw, stops: [b.p], names: [L2(b)] }); });
+  [0, 1].forEach((i) => { const a = Q[(i * 3 + 1) % Q.length], go = []; let p = a, len = 0; for (let k = 0; k < 3 + i; k++) { const l = Q.filter((q) => q !== p && !go.includes(q) && q !== a), n = l[r.int(0, l.length - 1)] || a; len += length(p.p, n.p); go.push(n); p = n; } out.push({ id: `tr:${def.id}:t${i}`, type: 'tour', lv: 1 + i * 3, name: [`Taxi shift: ${a.n[0]}`, `Taksi turu: ${a.n[1]}`], len, target: T(len, [11, 14, 17]), reward: pay(len, 0.42), x: a.p[0], y: a.p[1], z: a.p[2], yaw: a.yaw, stops: [a.p, ...go.map((q) => q.p)], go: go.map((q) => q.p) }); });
+  { const a = Q.find((q) => q.st === 'sanayi') || Q[0], l = Q.filter((q) => q !== a).map((q) => [length(a.p, q.p), q]).sort((u, v) => v[0] - u[0])[0], m = { id: `tr:${def.id}:h0`, type: 'haul', lv: 3, name: [`Car transport: ${a.n[0]} to ${l[1].n[0]}`, `Araç taşıma: ${a.n[1]} – ${l[1].n[1]}`], load: ['m340', '#c9ccce'], len: l[0], reward: pay(l[0], 0.8), x: a.p[0], y: a.p[1], z: a.p[2], yaw: a.yaw, stops: [a.p, l[1].p] }; haulTimes(m); out.push(m); } return out;
+}
+const CARGO = [['a box of baklava', 'bir tepsi baklava'], ['spare parts', 'yedek parça'], ['office files', 'ofis evrakı'], ['flowers for a wedding', 'düğün çiçekleri'], ['a glass display case', 'cam vitrin'], ['fresh bread', 'taze ekmek']];
+const L2 = (q) => q.n[1];

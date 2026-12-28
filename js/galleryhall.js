@@ -1,0 +1,41 @@
+// The Grand Auto Gallery by the western avenue: a hall one can drive through, with a stand for every make, a covered bay where the player's own car is valued, and a bay where a bought car is handed over.
+import { Plot } from './estates.js';
+import { srgb } from './util.js';
+
+const C = (h) => srgb(h), DARK = C('#1b1e22'), WHITE = C('#ebe8e0'), STEEL = C('#8d9296'), WOOD = C('#7d5a3b'), LIGHT = [1, 0.97, 0.9];
+// Where each make stands: signs, colours, and its stalls as [across, along, turn].
+export const STANDS = {
+  bmw: { n: 'BMW', c: '#123a63', ink: '#ffffff', st: [11.5, 5, -1.5, -8, -14.5, -21, -27.5].map((c) => [-40.4, c, -Math.PI / 2 - 0.32]), desk: [-21.5, 8.5] },
+  merc: { n: 'MERCEDES-BENZ', c: '#22262b', ink: '#e9edf0', st: [11.5, 5, -1.5, -8, -14.5, -21, -27.5].map((c) => [40.4, c, Math.PI / 2 + 0.32]), desk: [21.5, 8.5] },
+  audi: { n: 'AUDI', c: '#8c1f1f', ink: '#ffffff', st: [[-20.2, -24.5], [-12.8, -24.5], [-20.2, -14.5], [-12.8, -14.5]].map(([a, c]) => [a, c, Math.PI + 0.3]), desk: [-16.5, -4.5] },
+  por: { n: 'PORSCHE', c: '#5a3f1a', ink: '#ffe7bd', st: [[-3.7, -24.5], [3.7, -24.5], [-3.7, -14.5], [3.7, -14.5]].map(([a, c]) => [a, c, Math.PI + 0.3]), desk: [0, -4.5] },
+  vw: { n: 'VOLKSWAGEN', c: '#1c4f8c', ink: '#ffffff', st: [[12.8, -24.5], [20.2, -24.5], [12.8, -14.5], [20.2, -14.5]].map(([a, c]) => [a, c, Math.PI + 0.3]), desk: [16.5, -4.5] },
+  mix: { n: 'KLASİK VE SPOR', c: '#8a6a12', ink: '#ffffff', front: -15.4, st: [[-15.3, 12.6, 0.35], [-21.6, 13.4, 0.35], [-9.2, 12.6, 0.35], [-22.6, 6.4, 0.9]], desk: [-16.4, 5.6] },
+  moto: { n: 'MOTOSİKLET', c: '#c2410c', ink: '#ffffff', small: 1, st: [10.6, 13.4, 16.2, 19].map((a) => [a, 13.2, 0.35]), desk: [23.3, 13.6] },
+};
+export function buildGallery(world, p, { bed, tree }) {
+  const N = world.net.zones.autoG, q = new Plot(world, p, N.x, N.y, N.z, 0), W = 92, D = 58, H = 8, c0 = -12, f = c0 + D / 2, S = (world.sites ||= {}), lane = 30.5;
+  q.hall({ c: c0, w: W, d: D, h: H, wall: C('#dcd8ce'), trim: C('#23272c'), gaps: [[-lane, 9], [0, 6], [lane, 9]], lights: 8, floor: C('#8b877e'), inner: C('#a39f95') });
+  // The front: a dark band with the name, and the two gates one drives through.
+  q.o.bx(0, H, f + 0.7, W, 2.3, 0.6, C('#23272c')); q.o.bx(0, H - 0.06, f + 0.76, W, 0.1, 0.6, C('#ff5a3c'), 1.4); q.sign('GRAND OTO GALERİ', 0, H + 1.15, f + 1.04, 44, 1.9, { back: '#23272c', color: '#ffffff' });
+  for (const [s, t] of [[-1, 'GİRİŞ'], [1, 'ÇIKIŞ']]) { q.sign(t, s * lane, 6.9, f + 0.42, 6.4, 1.1, { back: s < 0 ? '#1f7a4c' : '#a5301f', color: '#ffffff' }); for (const k of [-1, 1]) { q.o.cyl(s * lane + k * 4.9, 0, f + 0.9, 0.13, 0.13, 1, C('#e3ab14'), 0, 10); q.solid(s * lane + k * 4.9, 0, f + 0.9, 0.3, 1, 0.3); } }
+  // The road through the hall: in on the left, round the back, out on the right.
+  const road = (a, c, w, d) => q.i.bx(a, 0.045, c, w, 0.012, d, C('#5b5e62'), -0.1), line = (a, c, w, d) => q.i.bx(a, 0.058, c, w, 0.008, d, C('#e8c33a'), -0.16); for (const s of [-1, 1]) { road(s * lane, c0 + 1.5, 8.6, D - 3.2); for (const e of [-1, 1]) line(s * lane + e * 4.15, c0 + (e * s < 0 ? 5.3 : 1.5), 0.13, e * s < 0 ? D - 11 : D - 3.4); for (let k = 0; k < 5; k++) arrow(s * lane, 11 - k * 10.5, s < 0 ? 1 : -1); }
+  road(0, -35.8, lane * 2 - 8.6, 8.6); line(0, -39.95, lane * 2 + 8.3, 0.13); line(0, -31.7, lane * 2 - 8.3, 0.13); for (let k = -1; k < 2; k++) for (let j = 0; j < 7; j++) q.i.bx(k * 14 + j * 0.16, 0.06, -35.8, 0.16, 0.006, 1.6 - j * 0.24, WHITE, -0.2);
+  function arrow(a, c, dir) { for (let j = 0; j < 7; j++) q.i.bx(a, 0.06, c - dir * j * 0.16, 1.6 - j * 0.24, 0.006, 0.16, WHITE, -0.2); q.i.bx(a, 0.06, c + dir * 0.9, 0.5, 0.006, 1.7, WHITE, -0.2); }
+  // A stand for every make: a platform edge in its colour, its name overhead, lamps over the cars and a desk.
+  const stock = {}, desks = {}, staff = []; for (const k in STANDS) {
+    const T = STANDS[k], col = C(T.c), side = Math.abs(T.st[0][0]) > 30 ? Math.sign(T.st[0][0]) : 0; stock[k] = T.st.map(([a, c, t]) => { const R = T.small ? 1.28 : 2.95; q.i.cyl(a, 0.035, c, R, R, 0.03, C('#b9b5ab'), -0.06, 40); q.i.cyl(a, 0.03, c, R + 0.13, R + 0.13, 0.028, col, -0.16, 40); q.i.bx(a, H - 0.22, c, side ? 4.6 : 0.24, 0.08, side ? 0.24 : 4.6, LIGHT, -3, { bottom: true }); return q.pt(a, c, t, 0.05); });
+    if (T.small) { q.i.bx(15, 3.7, f - 0.36, 14, 2, 0.1, col, -0.2); q.sign(T.n, 15, 4.7, f - 0.44, 11, 1.6, { turn: Math.PI, back: T.c, color: T.ink }); } else if (T.front) { q.i.bx(T.front, 3.7, f - 0.36, 12, 2, 0.1, col, -0.2); q.sign(T.n, T.front, 4.7, f - 0.44, 9.6, 1.6, { turn: Math.PI, back: T.c, color: T.ink }); } else if (side) { const x = side * (W / 2 - 0.36); q.i.bx(x, 3.6, -8, 0.12, 2.3, 34, col, -0.2); q.sign(T.n, x - side * 0.09, 4.75, -8, T.n.length > 6 ? 17 : 8, 2.15, { turn: -side * Math.PI / 2, back: T.c, color: T.ink }); } else { const a = T.desk[0]; for (const s of [-1, 1]) q.i.bx(a + s * 5.4, 5.4, -9.6, 0.05, 2.6, 0.05, STEEL, -0.05); q.i.bx(a, 4.2, -9.6, 12.4, 1.65, 0.16, col, -0.2, { bottom: true }); for (const s of [-1, 1]) q.sign(T.n, a, 5.02, -9.6 + s * 0.1, T.n.length > 8 ? 11.6 : 7.4, 1.5, { turn: s < 0 ? Math.PI : 0, back: T.c, color: T.ink }); q.i.bx(a, 0.035, -19.5, 15.4, 0.012, 17.2, col, -0.05); }
+    const [a, c] = T.desk; q.desk(a, c, 0, C('#e6e2d8')); q.i.bx(a, 0, c + 0.46, 2, 0.74, 0.05, col, -0.18); desks[k] = q.pt(a, c + 2.1, 0); staff.push([k, q.seat(a, c - 0.85, Math.PI), q.pt(a + (side ? side * -5 : 3.4), c + (side ? -8 : -6), side ? side * 1.3 : 2.6)]);
+  }
+  // The heart of the hall: a reception and somewhere to sit.
+  q.i.cyl(0, 0, 6.2, 2.5, 2.5, 1.05, C('#23272c'), -0.08, 40); q.i.cyl(0, 1.05, 6.2, 2.7, 2.7, 0.06, WOOD, -0.12, 40); q.i.cyl(0, 0.25, 6.2, 2.53, 2.53, 0.06, C('#ff5a3c'), -1.5, 40); q.solid(0, 0, 6.2, 4.6, 1.1, 4.6); q.i.cyl(0, 6.4, 6.2, 3.4, 3.4, 0.16, C('#2d3136'), -0.1, 44); q.i.cyl(0, 6.36, 6.2, 3.1, 3.1, 0.04, LIGHT, -2.4, 44); for (const s of [-1, 1]) { q.sofa(s * 9.4, 10.6, 3, C('#3a4148'), 1); q.sofa(s * 9.4, 6.6, 3, C('#3a4148'), -1); q.i.bx(s * 9.4, 0.32, 8.6, 1.8, 0.06, 0.9, C('#d8d4ca'), -0.1, { bottom: true }); q.i.bx(s * 9.4, 0.03, 8.6, 6, 0.02, 6.4, C('#7c868b'), -0.08); q.plant(s * 5.6, 13.6, 1.4); if (s > 0) q.plant(s * 13.4, 13.6, 1.4); q.plant(s * 24.8, -29.5, 1.5); }
+  // Outside: where the own car is valued, and where a bought one waits.
+  const bay = (a, t, col, sub) => { for (const x of [-4.6, 4.6]) for (const z of [-3.6, 3.6]) { q.o.cyl(a + x, 0, 31 + z, 0.14, 0.14, 4.6, DARK, 0, 10); q.solid(a + x, 0, 31 + z, 0.35, 4.6, 0.35); } q.o.bx(a, 4.6, 31, 10.4, 0.32, 8.6, C(col), 0, { bottom: true }); q.o.bx(a, 4.56, 31, 8.4, 0.05, 0.3, LIGHT, 2, { bottom: true }); q.o.bx(a, 4.92, 35.1, 10.4, 1.5, 0.3, C(col)); q.sign(t, a, 5.68, 35.28, 9.6, 1.2, { back: col, color: '#ffffff' }); for (const x of [-1.9, 1.9]) q.o.bx(a + x, 0.02, 31, 0.12, 0.025, 6.4, C('#e8c33a')); for (const z of [-3.2, 3.2]) q.o.bx(a, 0.02, 31 + z, 3.9, 0.025, 0.12, C('#e8c33a')); q.lamp(a, 31, 1.3, 0.2); void sub; };
+  bay(-37, 'ARACINI SAT', '#1f7a4c'); bay(37, 'TESLİMAT', '#23272c'); q.i.bx(-43.6, 0, 27.4, 0.5, 1.1, 1.6, C('#23272c')); q.solid(-43.6, 0, 27.4, 0.6, 1.2, 1.7);
+  q.lines(-1, 25.6, 10, 3, 5.2); for (let k = 0; k < 10; k++) if ([1, 4, 8].includes(k)) { const w = q.pt(-14.5 + k * 3, 25.6, k % 2 ? 0 : Math.PI); world.parked.push([w[0], w[1] + 0.03, w[2], w[3]]); }
+  for (const s of [-1, 1]) { bed(q, s * 23, 25.6, 6, 5); tree(q, s * 23, 25.6, 0.7); } for (const a of [-24, 0, 24]) q.lamp(a, 36, 1.2, 0.2); for (let k = 0; k < 5; k++) { const a = -40 + k * 20 + (k === 2 ? -6 : 0); q.o.cyl(a, 0, 42.6, 0.07, 0.05, 7.6, STEEL, 0, 6); q.o.bx(a + 0.75, 5, 42.6, 1.4, 2.5, 0.04, C(['#123a63', '#22262b', '#ff5a3c', '#5a3f1a', '#1c4f8c'][k])); }
+  q.spot({ kind: 'gallery' }, 0, 12.6); q.spot({ kind: 'galsell' }, -37, 31);
+  S.gallery = { stock, desks, staff, sell: q.pt(-37, 31, Math.PI), out: q.pt(37, 31, Math.PI), clerk: q.pt(-42.3, 27.6, 1.1), cust: [q.pt(-24.5, 3, -1.2), q.pt(24.6, -9, 1.4), q.pt(-9, -10.6, 2.6), q.pt(7.6, -11, -2.8), q.seat(9.4, 6.5, Math.PI), q.pt(-24.4, -18, -1.7), q.pt(12.4, -10.2, 2.8), q.pt(2, 10.6, 0.2)], gate: q.pt(0, 21), r: 72, mid: q.pt(0, -8) }; q.finish();
+}
