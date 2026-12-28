@@ -1,4 +1,5 @@
 // Turns a hand-drawn town plan into a road graph: smooth lines, junctions wherever two of them meet, no loose ends.
+import { bends } from './viraj.js';
 import { SpatialHash, lerp, clamp, clamp01 } from '../util.js';
 
 const STEP = 3;
@@ -28,8 +29,8 @@ const thin = (l) => { const r = l.filter((_, i) => i % 5 === 0); if ((l.length -
 
 const RANK = { street: 0, rural: 1, coast: 2, avenue: 3, highway: 4 };
 // roads: [type, points, { free, from, to, deck, hard, open }]. `free` roads only meet others that say `ramp`; everything else is cut back beside them.
-export function graph(roads, log = null) { const g = graphing(roads, log); for (;;) { const q = g.next(); if (q.done) return q.value; } }
-export function* graphing(roads, log = null) {
+export function graph(roads, log = null, bend = undefined, room = null) { const g = graphing(roads, log, bend, room); for (;;) { const q = g.next(); if (q.done) return q.value; } }
+export function* graphing(roads, log = null, bend = undefined, room = null) {
   const R = roads.map(([type, pts, o = {}], id) => { const p = smooth(pts, o.hard), s = [0]; for (let i = 1; i < p.length; i++) s.push(s[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1])); return { id, type, o, p, s, len: s[s.length - 1], cuts: [], hits: [] }; });
   const may = (r, q) => (r.o.free && q.o.free ? r.o.ramp || q.o.ramp : q.o.free ? r.o.ramp : r.o.free ? q.o.ramp : true), nodes = [];
   const mk = (x, z, k, o = {}) => { const n = { id: o.id || `n${nodes.length}`, x, z, y: o.y, k: 1, rank: k, name: !!o.id, up: null }; nodes.push(n); return n; }, top = (n) => { while (n.up) n = n.up; return n; };
@@ -53,7 +54,27 @@ export function* graphing(roads, log = null) {
   // Junctions that would touch each other become one.
   yield 0; const near = new SpatialHash(40); for (const n of nodes) near.add(n.x, n.z, n);
   for (const n of nodes) near.each(n.x, n.z, 34, (m) => { const a = top(n), b = top(m); if (a === b || Math.hypot(n.x - m.x, n.z - m.z) > 34) return; const [p, q] = a.name || (!b.name && a.rank >= b.rank) ? [a, b] : [b, a]; if (p.name && q.name) return; if (!p.name && p.rank === q.rank) { p.x = (p.x * p.k + q.x * q.k) / (p.k + q.k); p.z = (p.z * p.k + q.z * q.k) / (p.k + q.k); } p.k += q.k; q.up = p; });
-  yield 0; let edges = [];
+  let edges = [];
+  // Sorts out what makes no sense. It runs twice, because relaxing the bends moves the roads.
+  function* tidy() {
+    yield 0;
+    // Two lines between the same junctions that run side by side are one road.
+    edges = edges.filter((e, i) => !edges.some((f, j) => f !== e && ((f.a === e.a && f.b === e.b) || (f.a === e.b && f.b === e.a)) && Math.hypot(f.raw[f.raw.length >> 1][0] - e.raw[e.raw.length >> 1][0], f.raw[f.raw.length >> 1][1] - e.raw[e.raw.length >> 1][1]) < 40 && (RANK[f.type] > RANK[e.type] || (f.type === e.type && j < i))));
+    yield 0;
+    // A side street that only runs along a bigger road is left out.
+    { const B = new SpatialHash(40); for (const e of edges) if (!e.o.q) for (let i = 0; i < e.raw.length; i += 3) B.add(e.raw[i][0], e.raw[i][1], e.raw[i]); edges = edges.filter((e) => { if (!e.o.q) return true; let n = 0, m = 0; for (let i = 0; i < e.raw.length; i += 3) { m++; let hit = false; B.each(e.raw[i][0], e.raw[i][1], 33, (p) => { if (!hit && Math.hypot(p[0] - e.raw[i][0], p[1] - e.raw[i][1]) < 33) hit = true; }); if (hit) n++; } return n / m < 0.72; }); }
+    yield 0;
+    // No side street leaves a junction almost alongside another road.
+    { const at = new Map(), dir = (e, n) => { const r = e.raw, l = r.length, a = e.a === n ? r[0] : r[l - 1], b = e.a === n ? r[Math.min(8, l - 1)] : r[Math.max(0, l - 9)]; return Math.atan2(b[1] - a[1], b[0] - a[0]); }; for (const e of edges) for (const n of [e.a, e.b]) { if (!at.has(n)) at.set(n, []); at.get(n).push(e); } const bad = new Set(); for (const [n, l] of at) for (const e of l) for (const f of l) { if (e === f || bad.has(e) || bad.has(f)) continue; let d = Math.abs(dir(e, n) - dir(f, n)); d = Math.min(d, Math.PI * 2 - d); if (d > 0.6) continue; if (e.o.q && (!f.o.q || e.len <= f.len)) bad.add(e); } edges = edges.filter((e) => !bad.has(e)); }
+    yield 0;
+    // Loose ends and anything that is cut off from the main net are dropped.
+    for (let again = true; again;) { again = false; const deg = new Map(); for (const e of edges) for (const n of [e.a, e.b]) deg.set(n, (deg.get(n) || 0) + 1); const l = edges.filter((e) => e.o.open || ((deg.get(e.a) > 1 || e.a.name) && (deg.get(e.b) > 1 || e.b.name))); if (l.length < edges.length) { again = true; edges = l; } }
+    { const adj = new Map(); for (const e of edges) for (const [n, m] of [[e.a, e.b], [e.b, e.a]]) { if (!adj.has(n)) adj.set(n, []); adj.get(n).push(m); } let best = new Set(); const seen = new Set(); for (const n of adj.keys()) { if (seen.has(n)) continue; const s = new Set([n]), st = [n]; while (st.length) for (const m of adj.get(st.pop())) if (!s.has(m)) { s.add(m); st.push(m); } for (const m of s) seen.add(m); if (s.size > best.size) best = s; } const n0 = edges.length; edges = edges.filter((e) => best.has(e.a)); if (log && edges.length < n0) log(`${n0 - edges.length} roads without a connection dropped`); }
+    yield 0;
+    // A junction with only two arms of the same road is no junction.
+    for (let again = true; again;) { again = false; const at = new Map(); for (const e of edges) for (const n of [e.a, e.b]) { if (!at.has(n)) at.set(n, []); at.get(n).push(e); } for (const [n, l] of at) { if (l.length !== 2 || n.name || l[0] === l[1] || l[0].type !== l[1].type || l[0].deck || l[1].deck) continue; const [e, f] = l, A = e.b === n ? e.raw : [...e.raw].reverse(), a = e.b === n ? e.a : e.b, B = f.a === n ? f.raw : [...f.raw].reverse(), b = f.a === n ? f.b : f.a; if (a === b) continue; edges = edges.filter((q) => q !== e && q !== f); edges.push({ type: e.type, a, b, raw: [...A, ...B.slice(1)], len: e.len + f.len, s0: 0, o: e.o }); again = true; break; } }
+  }
+  yield 0;
   for (const r of R) {
     r.hits.sort((a, b) => a[0] - b[0]); for (let i = 0; i < r.hits.length - 1; i++) {
       const [s0, m0] = r.hits[i], [s1, m1] = r.hits[i + 1], a = top(m0), b = top(m1); if (a === b || r.cuts.some((c) => c > s0 && c < s1)) continue; const raw = [], L = s1 - s0, w = Math.min(60, L * 0.45), pt = (s) => { let i2 = 0; { let lo = 0, hi = r.s.length - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (r.s[m] <= s) lo = m; else hi = m; } i2 = lo; } const t = clamp01((s - r.s[i2]) / (r.s[i2 + 1] - r.s[i2] || 1)); return [lerp(r.p[i2][0], r.p[i2 + 1][0], t), lerp(r.p[i2][1], r.p[i2 + 1][1], t)]; };
@@ -61,22 +82,11 @@ export function* graphing(roads, log = null) {
       const deck = r.decks.filter((d) => d.s0 >= s0 - 1 && d.s1 <= s1 + 1).map((d) => ({ y: d.y, name: d.name, t0: (d.s0 - s0) / L, t1: (d.s1 - s0) / L })); edges.push({ type: r.type, a, b, raw, len: L, s0, o: r.o, deck: deck.length ? deck : null });
     }
   }
-  yield 0;
-  // Two lines between the same junctions that run side by side are one road.
-  edges = edges.filter((e, i) => !edges.some((f, j) => f !== e && ((f.a === e.a && f.b === e.b) || (f.a === e.b && f.b === e.a)) && Math.hypot(f.raw[f.raw.length >> 1][0] - e.raw[e.raw.length >> 1][0], f.raw[f.raw.length >> 1][1] - e.raw[e.raw.length >> 1][1]) < 40 && (RANK[f.type] > RANK[e.type] || (f.type === e.type && j < i))));
-  yield 0;
-  // A side street that only runs along a bigger road is left out.
-  { const B = new SpatialHash(40); for (const e of edges) if (!e.o.q) for (let i = 0; i < e.raw.length; i += 3) B.add(e.raw[i][0], e.raw[i][1], e.raw[i]); edges = edges.filter((e) => { if (!e.o.q) return true; let n = 0, m = 0; for (let i = 0; i < e.raw.length; i += 3) { m++; let hit = false; B.each(e.raw[i][0], e.raw[i][1], 33, (p) => { if (!hit && Math.hypot(p[0] - e.raw[i][0], p[1] - e.raw[i][1]) < 33) hit = true; }); if (hit) n++; } return n / m < 0.72; }); }
-  yield 0;
-  // No side street leaves a junction almost alongside another road.
-  { const at = new Map(), dir = (e, n) => { const r = e.raw, l = r.length, a = e.a === n ? r[0] : r[l - 1], b = e.a === n ? r[Math.min(8, l - 1)] : r[Math.max(0, l - 9)]; return Math.atan2(b[1] - a[1], b[0] - a[0]); }; for (const e of edges) for (const n of [e.a, e.b]) { if (!at.has(n)) at.set(n, []); at.get(n).push(e); } const bad = new Set(); for (const [n, l] of at) for (const e of l) for (const f of l) { if (e === f || bad.has(e) || bad.has(f)) continue; let d = Math.abs(dir(e, n) - dir(f, n)); d = Math.min(d, Math.PI * 2 - d); if (d > 0.6) continue; if (e.o.q && (!f.o.q || e.len <= f.len)) bad.add(e); } edges = edges.filter((e) => !bad.has(e)); }
-  yield 0;
-  // Loose ends and anything that is cut off from the main net are dropped.
-  for (let again = true; again;) { again = false; const deg = new Map(); for (const e of edges) for (const n of [e.a, e.b]) deg.set(n, (deg.get(n) || 0) + 1); const l = edges.filter((e) => e.o.open || ((deg.get(e.a) > 1 || e.a.name) && (deg.get(e.b) > 1 || e.b.name))); if (l.length < edges.length) { again = true; edges = l; } }
-  { const adj = new Map(); for (const e of edges) for (const [n, m] of [[e.a, e.b], [e.b, e.a]]) { if (!adj.has(n)) adj.set(n, []); adj.get(n).push(m); } let best = new Set(); const seen = new Set(); for (const n of adj.keys()) { if (seen.has(n)) continue; const s = new Set([n]), st = [n]; while (st.length) for (const m of adj.get(st.pop())) if (!s.has(m)) { s.add(m); st.push(m); } for (const m of s) seen.add(m); if (s.size > best.size) best = s; } const n0 = edges.length; edges = edges.filter((e) => best.has(e.a)); if (log && edges.length < n0) log(`${n0 - edges.length} roads without a connection dropped`); }
-  yield 0;
-  // A junction with only two arms of the same road is no junction.
-  for (let again = true; again;) { again = false; const at = new Map(); for (const e of edges) for (const n of [e.a, e.b]) { if (!at.has(n)) at.set(n, []); at.get(n).push(e); } for (const [n, l] of at) { if (l.length !== 2 || n.name || l[0] === l[1] || l[0].type !== l[1].type || l[0].deck || l[1].deck) continue; const [e, f] = l, A = e.b === n ? e.raw : [...e.raw].reverse(), a = e.b === n ? e.a : e.b, B = f.a === n ? f.raw : [...f.raw].reverse(), b = f.a === n ? f.b : f.a; if (a === b) continue; edges = edges.filter((q) => q !== e && q !== f); edges.push({ type: e.type, a, b, raw: [...A, ...B.slice(1)], len: e.len + f.len, s0: 0, o: e.o }); again = true; break; } }
+  yield* tidy();
+  yield 0; bends(edges, bend, room); yield 0;
+  // A side street that a wide road now runs over is left out; its neighbours stay.
+  { const B = new SpatialHash(24); for (const e of edges) if (!e.o.q) for (let i = 1; i < e.raw.length; i++) B.add(e.raw[i][0], e.raw[i][1], [e, i]); const cut = (a, b, c, d) => { const D = (b[0] - a[0]) * (d[1] - c[1]) - (b[1] - a[1]) * (d[0] - c[0]); if (!D) return false; const t = ((c[0] - a[0]) * (d[1] - c[1]) - (c[1] - a[1]) * (d[0] - c[0])) / D, u = ((c[0] - a[0]) * (b[1] - a[1]) - (c[1] - a[1]) * (b[0] - a[0])) / D; return t > 0 && t < 1 && u > 0 && u < 1; }; edges = edges.filter((e) => { if (!e.o.q) return true; for (let i = 1; i < e.raw.length; i++) { let bad = false; B.each(e.raw[i][0], e.raw[i][1], 22, ([f, j]) => { if (!bad && f.a !== e.a && f.a !== e.b && f.b !== e.a && f.b !== e.b && cut(e.raw[i - 1], e.raw[i], f.raw[j - 1], f.raw[j])) bad = true; }); if (bad) return false; } return true; }); }
+  yield* tidy();
   const used = new Set(edges.flatMap((e) => [e.a, e.b])); return { nodes: [...used], edges, roads: R };
 }
 export const check = (g) => { const w = [], at = new Map(); for (const e of g.edges) { if (e.len < 38) w.push(`short ${Math.round(e.len)} m at ${Math.round(e.a.x)},${Math.round(e.a.z)}`); const r = e.raw, n = r.length; for (const [q, a, b] of [[e.a, r[0], r[Math.min(4, n - 1)]], [e.b, r[n - 1], r[Math.max(0, n - 5)]]]) { if (!at.has(q)) at.set(q, []); at.get(q).push([Math.atan2(b[1] - a[1], b[0] - a[0]), e.type]); } } for (const [n, l] of at) for (let i = 0; i < l.length; i++) for (let j = i + 1; j < l.length; j++) { let d = Math.abs(l[i][0] - l[j][0]); d = Math.min(d, Math.PI * 2 - d); if (d < 0.6) w.push(`sharp ${Math.round(d * 57)}° ${l[i][1]}/${l[j][1]} at ${Math.round(n.x)},${Math.round(n.z)}`); } return w; };
