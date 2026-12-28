@@ -1,0 +1,69 @@
+// Anıtkabir, the mausoleum of Atatürk on its hill in Ankara, laid out as it really is: the Road of Lions with its two entrance towers, the ceremonial plaza with
+// galleries and towers on three sides, the flagpole above the stairs, İsmet İnönü's tomb opposite, and the hall of honour on its steps behind square pillars.
+// Real measurements (plaza 129 x 84 m, hall 57 x 42 m, pillars 14 m), all taken at the same scale `f`; only the road is shorter where the town has less room.
+import { C } from './build.js';
+import { flag } from './landmarks.js';
+
+const TRAV = C('#cdb78c'), PALE = C('#ddd2b8'), DEEP = C('#a98f63'), FLOOR = C('#b4a78d'), LINE = C('#8d7c60'), RED = C('#74463c'), INNER = C('#a8997a'), STONE = C('#c1b59b'), BRONZE = C('#3d3a2b'), LEAD = C('#7b7f80'), GOLD = C('#c9a24a'), WHITE = C('#efece4'), DARK = C('#1d1c1a'), GREEN = C('#4c6433');
+
+// A round body drawn as rings: [along, height, half width, half height].
+function loft(g, F, a, h, c, s, R, col, n = 8) { const P = (r, k) => { const t = (k / n) * 6.2832; return F.p(a + Math.cos(t) * r[2] + (r[4] || 0), h + r[1] + Math.sin(t) * r[3], c + s * r[0]); }; for (let i = 1; i < R.length; i++) for (let k = 0; k < n; k++) { const q = [P(R[i - 1], k), P(R[i - 1], k + 1), P(R[i], k + 1), P(R[i], k)]; if (s > 0) g.quad(q[0], q[1], q[2], q[3], col); else g.quad(q[1], q[0], q[3], q[2], col); } }
+// A lying lion of white stone on its plinth, looking to +c or -c, after the twenty-four on the Road of Lions.
+function lion(g, det, F, a, h, c, s) {
+  F.box(g, a, h, c, 1.7, 0.8, 4, PALE); const y = h + 0.8, L = (R, n) => loft(det, F, a, y, c, s, R, WHITE, n);
+  L([[-1.62, 0.4, 0.03, 0.03], [-1.5, 0.42, 0.42, 0.4], [-1.05, 0.52, 0.58, 0.52], [-0.45, 0.46, 0.47, 0.45], [0.15, 0.52, 0.5, 0.5], [0.55, 0.78, 0.58, 0.72], [0.9, 1.05, 0.56, 0.68], [1.16, 1.2, 0.43, 0.5], [1.4, 1.18, 0.3, 0.34], [1.6, 1.08, 0.23, 0.23], [1.7, 1.06, 0.03, 0.03]], 10);
+  for (const q of [-1, 1]) { L([[0.35, 0.2, 0.2, 0.2, q * 0.36], [1.1, 0.16, 0.16, 0.16, q * 0.36], [1.72, 0.14, 0.19, 0.14, q * 0.36], [1.86, 0.1, 0.02, 0.02, q * 0.36]], 7); L([[-1.45, 0.24, 0.12, 0.2, q * 0.5], [-0.85, 0.3, 0.22, 0.3, q * 0.58], [-0.25, 0.14, 0.17, 0.14, q * 0.62], [-0.08, 0.1, 0.02, 0.02, q * 0.62]], 7); F.box(det, a + q * 0.27, y + 1.6, c + s * 1.1, 0.16, 0.2, 0.1, WHITE); }
+}
+// One of the ten towers: thick walls of travertine, a pyramid of lead with a bronze spear on top, narrow openings.
+function tower(K, F, g, det, a, c, w, d, h, y0, yaw, open = 0) {
+  F.box(g, a, y0 - 8, c, w, h + 8, d, TRAV); F.box(g, a, y0 + h, c, w + 0.7, 0.55, d + 0.7, PALE); F.box(g, a, y0 + h * 0.8, c, w + 0.12, 0.22, d + 0.12, DEEP); const t = y0 + h + 0.55, p = (u, v, q) => F.p(a + u * w * 0.5, q, c + v * d * 0.5), top = F.p(a, t + w * 0.26, c); for (const [u, v, s, r] of [[-1, 1, 1, 1], [1, 1, 1, -1], [1, -1, -1, -1], [-1, -1, -1, 1]]) g.tri(p(u, v, t), p(s, r, t), top, LEAD); F.cyl(g, a, t + w * 0.24, c, 0.1, 0.02, 2.2, GOLD, 0, 6);
+  for (const s of [-1, 1]) { F.box(det, a, y0 + h * 0.32, c + s * (d / 2 + 0.02), w * 0.16, h * 0.34, 0.1, DARK); F.box(det, a + s * (w / 2 + 0.02), y0 + h * 0.32, c, 0.1, h * 0.34, d * 0.16, DARK); } if (open) F.box(det, a, y0, c + open * (d / 2 + 0.04), w * 0.34, h * 0.56, 0.12, BRONZE);
+  const q = F.at(a, c); K.w.phys.box(q[0], F.p(0, y0 + h / 2, 0)[1], q[1], w, h, d, yaw);
+}
+// A gallery: a row of square pillars before a wall, under a flat roof. `along` is 'a' or 'c', `s` the side the pillars stand on.
+function gallery(K, F, g, det, along, u0, u1, v, h, y0, s, yaw, deep) {
+  const l = u1 - u0, m = (u0 + u1) / 2, B = (u, y, w, lu, hh, lv, col, G = g) => (along === 'a' ? F.box(G, u, y, w, lu, hh, lv, col) : F.box(G, w, y, u, lv, hh, lu, col)), n = Math.max(2, Math.round(l / 3.1));
+  B(m, y0 - 6, v - s * deep * 0.5, l, h + 6, 0.7, TRAV); B(m, y0 + h, v, l, 0.9, deep + 1, PALE); B(m, y0 + h - 0.24, v + s * (deep * 0.5 + 0.03), l, 0.2, 0.1, DEEP); for (let i = 0; i <= n; i++) B(u0 + (i * l) / n, y0, v + s * (deep * 0.5 - 0.3), 0.62, h, 0.62, TRAV); void det;
+  const q = along === 'a' ? F.at(m, v - s * deep * 0.5) : F.at(v - s * deep * 0.5, m); K.w.phys.box(q[0], F.p(0, y0 + h / 2, 0)[1], q[1], along === 'a' ? l : 0.8, h, along === 'a' ? 0.8 : l, yaw);
+}
+// Steps from height h0 at c0 up to h1 at c1 (or along a), with a slope under them to walk on.
+function stairs(K, F, g, { a0, a1, c0, c1, h0, h1, n, along = 'c' }) {
+  for (let i = 0; i < n; i++) { const t0 = i / n, t1 = (i + 1) / n, y = h0 + (h1 - h0) * t1; if (along === 'c') { const u = c0 + (c1 - c0) * t0, v = c1; F.box(g, (a0 + a1) / 2, h0 - 6, (u + v) / 2, a1 - a0, y - h0 + 6, Math.abs(v - u), i % 2 ? PALE : FLOOR); } else { const u = a0 + (a1 - a0) * t0, v = a1; F.box(g, (u + v) / 2, h0 - 6, (c0 + c1) / 2, Math.abs(v - u), y - h0 + 6, c1 - c0, i % 2 ? PALE : FLOOR); } }
+  const P = along === 'c' ? [F.p(a0, h0, c0), F.p(a1, h0, c0), F.p(a1, h1 + 0.06, c1), F.p(a0, h1 + 0.06, c1)] : [F.p(a0, h0, c0), F.p(a0, h0, c1), F.p(a1, h1 + 0.06, c1), F.p(a1, h1 + 0.06, c0)]; K.w.phys.trimesh(new Float32Array(P.flat()), new Uint32Array([0, 1, 2, 0, 2, 3, 0, 2, 1, 0, 3, 2]), 'road');
+}
+const slab = (K, F, a, c, w, d, h, yaw) => { const q = F.at(a, c); K.w.phys.box(q[0], F.p(0, h - 2, 0)[1], q[1], w, 4, d, yaw, 0, 'road'); };
+
+export function anitkabir(K, x, y, z, yaw, { size = [205, 122], f = 0.72, pad = 0 } = {}) {
+  const F = K.frame(x, y, z, yaw), cell = K.cell(x, z), g = cell.stone, det = cell.prop, [W, D] = size, k = f, px = 64.5 * k, pz = 42 * k, y0 = 1, a0 = W / 2 - 11 - px, c0 = D / 2 - 6 - pz, L = Math.max(0, W - 2 * px - 11 - 15), th = 8.2 * k * 1.15, tw = 11.5 * k;
+  /* ----- the plaza: slabs of travertine with a pattern of kilims in red, black and white ----- */
+  F.box(g, a0, y0 - 9, c0, 2 * px + 5, 9, 2 * pz + 5, FLOOR); slab(K, F, a0, c0, 2 * px + 5, 2 * pz + 5, y0, yaw); const mat = (a, c, w, d, col, h = 0.02) => { const q = [F.p(a - w / 2, y0 + h, c + d / 2), F.p(a + w / 2, y0 + h, c + d / 2), F.p(a + w / 2, y0 + h, c - d / 2), F.p(a - w / 2, y0 + h, c - d / 2)]; g.quad(...q, col); };
+  for (let i = -5; i <= 5; i++) for (let j = -3; j <= 3; j++) { const u = a0 + i * px * 0.165, v = c0 + j * pz * 0.25; mat(u, v, px * 0.13, pz * 0.19, STONE); if ((i + j) % 2 === 0) { mat(u, v, px * 0.075, pz * 0.11, LINE, 0.03); mat(u, v, px * 0.052, pz * 0.075, RED, 0.04); mat(u, v, px * 0.022, pz * 0.03, STONE, 0.05); } }
+  /* ----- towers and galleries round it ----- */
+  const T = (a, c, o = 0) => tower(K, F, g, det, a, c, tw, tw * 1.12, th, y0, yaw, o), e = px + 0.5, G = 6.4 * k * 1.12, road = 9.2 * k, wide = 20 * k; T(a0 - e, c0 - road - tw * 0.56); T(a0 - e, c0 + road + tw * 0.56); T(a0 + e, c0 - wide - tw * 0.56); T(a0 + e, c0 + wide + tw * 0.56); T(a0 - e, c0 + pz, -1); T(a0 + e, c0 + pz, -1); T(a0 - e, c0 - pz, 1); T(a0 + e, c0 - pz, 1);
+  const deep = 6.6 * k, half = tw * 0.56; for (const [s, r] of [[-1, road], [1, wide]]) for (const q of [-1, 1]) { const u0 = r + tw * 1.12, u1 = pz - half; if (u1 - u0 > 2.5) gallery(K, F, g, det, 'c', c0 + (q > 0 ? u0 : -u1), c0 + (q > 0 ? u1 : -u0), a0 + s * e, G, y0, -s, yaw, deep); }
+  gallery(K, F, g, det, 'a', a0 - e + tw / 2, a0 + e - tw / 2, c0 + pz + 0.5, G, y0, -1, yaw, deep); /* the tomb of İsmet İnönü in the middle of it */ F.box(g, a0, y0, c0 + pz - 0.8, 4.4, 0.35, 3, PALE); F.box(g, a0, y0 + 0.35, c0 + pz - 0.8, 3.2, 0.85, 1.7, WHITE);
+  /* ----- the stairs towards the city and the flag ----- */
+  stairs(K, F, g, { a0: a0 + px + 11, a1: a0 + px + 2.4, c0: c0 - wide, c1: c0 + wide, h0: 0.05, h1: y0, n: 5, along: 'a' }); F.box(g, a0 + px + 1.6, y0, c0, 2.6, 0.7, 2.6, PALE); F.cyl(g, a0 + px + 1.6, y0 + 0.7, c0, 0.2, 0.09, 29.5 * k, C('#d9dcdd'), 0, 10); flag(det, F, a0 + px + 1.7, y0 + 27.5 * k, c0, 7.5); { const q = F.at(a0 + px + 1.6, c0); K.w.phys.box(q[0], y + 5, q[1], 2.6, 10, 2.6, yaw); }
+  /* ----- the hall of honour ----- */
+  const w = 41.65 * k, d = 57.35 * k, h1 = y0 + 5.6 * k, H = 14.4 * k * 1.06, sd = 12.5 * k, cf = c0 - pz - sd, cm = cf - d / 2, wall = 3.9 * k; F.box(g, a0, y0 - 9, cm, w + 5, h1 - y0 + 9, d + 4, TRAV); F.box(g, a0, h1 - 0.5, cm, w + 5.4, 0.5, d + 4.4, PALE); slab(K, F, a0, cm, w + 5, d + 4, h1, yaw);
+  stairs(K, F, g, { a0: a0 - w * 0.5, a1: a0 + w * 0.5, c0: c0 - pz + 0.6, c1: cf + 2.1, h0: y0, h1, n: 14 }); for (const s of [-1, 1]) { F.box(g, a0 + s * (w * 0.5 + 1.6), y0 - 6, (c0 - pz + cf) / 2 + 0.6, 3.2, h1 - y0 + 6.5, sd + 1, TRAV); F.box(g, a0 + s * (w * 0.5 + 3.3 + 7 * k), y0 - 6, c0 - pz - 1.4, 14 * k, 6 + 3.1 * k, 1.6, TRAV); F.box(g, a0 + s * (w * 0.5 + 3.3 + 7 * k), y0 + 0.4, c0 - pz - 0.58, 12.6 * k, 2.3 * k, 0.16, PALE); } /* the two reliefs beside the steps */
+  F.box(g, a0, y0, c0 - pz - sd * 0.45, 2.6, h1 - y0 + 0.75, 1.5, WHITE); /* the speaker's stand */
+  const col = (a, c) => { F.box(g, a, h1, c, 1.15 * k + 0.12, H, 1.15 * k + 0.12, TRAV); }, na = 7, nc = 13; for (let i = 0; i <= na; i++) { const a = a0 - w / 2 + 0.7 + (i * (w - 1.4)) / na; col(a, cf - 0.7); col(a, cf - d + 0.7); } for (let i = 1; i < nc; i++) { const c = cf - 0.7 - (i * (d - 1.4)) / nc; col(a0 - w / 2 + 0.7, c); col(a0 + w / 2 - 0.7, c); }
+  F.box(g, a0, h1 + H, cm, w + 0.5, 2.5 * k, d + 0.5, TRAV); F.box(g, a0, h1 + H + 0.5 * k, cm, w + 0.62, 0.28, d + 0.62, DEEP); F.box(g, a0, h1 + H + 2.5 * k, cm, w + 1, 0.4, d + 1, PALE); F.box(g, a0, h1 + H + 2.5 * k + 0.4, cm, w - 6 * k, 1.5 * k, d - 6 * k, TRAV); F.box(g, a0, h1 + H - 0.2, cm, w - 0.4, 0.2, d - 0.4, PALE);
+  // The walls behind the pillars; the bronze doors stand open and show the sarcophagus before the great window.
+  const iw = w - 2 * wall, id = d - 2 * wall, door = 5.4 * k, dh = H * 0.66, cw = cf - wall; for (const s of [-1, 1]) { F.box(g, a0 + s * (door / 2 + (iw - door) / 4), h1, cw - 0.5, (iw - door) / 2, H, 1, INNER); F.box(g, a0 + s * (iw / 2 - 0.5), h1, cf - d / 2, 1, H, id, INNER); F.box(det, a0 + s * (door / 2 + 0.25), h1, cw + 0.05, 0.5, dh + 0.5, 0.3, C('#7d3b33')); for (let i = 0; i < 9; i++) F.box(det, a0 + s * (door / 2 + (iw - door) / 4), h1 + H * 0.28 + i * H * 0.045, cw + 0.03, (iw - door) * 0.32 * (i === 8 ? 0.55 : 1), 0.1, 0.06, GOLD); }
+  F.box(g, a0, h1 + dh, cw - 0.5, door, H - dh, 1, INNER); F.box(det, a0, h1 + dh, cw + 0.05, door + 1, 0.5, 0.3, C('#7d3b33')); F.box(g, a0, h1, cf - d + wall + 0.5, iw, H, 1, PALE); F.box(det, a0, h1 + 0.4, cf - d + wall + 1.05, door * 1.3, H * 0.78, 0.1, C('#cfdce4'), 0.55); for (let i = -2; i <= 2; i++) F.box(det, a0 + i * door * 0.26, h1 + 0.4, cf - d + wall + 1.15, 0.12, H * 0.78, 0.1, BRONZE); for (let i = 1; i < 6; i++) F.box(det, a0, h1 + 0.4 + i * H * 0.13, cf - d + wall + 1.15, door * 1.3, 0.12, 0.1, BRONZE);
+  F.box(det, a0, h1 + 0.01, cf - d / 2, iw - 2, 0.03, id - 2, C('#8c5148')); F.box(g, a0, h1, cf - d + wall + 5.2, 5.2, 0.4, 4.6, PALE); F.box(g, a0, h1 + 0.4, cf - d + wall + 5.2, 2.1, 1.5, 3.6, C('#8a3a2f')); F.box(det, a0, h1 + H - 0.5, cf - d / 2, iw - 2, 0.1, id - 2, C('#caa85a'), 0.35);
+  { const B = (a, c, ww, dd) => { const q = F.at(a, c); K.w.phys.box(q[0], F.p(0, h1 + H / 2, 0)[1], q[1], ww, H, dd, yaw); }; for (const s of [-1, 1]) { B(a0 + s * (door / 2 + (iw - door) / 4), cw - 0.5, (iw - door) / 2, 1); B(a0 + s * (iw / 2 - 0.5), cf - d / 2, 1, id); } B(a0, cf - d + wall + 4.6, iw, 9); }
+  /* ----- the Road of Lions ----- */
+  if (L > 12) {
+    const r0 = a0 - e - tw / 2 - 1, r1 = r0 - L, hw = road - 0.8, m = (r0 + r1) / 2; F.box(g, m, y0 - 9.12, c0, L, 9, hw * 2, C('#bdb29a')); slab(K, F, m, c0, L + 2, hw * 2 + 6, y0 - 0.12, yaw); for (let i = 0; i < L / 2.3; i++) for (let j = 0; j < 5; j++) { if ((i * 7 + j * 3) % 4 === 0) continue; const u = r1 + 1.1 + i * 2.3, v = c0 - hw + (j + 0.5) * (hw * 0.4); mat(u + (j % 2) * 0.6, v, 2, hw * 0.35, (i + j) % 3 ? C('#c9bfa8') : C('#b3a88f'), -0.1); }
+    for (const s of [-1, 1]) { F.box(g, m, y0 - 9.2, c0 + s * (hw + 1.7), L, 9.05, 3.4, DEEP); F.box(det, m, y0 - 0.15, c0 + s * (hw + 1.7), L, 0.12, 3.4, GREEN); F.box(g, m, y0 - 1, c0 + s * (hw + 3.5), L, 1.8, 0.5, PALE); const n = Math.max(2, Math.min(6, Math.round(L / 13))); for (let i = 0; i < n; i++) for (const q of [-1.35, 1.35]) lion(g, det, F, r1 + ((i + 0.5) * L) / n + q, y0 - 0.1, c0 + s * (hw + 1.6), -s); for (let u = r1 + 2; u < r0 - 1; u += 4.2) { const t = F.at(u, c0 + s * (hw + 6.4)); K.w.treeSpots.push([t[0], y + 0.1, t[1], 'pine', 0.42 + 0.06 * Math.sin(u * 3)]); } }
+    // The towers of Independence and Freedom at its beginning, and before them the two groups of three.
+    for (const s of [-1, 1]) { tower(K, F, g, det, r1 + tw / 2, c0 + s * (hw + 0.8 + tw * 0.56), tw, tw * 1.12, th * 0.92, y0, yaw, 0); const a = r1 - 3.4, c = c0 + s * (hw + 2.4); F.box(g, a, 0, c, 3, 1.3, 3.4, PALE); for (const [da, dc, hh] of [[0.3, 0, 3.6], [-0.4, 0.9, 3.4], [-0.4, -0.9, 3.4]]) { F.cyl(g, a + da, 1.3, c + dc, 0.42, 0.34, hh * 0.78, WHITE, 0, 8); F.cyl(g, a + da, 1.3 + hh * 0.78, c + dc, 0.22, 0.2, hh * 0.2, WHITE, 0, 8); } }
+    stairs(K, F, g, { a0: r1 - 9, a1: r1, c0: c0 - hw, c1: c0 + hw, h0: 0.05, h1: y0 - 0.12, n: 5, along: 'a' });
+  }
+  /* ----- the park of peace round it, and the light at night ----- */
+  for (let i = 0; i < 520; i++) { const u = ((i * 0.754877) % 1) - 0.5, v = ((i * 0.56984) % 1) - 0.5, q = [u * (W + pad), v * (D + pad)]; if (Math.abs(q[0] - a0) < px + 7 && q[1] > cf - d - 5 && q[1] < c0 + pz + 5) continue; if (q[0] < a0 && Math.abs(q[1] - c0) < road + 8) continue; const p = F.at(...q); if ((K.w.net.nearest(p[0], p[1], 20)?.dist ?? 99) < 14) continue; K.w.treeSpots.push([p[0], K.w.terrain.height(p[0], p[1]) - 0.1, p[1], i % 5 < 3 ? 'pine' : 'oak', 0.55 + (i % 7) * 0.06]); }
+  for (const [a, c] of [[-w * 0.6, c0 - pz + 3], [w * 0.6, c0 - pz + 3], [-px * 0.8, c0 + pz * 0.6], [px * 0.8, c0 + pz * 0.6], [0, c0 - pz + 5]]) { const q = F.at(a0 + a, c); K.w.lamps.push([q[0], y + y0, q[1], 1.6, 0]); } K.w.footprints.push([x, z, W, D, W, D, yaw]); return { r: W * 0.55 };
+}

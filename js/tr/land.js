@@ -44,8 +44,8 @@ export function* landing(def) {
 }
 // Oriented footprints that must not overlap.
 export class Plots {
-  constructor() { this.h = new SpatialHash(40); }
+  constructor() { this.h = new SpatialHash(40); this.big = []; /* wide ones are looked at every time, their middle may be far away */ }
   static box(x, z, w, d, yaw, pad = 0) { const c = Math.cos(yaw), s = Math.sin(yaw), a = w / 2 + pad, b = d / 2 + pad; return { x, z, ax: c, az: -s, bx: s, bz: c, a, b, r: Math.hypot(a, b) }; }
-  free(q) { let ok = true; this.h.each(q.x, q.z, q.r + 48, (p) => { if (!ok) return; const dx = p.x - q.x, dz = p.z - q.z; if (dx * dx + dz * dz > (p.r + q.r) ** 2) return; for (const [ux, uz] of [[q.ax, q.az], [q.bx, q.bz], [p.ax, p.az], [p.bx, p.bz]]) { const e = (o) => Math.abs(o.ax * ux + o.az * uz) * o.a + Math.abs(o.bx * ux + o.bz * uz) * o.b; if (Math.abs(dx * ux + dz * uz) > e(p) + e(q)) return; } ok = false; }); return ok; }
-  add(q) { this.h.add(q.x, q.z, q); return q; }
+  free(q) { let ok = true; const look = (p) => { if (!ok) return; const dx = p.x - q.x, dz = p.z - q.z; if (dx * dx + dz * dz > (p.r + q.r) ** 2) return; for (const [ux, uz] of [[q.ax, q.az], [q.bx, q.bz], [p.ax, p.az], [p.bx, p.bz]]) { const e = (o) => Math.abs(o.ax * ux + o.az * uz) * o.a + Math.abs(o.bx * ux + o.bz * uz) * o.b; if (Math.abs(dx * ux + dz * uz) > e(p) + e(q)) return; } ok = false; }; for (const p of this.big) look(p); if (ok) this.h.each(q.x, q.z, q.r + 48, look); return ok; }
+  add(q) { if (q.r > 48) this.big.push(q); else this.h.add(q.x, q.z, q); return q; }
 }

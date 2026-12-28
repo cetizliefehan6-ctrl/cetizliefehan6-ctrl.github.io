@@ -7,6 +7,7 @@ import { depot } from '../belediye.js';
 import { Plots } from './land.js';
 import { C, COL, Kit, PAL } from './build.js';
 import { LM as MARKS } from './landmarks.js';
+import { anitkabir } from './anitkabir.js';
 import { ANIT } from './anit.js';
 import { EV, YORE, ev } from './yore.js';
 import { stadium } from './stadium.js';
@@ -16,7 +17,7 @@ import { horizon } from './far.js';
 import { exitSigns, tollGate, wayBoards } from './gates.js';
 import { kerbLife, promenade, shopFront } from './sokak.js';
 
-const LM = { ...MARKS, ...ANIT, stadium };
+const LM = { ...MARKS, ...ANIT, stadium, anitkabir };
 // How the quarters are built: width and depth of a house, gaps, distance from the pavement.
 const STYLE = {
   eski: { w: [8, 13], d: [9, 13], gap: [0.5, 2], set: [0.7, 1.4], pal: PAL.old, kind: 'old', shop: 0.5, roof: 'tile', back: 0.95 },
@@ -47,7 +48,7 @@ export function* buildTown(world, def) {
   for (const t of new Set((def.road ? [def.road.a.id, def.road.b.id] : [def.id]).flatMap((k) => YORE[k] || []))) { K.wall(EV[t].wall); yield 0.02; } M.stone(); yield 0.03;
   /* ----- landmarks ----- */
   // A landmark is moved to the nearest free spot when a street runs where the plan wants it.
-  const miss = []; for (const m of def.landmarks || []) { let [x, z] = m.at; const f = LM[m.k], W = m.size || [36, 36], yaw = m.yaw || 0; if (!f) continue; if (!m.water) { let ok = false; for (let r = 0; r <= (m.free ?? 170) && !ok; r += 9) for (let k = 0, n = r ? Math.ceil(r / 5) + 6 : 1; k < n && !ok; k++) { const a = (k / n) * 6.283, u = m.at[0] + Math.cos(a) * r, v = m.at[1] + Math.sin(a) * r; if (room(u, v, W[0], W[1], yaw, 0)) { x = u; z = v; ok = true; } } if (!ok) { miss.push(`${m.k} ${m.at} ${m.free ?? ''}`); continue; } } if (!m.water) plots.add(Plots.box(x, z, W[0], W[1], yaw)); const [a, b] = m.water ? [0, 0] : low(x, z, W[0] * 0.8, W[1] * 0.8, yaw); if (!m.water) world.footprints.push([x, z, Math.abs(Math.cos(yaw)) * W[0] + Math.abs(Math.sin(yaw)) * W[1], Math.abs(Math.sin(yaw)) * W[0] + Math.abs(Math.cos(yaw)) * W[1], W[0], W[1], yaw]); f(K, x, m.water ? m.y || 0 : Math.min(b + 0.1, a + 3), z, yaw, m); if (m.n) (world.sights ||= []).push({ n: m.n, x, z, yaw, w: Math.max(...W), k: m.m || m.k }); } world.miss = miss;
+  const miss = []; for (const m of def.landmarks || []) { let [x, z] = m.at; const f = LM[m.k], W = m.size || [36, 36], yaw = m.yaw || 0; if (!f) continue; if (!m.water) { let ok = false; for (let r = 0; r <= (m.free ?? 170) && !ok; r += 9) for (let k = 0, n = r ? Math.ceil(r / 5) + 6 : 1; k < n && !ok; k++) { const a = (k / n) * 6.283, u = m.at[0] + Math.cos(a) * r, v = m.at[1] + Math.sin(a) * r; if (room(u, v, W[0], W[1], yaw, 0)) { x = u; z = v; ok = true; } } if (!ok) { miss.push(`${m.k} ${m.at} ${m.free ?? ''}`); continue; } } if (!m.water) plots.add(Plots.box(x, z, W[0] + (m.pad || 0), W[1] + (m.pad || 0), yaw)); const [a, b] = m.water ? [0, 0] : low(x, z, W[0] * 0.8, W[1] * 0.8, yaw); if (!m.water) world.footprints.push([x, z, Math.abs(Math.cos(yaw)) * W[0] + Math.abs(Math.sin(yaw)) * W[1], Math.abs(Math.sin(yaw)) * W[0] + Math.abs(Math.cos(yaw)) * W[1], W[0], W[1], yaw]); f(K, x, m.water ? m.y || 0 : Math.min(b + 0.1, a + 3), z, yaw, m); if (m.n) (world.sights ||= []).push({ n: m.n, x, z, yaw, w: Math.max(...W), k: m.m || m.k }); } world.miss = miss;
   for (const e of net.edges) for (const d of e.deck || []) { if (d.name === def.stoneBridge || def.stone?.includes(d.name)) LM.arches(K, e, d); else if (def.hang?.[d.name]) LM.suspension(K, e, { ...d, half: def.hang[d.name].half }, def.hang[d.name]); }
   yield 0.12;
   /* ----- parks ----- */
