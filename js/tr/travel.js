@@ -7,6 +7,7 @@ import { G } from '../materials.js';
 import { L } from '../config.js';
 import { clamp, clamp01, fmtMoney } from '../util.js';
 import { splitWide } from '../cull.js';
+import { bundle } from '../bundle.js';
 import { lira } from './prices.js';
 
 export const newTravel = () => ({ map: 'home', from: '', dest: '', seen: ['meridian'], gez: [], km: 0, paid: 0, trips: 0, job: null, hi: false, round: true });
@@ -84,7 +85,7 @@ export class Travel {
   async go(id, { via = '', title = ['', ''], h = 0 } = {}) {
     const g = this.g; if (this.busy) return; this.busy = true; this.flow.reset(); const ui = g.ui; g.missions.stop(); g.show.drop?.(); g.player.save(); this.d.map = id; g.save.data.pos = null; g.save.save(); g.audio.enable(false); g.input.release(); ui.tourOpen(title, via); g.state = 'travel'; g.nav.clear(); await new Promise((f) => setTimeout(f, 60));
     try {
-      this.clear(); await g.buildMap(id, (p) => ui.tourAt(p * 0.9)); splitWide(g.scene); g.spawnCar(); if (g.noLoop) setTimeout(() => g.drain(), 300); await Promise.race([g.player.model.loaded, new Promise((f) => setTimeout(f, 20000))]); const x = Object.entries(exitsNow()).find(([k, q]) => k === via || q.to?.includes(via))?.[1]; if (x) this.place(x); else { const s = MAP.cur ? g.startSpot() : this.homeGate(); g.teleport(s.x, s.y + 0.1, s.z, s.yaw); }
+      this.clear(); await g.buildMap(id, (p) => ui.tourAt(p * 0.9)); splitWide(g.scene); if (g.packs) bundle(g.scene); g.spawnCar(); if (g.noLoop) setTimeout(() => g.drain(), 300); await Promise.race([g.player.model.loaded, new Promise((f) => setTimeout(f, 20000))]); const x = Object.entries(exitsNow()).find(([k, q]) => k === via || q.to?.includes(via))?.[1]; if (x) this.place(x); else { const s = MAP.cur ? g.startSpot() : this.homeGate(); g.teleport(s.x, s.y + 0.1, s.z, s.yaw); }
       if (h) g.passTime(h); g.weather.envT = 0; g.traffic.density = g.settings.traffic; for (let i = 0; i < 80; i++) g.traffic.spawn(true); if (!g.noLoop) await g.warm((p) => ui.tourAt(0.9 + p * 0.1)); g.rig.snap(); this.last = null; this.stop = null; if (this.d.dest) this.steer();
     } catch (e) { // A map that cannot be built must not leave the player on the loading page: he wakes up in his home town.
       console.error(e); this.busy = false; if (id === 'home') throw e; this.d.from = ''; this.d.dest = ''; this.note = [L('This road is closed', 'Bu yol kapalı'), L('You are back in Meridian', 'Meridian’a döndün')]; await this.go('home', { title: ['Meridian', ''] }); return;

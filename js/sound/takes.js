@@ -1,5 +1,6 @@
 // Which real recording each vehicle runs on. Every recording holds one kind of engine as steady loops from idle to the red line, on the throttle and off it,
 // cut cycle by cycle out of recordings of real cars and motorcycles (their makers are named in ASSET_CREDITS.md and in the credits of the game).
+import { TAKES_NEW } from '../arrivals.js';
 export const LEN = 65536, EDGE = 2560, RATE = 32000; // samples per loop, run-over at both ends, samples a second
 // [speed of the pull loop, speed of the overrun loop, working cycles in each]
 export const TAKES = {
@@ -33,7 +34,7 @@ export const TAKES = {
 // i4x Renault 2.0 with an open exhaust, i4s Mazda MX-5, i4e Lotus Elise, i4o Lada, i6 BMW M3, i6o BMW 320, i6t Toyota Supra 2JZ, f6 Porsche flat six, v6 a Ferrari V8 at V6 speed, v8x American cross-plane V8 with a Jaguar idling,
 // v8a Audi V8, v8f Ferrari 360, v10 Audi R8, f4 Volkswagen flat four, tw Citroen 2CV, v4 Ducati Panigale, v2 Ducati Scrambler and Monster, cp2 Yamaha XSR700, p2 Honda CBF500, s1 Honda CRF250, s0 Honda 125, hd Harley-Davidson, t2 250 two-stroke, t5 50 two-stroke, dci Renault diesel, trk lorry
 const OF = { i4x: 'golf golfb passat astra petrol', i4s: 'mx5 ae86', i4e: 'civic pgt', i4o: 'mini giulia', i6: 'e46', i6o: 'ken z280 sl3', i6t: 'r34 m4 m340', f6: 'p930 spyder', v6: 'nsx', v8x: 'c7 cls s g63 gls boat', v8a: 'rs6 rs7 m5 cayenne m3', v8f: 'p570', v10: 'e60', f4: 'beetle', tw: 'f500', v4: 'v4', v2: 'duke', cp2: 'mt07', p2: 'r3', s1: 'ds200', s0: 'vino cub', hd: 'rod glide', t2: 'kx300 dt125', t5: 'bravo', dci: 'diesel', trk: 'truck' };
-export const TAKE = {}; for (const k in OF) for (const v of OF[k].split(' ')) TAKE[v] = k;
+export const TAKE = {}; for (const k in OF) { if (TAKES_NEW[k]) OF[k] += ' ' + TAKES_NEW[k]; for (const v of OF[k].split(' ')) TAKE[v] = k; }
 export const FAMILY = (k) => OF[TAKE[k]]?.split(' ') || [];
 // Eight real bangs from hot exhausts in the recording 'shots', each in its own slot.
 export const SHOTS = { n: 8, len: 14336 };

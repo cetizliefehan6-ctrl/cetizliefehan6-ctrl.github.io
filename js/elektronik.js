@@ -1,6 +1,7 @@
 // The electronic helpers of a car, as control loops that only ever work on what a real car can reach: the brake pressure of each wheel, the torque of the engine
 // and the clutches between the axles. None of them adds grip, so on ice they have no more to work with than the tyres give them.
 import { VEHICLES } from './config.js';
+import { EQUIP_NEW } from './arrivals.js';
 import { MOTO_EQUIP } from './motoData.js';
 import { clamp, clamp01, lerp, smoothstep } from './util.js';
 
@@ -13,7 +14,7 @@ export const EQUIP = {
   g63: { ...MODERN, hdc: 1, dl: 7, awd: 'low', year: 2020 }, m4: { ...MODERN, acc: 0, hold: 0, race: 1, year: 2023 }, rs6: { ...MODERN, awd: 'torsen', race: 1, year: 2022 }, gls: { ...MODERN, hdc: 1, dl: 4, awd: 'fixed', year: 2021 }, spyder: { ...PLAIN, sport: 1, race: 1, year: 2023 },
   m5: { ...MODERN, awd: 'clutch', two: 1, race: 1, year: 2024 }, s: { ...MODERN, awd: 'fixed', year: 2015 }, c7: { ...PLAIN, sport: 1, race: 1, year: 2014 }, e46: { ...PLAIN, hsa: 0, ebd: 1, year: 2003 }, ae86: { year: 1985, race: 1 }, pgt: { abs: 1, year: 1995 }, astra: { ...PLAIN, year: 2012 },
   p930: { year: 1978, race: 1 }, r34: { abs: 1, awd: 'clutch', year: 1999, race: 1 }, p570: { ...PLAIN, sport: 1, race: 1, year: 2016 }, sl3: { year: 1955 }, mini: { year: 1968 }, f500: { year: 1968 }, beetle: { year: 1967 }, giulia: { year: 1965 }, ken: { year: 1973, race: 1 }, z280: { year: 1977, race: 1 }, mx5: { year: 1990, race: 1 }, civic: { ...PLAIN, hold: 1, year: 2016 }, nsx: { abs: 1, tcs: 1, cc: 1, year: 1990, race: 1 }, passat: { ...MODERN, year: 2016 },
-  golf: { ...MODERN, awd: 'hang', race: 1, year: 2021 }, golfb: { ...MODERN, awd: 'hang', race: 1, year: 2024 }, e60: { ...PLAIN, sport: 1, race: 1, year: 2006 }, ...MOTO_EQUIP,
+  golf: { ...MODERN, awd: 'hang', race: 1, year: 2021 }, golfb: { ...MODERN, awd: 'hang', race: 1, year: 2024 }, e60: { ...PLAIN, sport: 1, race: 1, year: 2006 }, ...MOTO_EQUIP, ...EQUIP_NEW,
 };
 export const equip = (id) => EQUIP[id] || PLAIN;
 /* How the axles are joined: `free` is the difference in wheel speed the coupling lets through before it bites, `k` how hard it then holds. */

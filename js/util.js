@@ -200,3 +200,7 @@ export function* joinStill(group, cell = 320) {
 }
 // Text that goes into markup.
 export const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
+// Shapes that are the same on every map (street furniture) are made once and kept.
+const MADE = new Map();
+export const once = (n, f) => { let g = MADE.get(n); if (!g) MADE.set(n, (g = f())); return g; };

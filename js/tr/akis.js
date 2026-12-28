@@ -10,6 +10,7 @@ import { dryness } from './far.js';
 import { World } from '../world.js';
 import { G } from '../materials.js';
 import { splitting } from '../cull.js';
+import { bundling } from '../bundle.js';
 import { twins } from '../warm.js';
 import { SkidMarks } from '../vehicle.js';
 import { L } from '../config.js';
@@ -74,7 +75,7 @@ export class Flow {
     const X = (def || HOME).exits, back = def?.road ? (n.round ? n.from : road ? door.key : here) : Object.keys(X).find((k) => (X[k].to || [k]).includes(here)); b.back = back; b.d = X[back] && crossing(w.net, X[back]); if (!b.d) throw new Error(`no way in from ${here}`); b.T = joint(b.c, b.d); b.I = inverse(b.T); yield 0;
     this.ghost(b); w.water.sea.visible = false; yield* splitting(root); w.terrain.trimmed(yield* w.terrain.trim(b.d.side)); this.edge(w, b.d.side, X[back].node, false); if (w.veg.grassMesh) w.veg.grassMesh.visible = false; w.veg.setQuality(g.q); w.veg.grassMesh.visible = false; yield 0;
     { const N = (b.sys.nav = new g.nav.constructor(w, false)); N.lead = g.nav.lead; yield* N.paint(); } for (const k of AHEAD) { b.sys[k] = new g[k].constructor(g); yield 0; } b.sys.traffic.density = g.settings.traffic; b.sys.traffic.onHorn = g.traffic.onHorn;
-    twins(root); yield 0; b.cut = yield* w0.terrain.trim(b.c.side); return b;
+    twins(root); yield 0; if (g.packs) yield* bundling(root, g.coarse ? 3e4 : 9e4); b.cut = yield* w0.terrain.trim(b.c.side); return b;
   }
   done(j) {
     const g = this.g, b = j.b; j.end = true; b.gen = null; const l = g.stage.jobs(b.root, g.camera, g.scene, g.pipe.main); g.stage.add(l).then(() => { if (this.job !== j) { this.dispose(b); return; } this.job = null; this.side = b; this.show(b); });

@@ -204,6 +204,8 @@ export function* buildRoads(net, scene, terrain, phys) {
   const steel = shared('steel', () => patch(new THREE.MeshStandardMaterial({ color: '#a9adb0', metalness: 0.75, roughness: 0.42, side: THREE.DoubleSide }), { key: 'steel', wet: true }));
   const concr = shared('concr', () => patch(new THREE.MeshStandardMaterial({ map: TX.concrete, roughness: 0.9, side: THREE.DoubleSide }), { key: 'conc2', wet: true }));
   const add = (s, m, o = {}) => { if (s.empty) return null; const q = new THREE.Mesh(s.geometry(), m); q.receiveShadow = true; q.castShadow = !!o.cast; q.matrixAutoUpdate = false; if (o.order) q.renderOrder = o.order; g.add(q); return q; };
+  // A long road is given to the physics in stretches: one piece of several kilometres would hold everything up.
+  const firm = function* (s, kind, w) { const n = 2400; for (let i = 0; i < s.i.length; i += n) { const I = s.i.slice(i, i + n); let lo = 1e9, hi = 0; for (const v of I) { if (v < lo) lo = v; if (v > hi) hi = v; } phys.trimesh(new Float32Array(s.p.slice(lo * 3, hi * 3 + 3)), Uint32Array.from(I, (v) => v - lo), kind); yield w; } };
   const solid = (s, kind) => { if (!s.empty) phys.trimesh(new Float32Array(s.p), new Uint32Array(s.i), kind); };
   const posts = [], walkPaths = [];
   // Behind the line where the next map takes over, the road is there for the wheels but not for the eye.
@@ -211,28 +213,28 @@ export function* buildRoads(net, scene, terrain, phys) {
 
   for (const e of net.edges) {
     const hw = e.spec.w / 2, s0 = Math.max(e.trimA, e.cutA || 0), s1 = e.len - Math.max(e.trimB, e.cutB || 0), path = pathOf(net, e, s0, s1), inCity = e.a.city && e.b.city;
-    const deck = new Strip(); deck.sweep(path, [[-hw, 0], [-hw / 2, 0], [0, 0], [hw / 2, 0], [hw, 0]], { flip: false }); add(deck, mats[e.type]); solid(deck, 'road');
+    const deck = new Strip(); deck.sweep(path, [[-hw, 0], [-hw / 2, 0], [0, 0], [hw / 2, 0], [hw, 0]], { flip: false }); const W = (e.id / net.edges.length) * 0.8; add(deck, mats[e.type]); if (deck.i.length > 2400) { yield W; yield* firm(deck, 'road', W); } else solid(deck, 'road');
     for (const t of [e.cutA && [0, s0 + 1], e.cutB && [s1 - 1, e.len]]) if (t) { const [a, b] = t; const q = pathOf(net, e, a, b), k = new Strip(); k.sweep(q, [[-hw - 4.6, -1.1], [-hw - 1.6, -0.05], [-hw, 0], [0, 0], [hw, 0], [hw + 1.6, -0.05], [hw + 4.6, -1.1]]); solid(k, 'road'); }
     // Verges fall away beside the tarmac; pavements stand proud of it.
     const runs = sections(e, s0, s1);
     for (const r of runs) {
       const p = pathOf(net, e, r.s0, r.s1);
       if (r.flag === 0) {
-        if (!inCity) { const v = new Strip(); v.sweep(p, [[hw - 0.02, -0.01], [hw + 1.6, -0.05], [hw + 4.6, -1.1]], { vScale: 0.12, us: [0, 0.2, 0.6] }); v.sweep(p, [[-hw - 4.6, -1.1], [-hw - 1.6, -0.05], [-hw + 0.02, -0.01]], { vScale: 0.12, us: [0.6, 0.2, 0] }); add(v, verge); solid(v, 'verge'); }
+        if (!inCity) { const v = new Strip(); v.sweep(p, [[hw - 0.02, -0.01], [hw + 1.6, -0.05], [hw + 4.6, -1.1]], { vScale: 0.12, us: [0, 0.2, 0.6] }); v.sweep(p, [[-hw - 4.6, -1.1], [-hw - 1.6, -0.05], [-hw + 0.02, -0.01]], { vScale: 0.12, us: [0.6, 0.2, 0] }); add(v, verge); if (v.i.length > 2400) { yield W; yield* firm(v, 'verge', W); } else solid(v, 'verge'); }
         if (inCity) { // The outer edge of the city grid borders open land instead of a block.
           const o = net.at(e, e.len / 2, 20, {}), sd = Math.max(Math.abs(o.x), Math.abs(o.z)) > 362 ? 1 : (net.at(e, e.len / 2, -20, o), Math.max(Math.abs(o.x), Math.abs(o.z)) > 362 ? -1 : 0);
           if (sd) { const w = new Strip(), v = new Strip(); walk(w, p, hw, sd); add(w, M.paving); solid(w, 'walk'); if (sd > 0) v.sweep(p, [[hw + 1.6, -0.05], [hw + 4.6, -1.1]], { vScale: 0.12 }); else v.sweep(p, [[-hw - 4.6, -1.1], [-hw - 1.6, -0.05]], { vScale: 0.12 }); add(v, verge); solid(v, 'verge'); }
         }
-        if (e.spec.walk && !inCity) { const w = new Strip(); for (const sd of [1, -1]) walk(w, p, hw, sd); add(w, M.paving); solid(w, 'walk'); walkPaths.push({ e, s0: r.s0, s1: r.s1 }); }
+        if (e.spec.walk && !inCity) { const w = new Strip(); for (const sd of [1, -1]) walk(w, p, hw, sd); add(w, M.paving); solid(w, 'walk'); walkPaths.push({ e, s0: r.s0, s1: r.s1 }); if (p.length > 60) yield W; }
       }
-      if (r.flag === 1) bridge(e, p, hw);
-      if (r.flag === 2) tunnel(e, p, hw);
+      if (r.flag === 1) { bridge(e, p, hw); yield W; }
+      if (r.flag === 2) { tunnel(e, p, hw); yield W; }
     }
     if (e.type === 'highway') { // Median barrier.
       const m = new Strip(), prof = [[-0.32, 0], [-0.3, 0.12], [-0.13, 0.42], [-0.1, 0.88], [0.1, 0.88], [0.13, 0.42], [0.3, 0.12], [0.32, 0]], p = pathOf(net, e, s0 + 5, s1 - 5); m.sweep(p, prof, { flip: false }); add(m, concr, { cast: true });
       for (let i = 0; i < p.length - 1; i++) phys.wall(p[i], p[i + 1], 0, 0.3, 0.9);
     }
-    guard(e, hw, s0, s1); yield (e.id / net.edges.length) * 0.8;
+    if (e.len > 400) yield W; guard(e, hw, s0, s1); yield W;
   }
 
   function sections(e, s0, s1) { const r = []; let a = s0, f = e.flag[Math.ceil(s0 / e.ds)]; for (let k = Math.ceil(s0 / e.ds); k < e.n; k++) { const s = k * e.ds; if (s >= s1) break; if (e.flag[k] !== f) { r.push({ s0: a, s1: s, flag: f }); a = s; f = e.flag[k]; } } r.push({ s0: a, s1, flag: f }); return r.filter((q) => q.s1 - q.s0 > 0.5); }

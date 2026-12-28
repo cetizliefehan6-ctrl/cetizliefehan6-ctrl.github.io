@@ -17,6 +17,22 @@ export class Sight {
   sort(list, out, reach, far) { const b = this.two; b.length = out.length = 0; for (const o of list) { const c = this.of(o.x, o.z, reach, far); if (c === 1) out.push(o); else if (c) b.push(o); } const n = out.length; for (const o of b) out.push(o); return n; }
 }
 
+// On phones and at the lower settings: what would be only a few points in the picture is left out. A house far down the road costs the card as much as the one next to the car.
+// `near` is the smallest size an object may have in the picture (its radius over the distance), `far` the same from `at` metres on.
+export class Reach {
+  constructor() { this.l = []; this.i = 0; this.n = -1; this.t = 0; this.k = null; this.c = new THREE.Vector3(); }
+  set(k) { this.k = k || null; if (!this.k) { for (const o of this.l) this.show(o, true); } this.t = 0; }
+  show(o, on) { if (on === o.on) return; o.on = on; o.m.layers.mask = on ? o.mask : 0; }
+  // The list is made anew now and then: maps come and go while somebody drives.
+  gather(scene) {
+    const old = new Map(); for (const o of this.l) old.set(o.m, o); const l = [], add = (m) => { if (!m.isMesh || !m.frustumCulled || m.children.length || m.userData.keep) return; let o = old.get(m); if (o) old.delete(m); else { const g = m.geometry, one = g?.boundingSphere || (g?.attributes?.position && !g.isInstancedBufferGeometry ? (g.computeBoundingSphere(), g.boundingSphere) : null); if (!one) return; if (m.isInstancedMesh && !m.boundingSphere) m.computeBoundingSphere(); m.updateWorldMatrix(true, false); const all = m.isInstancedMesh ? m.boundingSphere : one; o = { m, s: all, r: Math.min(one.radius, all.radius), R: all.radius, on: true, mask: m.layers.mask }; } l.push(o); };
+    for (const a of scene.children) { if (a.isMesh) add(a); else if (a.isGroup && !a.userData.live) for (const b of a.children) { if (b.isMesh) add(b); else if (b.isGroup && b.children.length > 40) for (const c of b.children) add(c); } } for (const o of old.values()) this.show(o, true); this.l = l;
+  }
+  update(dt, scene, cam) {
+    const k = this.k; if (!k) return; if ((this.t -= dt) <= 0) { this.t = 1.5; this.gather(scene); } const l = this.l, n = Math.min(l.length, Math.ceil(l.length / 10)), p = cam.position; for (let j = 0; j < n; j++) { if (this.i >= l.length) this.i = 0; const o = l[this.i++], c = this.c.copy(o.s.center).applyMatrix4(o.m.matrixWorld), d = Math.max(1, Math.hypot(c.x - p.x, c.y - p.y, c.z - p.z) - o.R), q = o.r / d; this.show(o, q > (d > k.at ? k.far : k.near) * (o.on ? 0.9 : 1)); }
+  }
+}
+
 // Things that were built as one piece for the whole map are cut up by map cell. Only the pieces in view are drawn then, in the picture, in its shadows and in the mirrors.
 export function splitWide(scene) { for (const _ of splitting(scene)) void _; }
 export function* splitting(scene, cell = 210, min = 2400, reach = 240) {

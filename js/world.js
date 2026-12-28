@@ -49,7 +49,7 @@ export class World {
   *lampMap() {
     const S = this.q.view < 2000 ? 1024 : 2048, d = new Uint8Array(S * S * 4), px = S / WORLD, T = this.terrain;
     const N1 = WORLD / CELL + 1; for (let j = 0; j < S; j++) { if (j % 64 === 63) yield j / S; for (let i = 0; i < S; i++) { const gi = Math.round((i / S) * (N1 - 1)), gj = Math.round((j / S) * (N1 - 1)); d[(j * S + i) * 4 + 2] = clamp(((T.h[gj * N1 + gi] + 12) / 320) * 255, 0, 255); d[(j * S + i) * 4 + 3] = 255; } }
-    for (const [x, , z, k, cool] of this.lamps) { const cx = (x + HALF) * px, cz = (z + HALF) * px, R = 17 * px; for (let j = Math.max(0, Math.floor(cz - R)); j <= Math.min(S - 1, cz + R); j++) for (let i = Math.max(0, Math.floor(cx - R)); i <= Math.min(S - 1, cx + R); i++) { const r = Math.hypot(i + 0.5 - cx, j + 0.5 - cz) / R; if (r >= 1) continue; const f = (1 - r * r) ** 2 * 0.62 * Math.min(k, 1.4), q = (j * S + i) * 4, a = d[q] / 255, n = Math.min(1, a + f); d[q] = n * 255; d[q + 1] = (d[q + 1] * a + 255 * (cool || 0) * f) / (a + f || 1); } }
+    let nl = 0; for (const [x, , z, k, cool] of this.lamps) { if (++nl % 60 === 0) yield 1; const cx = (x + HALF) * px, cz = (z + HALF) * px, R = 17 * px; for (let j = Math.max(0, Math.floor(cz - R)); j <= Math.min(S - 1, cz + R); j++) for (let i = Math.max(0, Math.floor(cx - R)); i <= Math.min(S - 1, cx + R); i++) { const r = Math.hypot(i + 0.5 - cx, j + 0.5 - cz) / R; if (r >= 1) continue; const f = (1 - r * r) ** 2 * 0.62 * Math.min(k, 1.4), q = (j * S + i) * 4, a = d[q] / 255, n = Math.min(1, a + f); d[q] = n * 255; d[q + 1] = (d[q + 1] * a + 255 * (cool || 0) * f) / (a + f || 1); } }
     this.lampD = d; this.lampS = S;
   }
   signalMesh() {

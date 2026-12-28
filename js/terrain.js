@@ -67,7 +67,7 @@ export class Terrain {
     const h = this.h;
     for (let j = 0; j < N1; j++) {
       for (let i = 0; i < N1; i++) h[j * N1 + i] = baseHeight(i * CELL - HALF, j * CELL - HALF);
-      if (j % 8 === 0) yield j / N1 * 0.8;
+      if (j % 3 === 0) yield j / N1 * 0.8;
     }
     yield* this.carve(net); yield 0.98;
     this.cutHoles(net);
@@ -78,7 +78,7 @@ export class Terrain {
     const h = this.h, n = N1 * N1, sw = new Float32Array(n), swy = new Float32Array(n), dE = new Float32Array(n), sE = new Int32Array(n), stamp = new Int32Array(n).fill(-1);
     let ne = 0; for (const e of net.edges) {
       if (++ne % 10 === 0) yield 0.8 + (0.1 * ne) / net.edges.length; const hw = e.spec.w / 2, R = hw + 44, touched = [];
-      for (let k = 0; k < e.n; k++) {
+      for (let k = 0; k < e.n; k++) { if (k % 50 === 49) yield 0.8 + (0.1 * ne) / net.edges.length;
         const x = e.x[k], z = e.z[k], i0 = Math.max(0, Math.ceil((x - R + HALF) / CELL)), i1 = Math.min(GRID, Math.floor((x + R + HALF) / CELL));
         const j0 = Math.max(0, Math.ceil((z - R + HALF) / CELL)), j1 = Math.min(GRID, Math.floor((z + R + HALF) / CELL));
         for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
@@ -86,7 +86,7 @@ export class Terrain {
           if (stamp[v] !== e.id) { stamp[v] = e.id; dE[v] = d; sE[v] = k; touched.push(v); } else if (d < dE[v]) { dE[v] = d; sE[v] = k; }
         }
       }
-      for (const v of touched) {
+      if (touched.length > 3000) yield 0.8 + (0.1 * ne) / net.edges.length; for (const v of touched) {
         const k = sE[v], d = Math.max(0, Math.sqrt(dE[v]) - hw), f = e.flag[k]; if (f === 2) continue;
         if (f === 1) { if (d < 7) { h[v] = Math.min(h[v], e.y[k] - 2.2); } this.roadD[v] = Math.min(this.roadD[v], d); continue; }
         const w = 1 / (d + 1) ** 3; sw[v] += w; swy[v] += w * e.y[k]; if (d < this.roadD[v]) this.roadD[v] = d;
@@ -97,13 +97,13 @@ export class Terrain {
         const x = i * CELL - HALF, z = j * CELL - HALF, t = clamp01(((x - q.x0) * dx + (z - q.z0) * dz) / L2), d = Math.max(0, Math.hypot(x - q.x0 - dx * t, z - q.z0 - dz * t) - q.w / 2); if (d > 42) continue; const v = j * N1 + i, w = 1 / (d + 1) ** 3; sw[v] += w; swy[v] += w * lerp(q.y0, q.y1, t); if (d < this.roadD[v]) this.roadD[v] = d;
       }
     }
-    for (const l of [...net.lots, ...net.zones.list]) {
+    for (const l of [...net.lots, ...net.zones.list]) { yield 0.905;
       const R = Math.hypot(l.w, l.d) / 2 + 44, up = l.kind === 'zone' ? l.up ?? 0.24 : 0; for (let j = Math.max(0, Math.floor((l.z - R + HALF) / CELL)); j <= Math.min(GRID, (l.z + R + HALF) / CELL); j++) for (let i = Math.max(0, Math.floor((l.x - R + HALF) / CELL)); i <= Math.min(GRID, (l.x + R + HALF) / CELL); i++) {
         const dx = i * CELL - HALF - l.x, dz = j * CELL - HALF - l.z, a = Math.max(0, Math.abs(dx * l.tx + dz * l.tz) - l.w / 2), b = Math.max(0, Math.abs(dx * l.nx + dz * l.nz) - l.d / 2), d = Math.hypot(a, b); if (d > 42) continue;
         const v = j * N1 + i, w = 1 / (d + 1) ** 3; sw[v] += w; swy[v] += w * (l.y + up); const rd = up ? Math.max(d, 5.8) : d; if (rd < this.roadD[v]) this.roadD[v] = rd;
       }
     }
-    yield 0.91; for (let v = 0; v < n; v++) if (sw[v] > 0) {
+    for (let v = 0; v < n; v++) { if (v % 12000 === 0) yield 0.91; if (sw[v] <= 0) continue;
       const y = swy[v] / sw[v] - 0.35, d = this.roadD[v], bl = clamp(Math.abs(h[v] - y) * 1.9, 12, 35); h[v] = lerp(y, h[v], smoothstep(7.4, 7.4 + bl, d));
     }
     // Keep the land below the ramp that leads down to the harbour.
@@ -112,7 +112,7 @@ export class Terrain {
     if (net.zones.marina) { const M = net.zones.marina, z0 = M.z + M.d / 2; for (let j = Math.ceil((z0 + HALF) / CELL); j <= (z0 + 110 + HALF) / CELL; j++) for (let i = Math.floor((M.x - M.w / 2 - 34 + HALF) / CELL); i <= (M.x + M.w / 2 + 34 + HALF) / CELL; i++) { const x = i * CELL - HALF, e = Math.max(0, Math.abs(x - M.x) - M.w / 2) / 34, v = j * N1 + i; h[v] = Math.min(h[v], lerp(-4.2, h[v], smoothstep(0, 1, e))); } }
     // Where a hairpin runs just below itself, averaging can leave soil on the lower road. Cap the land beside every sample.
     for (const e of net.edges) for (let k = 0; k < e.n; k++) {
-      if (k % 120 === 0 && e.id % 8 === 0) yield 0.92 + (0.06 * e.id) / net.edges.length; if (e.flag[k]) continue; const R = e.spec.w / 2 + 9, x = e.x[k], z = e.z[k], R1 = e.spec.w / 2 + 6; for (let j = Math.max(0, Math.ceil((z - R + HALF) / CELL)); j <= Math.min(GRID, (z + R + HALF) / CELL); j++) for (let i = Math.max(0, Math.ceil((x - R + HALF) / CELL)); i <= Math.min(GRID, (x + R + HALF) / CELL); i++) { const d = Math.hypot(i * CELL - HALF - x, j * CELL - HALF - z); if (d > R) continue; const v = j * N1 + i, lim = e.y[k] - 0.24 + Math.max(0, d - R1) * 0.6; if (h[v] > lim) h[v] = lim; }
+      if (k % 60 === 0 && (e.n > 60 || e.id % 6 === 0)) yield 0.92 + (0.06 * e.id) / net.edges.length; if (e.flag[k]) continue; const R = e.spec.w / 2 + 9, x = e.x[k], z = e.z[k], R1 = e.spec.w / 2 + 6; for (let j = Math.max(0, Math.ceil((z - R + HALF) / CELL)); j <= Math.min(GRID, (z + R + HALF) / CELL); j++) for (let i = Math.max(0, Math.ceil((x - R + HALF) / CELL)); i <= Math.min(GRID, (x + R + HALF) / CELL); i++) { const d = Math.hypot(i * CELL - HALF - x, j * CELL - HALF - z); if (d > R) continue; const v = j * N1 + i, lim = e.y[k] - 0.24 + Math.max(0, d - R1) * 0.6; if (h[v] > lim) h[v] = lim; }
     }
   }
   // Removes every ground cell whose surface would cross the clear space of a tunnel.
@@ -138,7 +138,7 @@ export class Terrain {
   *buildMesh(scene, view) {
     this.group = new THREE.Group(); this.chunks = []; scene.add(this.group);
     const h = this.h, nor = new Float32Array(N1 * N1 * 3), wt = new Uint8Array(N1 * N1 * 4);
-    for (let j = 0; j < N1; j++) { if (j % 12 === 11) yield (0.2 * j) / N1; for (let i = 0; i < N1; i++) {
+    for (let j = 0; j < N1; j++) { if (j % 6 === 5) yield (0.2 * j) / N1; for (let i = 0; i < N1; i++) {
       const v = j * N1 + i, l = h[j * N1 + Math.max(0, i - 1)], r = h[j * N1 + Math.min(GRID, i + 1)], u = h[Math.max(0, j - 1) * N1 + i], d = h[Math.min(GRID, j + 1) * N1 + i];
       let nx = l - r, ny = 2 * CELL, nz = u - d; const s = 1 / Math.hypot(nx, ny, nz); nx *= s; ny *= s; nz *= s; nor[v * 3] = nx; nor[v * 3 + 1] = ny; nor[v * 3 + 2] = nz;
       const x = i * CELL - HALF, z = j * CELL - HALF, y = h[v], sd = shoreDist(x, z), rd = this.roadD[v], nn = noise2(x / 40, z / 40);
@@ -152,8 +152,8 @@ export class Terrain {
     for (let cj = 0; cj < nC; cj++) {
       for (let ci = 0; ci < nC; ci++) {
         const cx = (ci + 0.5) * C * CELL - HALF, cz = (cj + 0.5) * C * CELL - HALF, lods = [];
-        for (const step of [1, 2, 4]) { const m = new THREE.Mesh(this.chunkGeo(ci * C, cj * C, C, C, step, nor, wt), this.material); m.receiveShadow = true; m.matrixAutoUpdate = false; m.visible = false; m.renderOrder = 1; /* after the buildings that stand on it */ this.group.add(m); lods.push(m); }
-        this.chunks.push({ x: cx, z: cz, i: ci, j: cj, lods, cur: -1 }); if (ci % 4 === 3) yield 0.2 + 0.8 * (cj + ci / nC) / nC;
+        for (const step of [1, 2, 4]) { const m = new THREE.Mesh(this.chunkGeo(ci * C, cj * C, C, C, step, nor, wt), this.material); m.receiveShadow = true; m.matrixAutoUpdate = false; m.visible = false; m.renderOrder = 1; /* after the buildings that stand on it */ this.group.add(m); lods.push(m); if (step === 1) yield 0.2 + 0.8 * (cj + ci / nC) / nC; }
+        this.chunks.push({ x: cx, z: cz, i: ci, j: cj, lods, cur: -1 }); if (ci % 2 === 1) yield 0.2 + 0.8 * (cj + ci / nC) / nC;
       }
       yield 0.2 + 0.8 * (cj + 1) / nC;
     }
@@ -225,7 +225,7 @@ export class Terrain {
   }
   *heightData() {
     const d = new Uint16Array(N1 * N1 * 4), toH = THREE.DataUtils.toHalfFloat, pitch = (x, z) => MAP.cur?.arenas?.some((a) => { const c = Math.cos(a.yaw), s = Math.sin(a.yaw), p = x - a.at[0], q = z - a.at[1]; return Math.abs(p * c - q * s) < a.w / 2 + 12 && Math.abs(p * s + q * c) < a.d / 2 + 12; });
-    for (let v = 0; v < N1 * N1; v++) { if (v % (N1 * 32) === 0) yield v / N1 / N1; const i = v % N1, j = Math.floor(v / N1), x = i * CELL - HALF, z = j * CELL - HALF, w = this.wt; const g = (1 - w[v * 4] / 255) * (1 - w[v * 4 + 1] / 255) * (1 - w[v * 4 + 3] / 255) * smoothstep(2.5, 6, this.roadD[v]) * (cityDist(x, z) < 6 ? 0 : 1) * (this.h[v] > 1.2 ? 1 : 0) * (this.zones.some((q) => Math.abs(x - q.x) < q.w / 2 + 3 && Math.abs(z - q.z) < q.d / 2 + 6) ? 0 : 1) * (pitch(x, z) || this.open(x, z) ? 0 : 1); d[v * 4] = toH(this.h[v]); d[v * 4 + 1] = toH(g); d[v * 4 + 3] = toH(1); }
+    for (let v = 0; v < N1 * N1; v++) { if (v % (N1 * 6) === 0) yield v / N1 / N1; const i = v % N1, j = Math.floor(v / N1), x = i * CELL - HALF, z = j * CELL - HALF, w = this.wt; const g = (1 - w[v * 4] / 255) * (1 - w[v * 4 + 1] / 255) * (1 - w[v * 4 + 3] / 255) * smoothstep(2.5, 6, this.roadD[v]) * (cityDist(x, z) < 6 ? 0 : 1) * (this.h[v] > 1.2 ? 1 : 0) * (this.zones.some((q) => Math.abs(x - q.x) < q.w / 2 + 3 && Math.abs(z - q.z) < q.d / 2 + 6) ? 0 : 1) * (pitch(x, z) || this.open(x, z) ? 0 : 1); d[v * 4] = toH(this.h[v]); d[v * 4 + 1] = toH(g); d[v * 4 + 3] = toH(1); }
     this.hd = d;
   }
 }

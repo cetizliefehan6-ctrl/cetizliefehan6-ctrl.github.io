@@ -1,6 +1,6 @@
 // Towns drawn from the real map: the main roads, the shore, the rivers and the height of the land come from open data, squeezed towards the centre so that a whole town fits.
-// Data: maps/<id>.json, made from OpenStreetMap (ODbL, through Overture Maps) and open terrain tiles. What stands in the streets is still built by the game.
-import { fbm, hill, reach, smoothstep } from '../land.js';
+// Data: maps/il-<first letter>.json, made from OpenStreetMap (ODbL, through Overture Maps) and open terrain tiles. What stands in the streets is still built by the game.
+import { fbm, hill, reachNow, smoothstep } from '../land.js';
 import { inside, segDist } from '../kit.js';
 import { BY } from '../atlas.js';
 import { clamp, lerp } from '../../util.js';
@@ -20,7 +20,7 @@ const WORKS = ['Industry', 'Sanayi'];
 export function plan(J, own = null) {
   const id = J.id, D = TOWNS[id] || { s: 4, L: own.landmarks.filter((l) => l.n) }, me = BY.get(id), s = D.s, near = field(read(J.h1, 10), 1800), far = field(read(J.h2, 4), 6600), sea = J.sea.map(pairs), rivers = J.rivers.map((r) => ({ pts: pairs(r.p), w: r.w, n: r.n })), seed = me.p * 0.7;
   /* ----- free ground: how far a point is from every real road, shore and river ----- */
-  const WAY = { highway: 14.5, avenue: 12.5, coast: 11, rural: 8.5, street: 9.5 }, cut = (l, w, close) => l.slice(close ? 0 : 1).map((p, i) => { const a = close ? l[(i || l.length) - 1] : l[i]; return [a[0], a[1], p[0], p[1], w]; }), gap = reach([...J.roads.flatMap(([t, p]) => cut(pairs(p), WAY[t] || 10)), ...sea.flatMap((p) => cut(p, 9, true)), ...rivers.flatMap((r) => cut(r.pts, r.w / 2 + 11))], 1560, 12, () => 0), taken = [];
+  const WAY = { highway: 14.5, avenue: 12.5, coast: 11, rural: 8.5, street: 9.5 }, cut = (l, w, close) => l.slice(close ? 0 : 1).map((p, i) => { const a = close ? l[(i || l.length) - 1] : l[i]; return [a[0], a[1], p[0], p[1], w]; }), gap = reachNow([...J.roads.flatMap(([t, p]) => cut(pairs(p), WAY[t] || 10)), ...sea.flatMap((p) => cut(p, 9, true)), ...rivers.flatMap((r) => cut(r.pts, r.w / 2 + 11))], 1560, 12, () => 0), taken = [];
   const fits = (x, z, w, d, yaw) => { const c = Math.cos(yaw), s2 = Math.sin(yaw), n = Math.max(2, Math.ceil(Math.max(w, d) / 13)), R = Math.hypot(w, d) / 2; if (Math.abs(x) > 1380 || Math.abs(z) > 1380 || sea.some((p) => inside(p, x, z)) || taken.some((t) => Math.hypot(t[0] - x, t[1] - z) < (t[2] + R) * 0.86)) return false; for (let i = 0; i <= n; i++) for (let j = 0; j <= n; j++) { const a = (i / n - 0.5) * w, b = (j / n - 0.5) * d; if (gap(x + c * a + s2 * b, z - s2 * a + c * b) < 0.6) return false; } return true; };
   // The free place nearest to the real one; null when there is none within `far0`.
   const settle = (at, w, d, yaw, far0) => { for (let r = 0; r <= far0; r += 10) for (let q = 0, n = r ? Math.ceil(r / 4) + 4 : 1; q < n; q++) { const a = (q / n) * 6.283, x = at[0] + Math.cos(a) * r, z = at[1] + Math.sin(a) * r; if (fits(x, z, w, d, yaw)) return [Math.round(x), Math.round(z)]; } return null; }, hold = (l) => { const [w, d] = l.size || [36, 36]; taken.push([l.at[0], l.at[1], Math.hypot(w, d) / 2]); return l; };
@@ -67,4 +67,5 @@ export function plan(J, own = null) {
     lots: [...J.gas.map((at) => ({ kind: 'gas', at })), ...(away.length ? [{ kind: 'rest', at: pt(away[Math.min(1, away.length - 1)], 0.5), w: 84, d: 42, on: hw }] : []), { kind: 'dealer', at: J.deal[0] || [420, 200], w: 54, d: 34 }, { kind: 'tune', at: J.deal[1] || [-420, 240], w: 44, d: 30 }, { kind: 'park', at: [60, 40], w: 44, d: 28 }, { kind: 'park', at: [-200, 260], w: 46, d: 28 }],
   });
 }
-export default async function real(id, own = null) { const r = await fetch(`./maps/${id}.json`); if (!r.ok) throw new Error(`map ${id} ${r.status}`); return plan(await r.json(), own); }
+// Towns with the same first letter share a file.
+export default async function real(id, own = null) { const r = await fetch(`./maps/il-${id[0]}.json`), d = r.ok ? (await r.json())[id] : null; if (!d) throw new Error(`map ${id} ${r.status}`); return plan(d, own); }

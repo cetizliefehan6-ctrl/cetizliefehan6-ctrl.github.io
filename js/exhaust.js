@@ -1,6 +1,7 @@
 // Where the exhaust gases leave each car, measured on the models one by one, and how they look.
 // Metres on the right-hand side: distance from the middle, height, how far back the pipe ends, radius. Every pipe has a twin on the left.
 import * as THREE from 'three';
+import { PIPES_NEW, ONE_NEW } from './arrivals.js';
 import { SHAPE } from './carData.js';
 import { GeoBuilder, clamp01 } from './util.js';
 
@@ -39,8 +40,9 @@ export const PIPES = {
   golf: [[0.57, 0.304, 2.079, 0.042], [0.444, 0.304, 2.098, 0.042]],
   golfb: [[0.571, 0.308, 2.093, 0.042], [0.441, 0.308, 2.096, 0.042]],
   e60: [[0.561, 0.285, 2.361, 0.042], [0.437, 0.282, 2.371, 0.042]],
+  ...PIPES_NEW,
 };
-const ONE = { ae86: 1, astra: 1, civic: 1, f500: 1, giulia: 1, ken: 1, mx5: 1, p930: 1, pgt: 1, r34: 1, sl3: 1, z280: 1 }; // cars whose pipes sit on one side only
+const ONE = { ae86: 1, astra: 1, civic: 1, f500: 1, giulia: 1, ken: 1, mx5: 1, p930: 1, pgt: 1, r34: 1, sl3: 1, z280: 1, ...ONE_NEW }; // cars whose pipes sit on one side only
 const WAY = { g63: [0.96, -0.08, 0.26], passat: [0, -0.5, 0.87] }, BACK = [0, 0, 1];
 // All outlets of a car as { x, y, z, d: [x, y, z] the way the gas leaves, r }. With the bolt-on pair, those blow too.
 export function pipesOf(id, quad = false) {

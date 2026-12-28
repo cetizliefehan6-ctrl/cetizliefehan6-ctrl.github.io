@@ -27,7 +27,8 @@ export const detail = () => K;
 // A canvas that is painted in its basic measures and holds K times as many pixels each way.
 function fineCanvas(w, h, k = K) { const [c, x] = canvas(w * k, h * k); x.scale(k, k); return [c, x]; }
 
-export function canvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d', { willReadFrequently: false })]; }
+// `read`: its pixels are read back, so it stays in the processor's memory; asking the graphics chip for them would stop everything until it has answered.
+export function canvas(w, h, read = false) { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d', { willReadFrequently: read })]; }
 
 export function tex(c, { srgb = true, repeat = true, anis = true, mip = true } = {}) {
   const t = new THREE.CanvasTexture(c);
@@ -65,16 +66,20 @@ export function tileFbm(size, cells, oct, seed) {
   for (let i = 0; i < out.length; i++) out[i] /= tot;
   return out;
 }
+// Pictures that are still being worked out while somebody drives: some rows in every frame, see `workOn`.
+const LATER = []; export const later = { on: false }; export function workOn(ms) { const t = performance.now(); while (LATER.length && performance.now() - t < ms) if (LATER[0].next().done) LATER.shift(); }
 // `flip` matches maps that were painted on a canvas, whose first row is the top.
 export function normalMap(h, size, strength, flip = false) {
-  const d = new Uint8Array(size * size * 4);
-  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+  const d = new Uint8Array(size * size * 4), t = dataTex(d, size); t.flipY = flip; const g = slopes(d, h, size, strength, flip, t); if (later.on) { new Uint32Array(d.buffer).fill(0xffff8080); LATER.push(g); } else for (const _ of g) void _; return t;
+}
+function* slopes(d, h, size, strength, flip, t) {
+  for (let y = 0; y < size; y++) { if (y % 16 === 15) yield; for (let x = 0; x < size; x++) {
     const l = h[y * size + ((x + size - 1) % size)], r = h[y * size + ((x + 1) % size)];
     const u = h[((y + size - 1) % size) * size + x], b = h[((y + 1) % size) * size + x];
     let nx = (l - r) * strength, ny = (flip ? b - u : u - b) * strength; const s = 1 / Math.hypot(nx, ny, 1), i = (y * size + x) * 4;
     d[i] = (nx * s * 0.5 + 0.5) * 255; d[i + 1] = (ny * s * 0.5 + 0.5) * 255; d[i + 2] = (s * 0.5 + 0.5) * 255; d[i + 3] = 255;
-  }
-  const t = dataTex(d, size); t.flipY = flip; return t;
+  } }
+  t.needsUpdate = true;
 }
 function colorise(h, size, stops, extra) {
   const d = new Uint8Array(size * size * 4), cs = stops.map(([t, hex]) => [t, parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16)]);
@@ -178,7 +183,7 @@ export function tunnelTexture() {
 
 /* ---------- facades: 4 bays x 4 floors per tile ---------- */
 export const facade = made((style) => {
-  const S = 512, B = 128, [c, x] = fineCanvas(S, S, Math.min(2, K)), [m, y] = canvas(S, S), rng = new RNG(100 + style * 17);
+  const S = 512, B = 128, [c, x] = fineCanvas(S, S, Math.min(2, K)), [m, y] = canvas(S, S, true), rng = new RNG(100 + style * 17);
   const R = (ctx, col, a, b, w, h) => { ctx.fillStyle = col; ctx.fillRect(a, b, w, h); };
   const G = (g, h) => `rgb(${g},${h},0)`; // mask: r = glass, g = height
   const glass = (a, b, w, h, tint) => {
@@ -206,7 +211,7 @@ export const facade = made((style) => {
   return { map: tex(c), mask: tex(m, { srgb: false }), normal: normalMap(h, S, 2.4, true) };
 });
 
-export const stoneTexture = made(() => { const S = 512, k = Math.min(2, K), [c, x] = canvas(S * k, S * k); paintStone(x, S * k, new RNG(77)); const T = S * k, id = x.getImageData(0, 0, T, T), g = tileFbm(T, 48 * k, 3, 78), b = tileFbm(T, 4, 5, 79); for (let i = 0; i < g.length; i++) { const m = 0.72 + g[i] * 0.3 + b[i] * 0.28; for (let q = 0; q < 3; q++) id.data[i * 4 + q] *= m; } x.putImageData(id, 0, 0); return tex(c); });
+export const stoneTexture = made(() => { const S = 512, k = Math.min(2, K), [c, x] = canvas(S * k, S * k, true); paintStone(x, S * k, new RNG(77)); const T = S * k, id = x.getImageData(0, 0, T, T), g = tileFbm(T, 48 * k, 3, 78), b = tileFbm(T, 4, 5, 79); for (let i = 0; i < g.length; i++) { const m = 0.72 + g[i] * 0.3 + b[i] * 0.28; for (let q = 0; q < 3; q++) id.data[i * 4 + q] *= m; } x.putImageData(id, 0, 0); return tex(c); });
 
 const SHOPS = ['NOVA KAHVE', 'KUZEY GİYİM', 'SAYFA KİTAP', 'PİKSEL TELEFON', 'MERCAN BALIK', 'ANADOLU DÖNER', 'BAHAR ÇİÇEK', 'ATLAS ECZANE', 'HİLAL FIRIN', 'PLAK 33', 'ARENA SPOR', 'USTA BERBER', 'IŞIK AVİZE', 'GÜNEŞ MARKET', 'OPTİKA', 'STİL GİYİM'];
 // Rooms behind the glass, painted in simple perspective: [wall, floor, warm light or cold, what is sold].

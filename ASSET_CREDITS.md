@@ -55,6 +55,25 @@ Bütün modeller oyun için değiştirildi: küçültüldü, parçalara ayrıld�
 | rod | night rod | EmanuelRestrepoVelez | CC BY 4.0 | https://sketchfab.com/3d-models/e61fc30b0e2d4920bc2ba45127448204 |
 | glide | Harley-Davidson Police | comrade1280 | CC BY 4.0 | https://sketchfab.com/3d-models/79dc00298bf449d7bcfdf6eb32bd15ac |
 | hyper | SPY-HYPERSPORT | Amvall.Vall | CC BY 4.0 | https://sketchfab.com/3d-models/158b48d550144451a59731720f63650a |
+| s800 | Honda s800, oyun için uyarlandı | Alexios_Apokaukos | CC BY 4.0 | https://sketchfab.com/3d-models/fa6c6113f1e34d9baaff80b5b586a25d |
+| tr6 | Triumph TR6, oyun için uyarlandı | Alexios_Apokaukos | CC BY 4.0 | https://sketchfab.com/3d-models/69e5de3f68804fbc900557b7740b680c |
+| f850 | Fiat 850 Spider, oyun için uyarlandı | lucassoler | CC BY 4.0 | https://sketchfab.com/3d-models/8ea03b3cbb9f439ea82a68ddbeb5f6ae |
+| p959 | Porsche 959, oyun için uyarlandı (uyarlanmış hali de CC BY-SA 4.0 ile) | Alexios_Apokaukos | CC BY-SA 4.0 | https://sketchfab.com/3d-models/0530aa8fa4b74427a71c961a5bdd7087 |
+| mach | Ford Mustang Mach 1, oyun için uyarlandı | BaldGuyMartin | CC BY 4.0 | https://sketchfab.com/3d-models/fd8d342bb5ad45a999c5908fa0311b58 |
+| volga | Volga GAZ 3102, oyun için uyarlandı | artemfesenko7 | CC BY 4.0 | https://sketchfab.com/3d-models/156d3329c0644057b9becce591b98fa2 |
+| p504 | Peugeot 504, oyun için uyarlandı | 3d_engineer | CC BY 4.0 | https://sketchfab.com/3d-models/2bf330a3c92c4b89959fe1fbb1b197d9 |
+| evo190 | Mercedes 190E EVO 1982, oyun için uyarlandı | betier | CC BY 4.0 | https://sketchfab.com/3d-models/15e5576f4b724f2db357165caed3492b |
+| w212 | Mercedes E Class W212, oyun için uyarlandı | better_peter | CC BY 4.0 | https://sketchfab.com/3d-models/119c5e10733142b197aa53b86f6aeb04 |
+| hako | 1970 Nissan Skyline - High Poly Interior, oyun için uyarlandı | marc.edouard.lepine17 | CC BY 4.0 | https://sketchfab.com/3d-models/b00cbb09d26449d3ae89f0ec3f534bfe |
+| sx180 | Nissan 180sx, oyun için uyarlandı | autoNgraphic | CC BY 4.0 | https://sketchfab.com/3d-models/b37cea6e8a864a2aa602934ddb0e6ff0 |
+| vsp | Vespa 150 highpoly, oyun için uyarlandı | Alex_Z | CC BY 4.0 | https://sketchfab.com/3d-models/7ca014ea716c4439bbc504ecdcd33629 |
+| tri9 | Three Cylinder Naked Street Bike, oyun için uyarlandı | jamie3d | CC BY 4.0 | https://sketchfab.com/3d-models/0897a975845647919728095d117a6255 |
+| herald | Classic Motorbike, oyun için uyarlandı | DeclanLea14 | CC BY 4.0 | https://sketchfab.com/3d-models/24158b63a5ed4e9f90b2b8f6b37dc399 |
+| ybr | 125cc Naked Motorcycle, oyun için uyarlandı | drydoctoregg | CC BY 4.0 | https://sketchfab.com/3d-models/c8c2a4c00c464c99969b1fc7503b14d2 |
+| nc7 | Motorcycle, oyun için uyarlandı | Silas6 | CC BY 4.0 | https://sketchfab.com/3d-models/693e83d86e1e4e5b95e4314dbdd95d40 |
+| fat | 1990 Fatboy inspired Cruiser Motorcycle, oyun için uyarlandı | alpha_0816 | CC BY 4.0 | https://sketchfab.com/3d-models/a38557914e324e418a407071eaedf6ec |
+| cafe | Cafe Racer, oyun için uyarlandı | kowalski_30 | CC BY 4.0 | https://sketchfab.com/3d-models/0147bd2a14584c519af85f4da4873424 |
+| cb11 | Classic Motorcycle, oyun için uyarlandı | MoraAzul | CC BY 4.0 | https://sketchfab.com/3d-models/4b76c94d593b4dc297d91c5c545193da |
 
 Bazı arabaların iç mekânı kaynak modelde yoktu, oyun için yapıldı. Kenmeri ve 280Z'nin koltuk, direksiyon ve vites parçaları mmcworks'ün Alfa Romeo Giulia modelinden, Honda Civic'in koltuk ve direksiyonu mmcworks'ün BMW M3 E46 modelinden alındı (CC BY 4.0). Bu üç arabanın ön paneli, kapı döşemeleri ve motorları oyunun kendi çizimidir.
 

@@ -7,16 +7,18 @@ import { SHAPE } from './carData.js';
 import { PIPES, breathe, pipesOf, vapour } from './exhaust.js';
 import RAPIER from 'rapier';
 import { laneOffset } from './roads.js';
-import { realType, trafficMaterial, trafficType } from './trafficModels.js';
+import { late, realType, trafficMaterial, trafficType } from './trafficModels.js';
 import { TRAFFIC_DENSITY, VEHICLES, VEHICLE_ORDER } from './config.js';
 import { clamp, clamp01, damp, lerp, smoothstep, wrapAngle, SpatialHash } from './util.js';
 import { G } from './materials.js';
 import { isMain } from './belediye.js';
 import { cover } from './zemin.js';
+import { KINDS_NEW } from './arrivals.js';
 
 // How often each kind appears on the road. Yellow saloons are taxis.
 const PIPE_SETS = Object.fromEntries(Object.keys(PIPES).map((k) => [k, pipesOf(k)]));
-const KINDS = { m340: 20, passat: 20, taxi: 9, cls: 14, m3: 12, rs6: 8, cayenne: 10, gls: 8, rs7: 7, g63: 6, m5: 6, s: 6, m4: 4, spyder: 3, c7: 3, bus: 4, truck: 6, e46: 8, ae86: 3, pgt: 12, astra: 14, p930: 2, r34: 2, p570: 2, sl3: 1, mini: 4, nsx: 2, giulia: 3, f500: 6, mx5: 5, beetle: 9, civic: 20, ken: 2, z280: 3 }, FANCY = ['spyder', 'c7', 'm4', 'rs7', 'm5', 's', 'g63', 'r34', 'p930', 'p570', 'sl3', 'nsx', 'giulia', 'ken', 'z280'], MASS = { ...Object.fromEntries(VEHICLE_ORDER.map((k) => [k, VEHICLES[k].mass])), taxi: 1745, bus: 9500, truck: 6500, ...MASS2 }, PARKED = ['m340', 'passat', 'cls', 'gls', 'm3', 'rs6', 'cayenne', 'm340', 'rs7', 'cls', 'g63', 'm5', 'passat', 's', 'e46', 'astra', 'pgt', 'mini', 'giulia', 'f500', 'mx5', 'beetle', 'civic', 'z280'];
+const KINDS = { m340: 20, passat: 20, taxi: 9, cls: 14, m3: 12, rs6: 8, cayenne: 10, gls: 8, rs7: 7, g63: 6, m5: 6, s: 6, m4: 4, spyder: 3, c7: 3, bus: 4, truck: 6, e46: 8, ae86: 3, pgt: 12, astra: 14, p930: 2, r34: 2, p570: 2, sl3: 1, mini: 4, nsx: 2, giulia: 3, f500: 6, mx5: 5, beetle: 9, civic: 20, ken: 2, z280: 3}, FANCY = ['spyder', 'c7', 'm4', 'rs7', 'm5', 's', 'g63', 'r34', 'p930', 'p570', 'sl3', 'nsx', 'giulia', 'ken', 'z280'], MASS = { ...Object.fromEntries(VEHICLE_ORDER.map((k) => [k, VEHICLES[k].mass])), taxi: 1745, bus: 9500, truck: 6500, ...MASS2 }, PARKED = ['m340', 'passat', 'cls', 'gls', 'm3', 'rs6', 'cayenne', 'm340', 'rs7', 'cls', 'g63', 'm5', 'passat', 's', 'e46', 'astra', 'pgt', 'mini', 'giulia', 'f500', 'mx5', 'beetle', 'civic', 'z280'];
+const ALL_KINDS = { ...KINDS, ...KINDS_NEW };
 const COLS = ['#f0f0ec', '#c9ccce', '#8d9398', '#54595e', '#1b1d20', '#1b1d20', '#7a1f24', '#25416b', '#2f5a6e', '#3c4a34', '#a38a62', '#b23b22', '#dcdcd6'];
 const CREWED = new Set(['kar', 'karm', 'tuz', 'yol', 'supur']);
 const RANK = { highway: 4, avenue: 3, coast: 2, rural: 2, street: 1 };
@@ -47,7 +49,7 @@ export class Traffic {
 
   spawn(near = false) {
     const pp = this.game.focus, a = Math.random() * 6.283, d = near ? 40 + Math.random() * 250 : 150 + Math.random() * 150, n = this.net.nearest(pp.x + Math.cos(a) * d, pp.z + Math.sin(a) * d, 70); if (!n || n.dist > 60) return false; const e = n.e, dir = Math.random() < 0.5 ? 1 : -1, lane = Math.floor(Math.random() * e.spec.lanes), s = n.s; if (e.dead || e.snowed || s < e.trimA + 10 || s > e.len - e.trimB - 10) return false; const o = this.net.at(e, s, dir * laneOffset(e.spec, lane), {}); const dp = Math.hypot(o.x - pp.x, o.z - pp.z); if (dp < (near ? 34 : 120)) return false; if (!near && dp < 190) { const f = this.game.viewDir; if (((o.x - pp.x) * f.x + (o.z - pp.z) * f.z) / dp > 0.5) return false; }
-    for (const c of this.cars) if (Math.abs(c.x - o.x) < 15 && Math.abs(c.z - o.z) < 15) return false; let kind = pick(mix(KINDS, e)); if (kind === 'bus' && e.type === 'rural') kind = 'gls'; const col = kind === 'taxi' ? '#f0b41c' : kind === 'bus' ? ['#b7372a', '#2f6f86'][this.id % 2] : PAINT[kind] ? PAINT[kind]() : COLS[Math.floor(Math.random() * COLS.length)], heavy = HEAVY.has(kind);
+    for (const c of this.cars) if (Math.abs(c.x - o.x) < 15 && Math.abs(c.z - o.z) < 15) return false; let kind = pick(mix(late.ready ? ALL_KINDS : KINDS, e)); if (kind === 'bus' && e.type === 'rural') kind = 'gls'; const col = kind === 'taxi' ? '#f0b41c' : kind === 'bus' ? ['#b7372a', '#2f6f86'][this.id % 2] : PAINT[kind] ? PAINT[kind]() : COLS[Math.floor(Math.random() * COLS.length)], heavy = HEAVY.has(kind);
     const c = { id: ++this.id, kind, col: new THREE.Color(col), state: 'lane', e, dir, lane, s, off: laneOffset(e.spec, lane), v: e.spec.speed * 0.6, mood: (heavy ? 0.78 : 0.88) + Math.random() * 0.22, x: o.x, y: o.y, z: o.z, yaw: Math.atan2(-o.tx * dir, -o.tz * dir), pitch: 0, roll: 0, spin: 0, steer: 0, wait: 0, br: 0, L: [0, 0, 0, 0], acc: heavy ? 1.1 : 1.9, stuck: 0 }; this.game.police?.recruit(c); const t = this.type(c.kind); c.len = t.len; c.wid = t.wid; this.plan(c); this.cars.push(c); return true;
   }
   // Picks the next road when a car joins an edge, so it can indicate and line up in good time.

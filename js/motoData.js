@@ -3,6 +3,7 @@
    kx: how its weight is spread round the roll axis, m; sF, sR: spring frequency f in Hz, damping z and travel t in m of the fork and the rear end;
    cvt: [lowest ratio, highest ratio, revs with little throttle, revs with full throttle], cen: revs at which a centrifugal clutch takes hold, semi: foot gears without a clutch lever,
    two: two-stroke, elec: electric with `regen` Nm of drag, launch: revs for a brisk start, slipper: clutch that lets go when the rear wheel is dragged */
+import { BIKES_NEW, BIKE_EQUIP_NEW } from './arrivals.js';
 const road = (f, z, t) => ({ f, z, t });
 export const MOTO = {
   vino: {
@@ -96,4 +97,6 @@ export const MOTO_EQUIP = {
   ds200: { dash: 'lcd', year: 2021 }, dt125: { dash: 'ana', year: 1998 }, kx300: { dash: 'min', year: 2004 }, rod: { abs: 1, dash: 'ana', year: 2012 }, glide: { abs: 1, cbs: 1, cc: 1, dash: 'ana', year: 2013 },
   hyper: { abs: 2, tcs: 2, wc: 1, ebc: 1, esp: 1, sus: 1, rbw: 1, cc: 1, modes: ['rain', 'city', 'tour', 'sport', 'track', 'pers'], dash: 'tft', year: 2025 },
 };
-export const BIKE_ORDER = ['bravo', 'cub', 'vino', 'dt125', 'ds200', 'r3', 'kx300', 'mt07', 'rod', 'glide', 'duke', 'v4', 'hyper'];
+Object.assign(MOTO, BIKES_NEW); Object.assign(MOTO_EQUIP, BIKE_EQUIP_NEW);
+const cost = (k) => MOTO[k]?.price ?? { mt07: 9500, duke: 24500 }[k];
+export const BIKE_ORDER = ['bravo', 'cub', 'vino', 'dt125', 'ds200', 'r3', 'kx300', 'mt07', 'rod', 'glide', 'duke', 'v4', 'hyper', ...Object.keys(BIKES_NEW)].sort((a, b) => cost(a) - cost(b));

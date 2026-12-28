@@ -4,9 +4,10 @@ import { carValue, defaultCar } from './customization.js';
 import { SEASONS } from './weather.js';
 import { DECOR, HOMES, HOME_ORDER, HOME_UP, newHome } from './properties.js';
 import { fmtMoney } from './util.js';
+import { LEVEL_NEW } from './arrivals.js';
 
 export const NEED = (l) => 350 * (l - 1) * l;
-export const CAR_LEVEL = { golf: 1, golfb: 1, e60: 1, mt07: 1, duke: 4, bravo: 1, cub: 1, vino: 1, dt125: 1, ds200: 1, r3: 1, kx300: 2, rod: 3, glide: 4, v4: 5, hyper: 6, m3: 1, passat: 1, m340: 1, cls: 2, cayenne: 3, rs7: 3, c7: 3, g63: 4, m4: 5, rs6: 5, gls: 6, spyder: 6, m5: 7, s: 8, e46: 1, ae86: 1, pgt: 1, astra: 1, p930: 3, r34: 3, p570: 6, sl3: 7, mini: 1, nsx: 3, giulia: 2, f500: 1, mx5: 1, beetle: 1, civic: 1, ken: 3, z280: 2 };
+export const CAR_LEVEL = { golf: 1, golfb: 1, e60: 1, mt07: 1, duke: 4, bravo: 1, cub: 1, vino: 1, dt125: 1, ds200: 1, r3: 1, kx300: 2, rod: 3, glide: 4, v4: 5, hyper: 6, m3: 1, passat: 1, m340: 1, cls: 2, cayenne: 3, rs7: 3, c7: 3, g63: 4, m4: 5, rs6: 5, gls: 6, spyder: 6, m5: 7, s: 8, e46: 1, ae86: 1, pgt: 1, astra: 1, p930: 3, r34: 3, p570: 6, sl3: 7, mini: 1, nsx: 3, giulia: 2, f500: 1, mx5: 1, beetle: 1, civic: 1, ken: 3, z280: 2, ...LEVEL_NEW };
 export const TITLES = [['Learner', 'Acemi'], ['Regular', 'Müdavim'], ['Street name', 'Sokağın adı'], ['Contender', 'Yarışmacı'], ['Professional', 'Profesyonel'], ['Champion', 'Şampiyon'], ['Legend', 'Efsane']];
 export const rentPrice = (id) => Math.round(Math.max(90, VEHICLES[id].price * 0.012) / 5) * 5;
 export class Career {

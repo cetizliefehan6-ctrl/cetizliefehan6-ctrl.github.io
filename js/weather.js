@@ -72,7 +72,7 @@ export class Weather {
     const mk = (env) => new THREE.ShaderMaterial({ uniforms: { ...G, ...this.u, uEnv: { value: env } }, vertexShader: 'varying vec3 vD; void main(){ vD = position; vec4 p = projectionMatrix * mat4(mat3(modelViewMatrix)) * vec4(position, 1.); gl_Position = p.xyww; }', fragmentShader: SKY_FRAG, side: THREE.BackSide, depthWrite: false, depthFunc: THREE.LessEqualDepth });
     const g = new THREE.SphereGeometry(1, 48, 32); this.dome = new THREE.Mesh(g, mk(0)); this.dome.frustumCulled = false; this.dome.renderOrder = 10; scene.add(this.dome);
     this.envScene = new THREE.Scene(); const ed = new THREE.Mesh(g, mk(1)); ed.frustumCulled = false; this.envScene.add(ed); this.light = new SkyLight(renderer, this.envScene); this.envT = 0; this.envKey = '';
-    this.sun = new THREE.DirectionalLight('#fff', 3); this.sun.castShadow = q.shadow > 0; const c = this.sun.shadow.camera, R = q.shadow > 3000 ? 95 : 75; this.shR = R; c.left = c.bottom = -R; c.right = c.top = R; c.near = 10; c.far = 520; this.sun.shadow.mapSize.set(q.shadow || 512, q.shadow || 512); this.sun.shadow.bias = -0.00035; this.sun.shadow.normalBias = 0.06; scene.add(this.sun, this.sun.target);
+    this.sun = new THREE.DirectionalLight('#fff', 3); this.sun.castShadow = q.shadow > 0; this.shadowSize(q); { const c = this.sun.shadow.camera; c.near = 10; c.far = 520; } this.sun.shadow.mapSize.set(q.shadow || 512, q.shadow || 512); this.sun.shadow.bias = -0.00035; this.sun.shadow.normalBias = 0.06; scene.add(this.sun, this.sun.target);
     this.hemi = new THREE.HemisphereLight('#8fa9d0', '#3a332a', 0.1); scene.add(this.hemi); this.makeRain(); this.makeBolt();
   }
   makeRain() {
@@ -183,6 +183,8 @@ export class Weather {
   }
   updateEnv() { this.scene.environment = this.light.full(); }
   // Shadows follow the car in whole texels, which keeps their edges still.
+  // How far around the player shadows are drawn. Phones on the lower settings have them close by, where they are seen.
+  shadowSize(q) { const c = this.sun.shadow.camera, R = q.shR || (q.shadow > 3000 ? 95 : 75); if (R === this.shR) return; this.shR = R; c.left = c.bottom = -R; c.right = c.top = R; c.updateProjectionMatrix(); }
   shadowFocus(p, fwd) {
     const s = this.sun, R = this.shR, tx = p.x + fwd.x * R * 0.42, tz = p.z + fwd.z * R * 0.42; const d = this.dir; s.target.position.set(tx, p.y, tz); s.position.set(tx + d.x * 260, p.y + d.y * 260, tz + d.z * 260); s.updateMatrixWorld(); s.target.updateMatrixWorld();
     if (!s.castShadow) return; const px = (2 * R) / s.shadow.mapSize.x, m = new THREE.Matrix4().lookAt(s.position, s.target.position, s.up), im = m.clone().invert(), v = s.target.position.clone().applyMatrix4(im), o = new THREE.Vector3(Math.round(v.x / px) * px - v.x, Math.round(v.y / px) * px - v.y, 0).applyMatrix4(m); s.position.add(o); s.target.position.add(o); s.updateMatrixWorld(); s.target.updateMatrixWorld();

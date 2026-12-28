@@ -1,12 +1,12 @@
 // Graphics settings: four presets, and single settings that can be moved away from the preset one by one.
 import { QUALITY, L } from './config.js';
 
-const lv = ['low', 'medium', 'high', 'ultra'], from = (...ks) => Object.fromEntries(lv.map((k) => [k, Object.fromEntries(ks.map((q) => [q, QUALITY[k][q]]))]));
-const NAMES = { off: ['Off', 'Kapalı'], low: ['Low', 'Düşük'], medium: ['Medium', 'Orta'], high: ['High', 'Yüksek'], ultra: ['Ultra', 'Ultra'], r50: ['50%', '%50'], r67: ['67%', '%67'], r80: ['80%', '%80'], r100: ['100%', '%100'], x2: ['2×', '2×'], x4: ['4×', '4×'], x8: ['8×', '8×'], few: ['Few', 'Az'], some: ['Normal', 'Normal'], many: ['Many', 'Çok'] };
+const lv = ['mini', 'low', 'medium', 'high', 'ultra'], from = (...ks) => Object.fromEntries(lv.map((k) => [k, Object.fromEntries(ks.map((q) => [q, QUALITY[k][q]]))]));
+const NAMES = { off: ['Off', 'Kapalı'], mini: ['Lightest', 'En hafif'], low: ['Low', 'Düşük'], medium: ['Medium', 'Orta'], high: ['High', 'Yüksek'], ultra: ['Ultra', 'Ultra'], r50: ['50%', '%50'], r67: ['67%', '%67'], r80: ['80%', '%80'], r100: ['100%', '%100'], x2: ['2×', '2×'], x4: ['4×', '4×'], x8: ['8×', '8×'], few: ['Few', 'Az'], some: ['Normal', 'Normal'], many: ['Many', 'Çok'] };
 // Every option holds the values it writes over the preset. The memory of the card is the limit for the resolution, not the wish.
 export const OPTIONS = {
   res: { n: ['Render resolution', 'Çizim çözünürlüğü'], v: { r50: { part: 0.5, px: 9, mp: 9 }, r67: { part: 0.67, px: 9, mp: 9 }, r80: { part: 0.8, px: 9, mp: 9 }, r100: { part: 1, px: 9, mp: 9 } } },
-  shadow: { n: ['Shadow quality', 'Gölge kalitesi'], v: { off: { shadow: 0, ao: false }, low: { shadow: 1024, ao: false }, medium: { shadow: 2048, ao: false }, high: { shadow: 3072, ao: true }, ultra: { shadow: 4096, ao: true } } },
+  shadow: { n: ['Shadow quality', 'Gölge kalitesi'], v: { off: { shadow: 0, ao: false }, low: { shadow: 1024, shR: 36, ao: false }, medium: { shadow: 2048, shR: 0, ao: false }, high: { shadow: 3072, shR: 0, ao: true }, ultra: { shadow: 4096, shR: 0, ao: true } } },
   tex: { n: ['Texture quality', 'Doku kalitesi'], v: from('tk', 'anis') },
   view: { n: ['View distance', 'Görüş mesafesi'], v: from('view', 'props', 'trees', 'treeNear', 'grass') },
   refl: { n: ['Reflections', 'Yansıma kalitesi'], h: ['On wet roads', 'Islak yolda'], v: { off: { ssr: 0 }, medium: { ssr: 14 }, high: { ssr: 26 } } },

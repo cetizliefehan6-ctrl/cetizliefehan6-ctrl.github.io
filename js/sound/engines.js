@@ -7,6 +7,7 @@
    air    itb single throttles, carb open carburettors, box an air box, tb a pressurised intake        ai  loudness of the intake
    mech   what is heard of the metal: di direct injection, push pushrods, air air cooling, old, chain   mk  its loudness
    ro     how unevenly it runs at idle     hot  how gladly it bangs on the overrun      lev  loudness of the whole car */
+import { ENGINES_NEW } from '../arrivals.js';
 const V8X = [0, 1, 0, 1, 1, 0, 1, 0], V8M = [0, 1, 0, 0, 1, 0, 1, 1], V8P = [0, 0, 1, 0, 1, 1, 0, 1], V8G = [0, 1, 0, 1, 1, 0, 1, 0], ALT = (n) => Array.from({ length: n }, (_, i) => i % 2), ONE = (n) => Array(n).fill(0);
 const C = (o) => ({ pl: 0.45, head: 'cast', pipe: 58, two: 0, gap: 0, sil: [16, 14, 2.6], tip: 70, tb: 0, air: 'box', ai: 0.5, mech: 'chain', mk: 0.5, ro: 0.4, hot: 0.4, lev: 1, ...o });
 export const ENGINES = {
@@ -65,3 +66,4 @@ export const ENGINES = {
   truck: C({ seq: ALT(6), d: 1.9, tb: 0.7, air: 'tb', pipe: 110, sil: [60, 10, 3], tip: 110, mech: 'diesel', mk: 1.3, ro: 0.4 }),
   boat: C({ seq: V8G, d: 0.7, pipe: 80, two: 1, gap: 0.252, sil: [6, 2, 1], tip: 90, ro: 0.6 }),
 };
+Object.assign(ENGINES, ENGINES_NEW(C, { V8X, ALT, ONE }));

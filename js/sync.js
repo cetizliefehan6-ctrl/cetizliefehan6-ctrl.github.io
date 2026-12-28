@@ -3,9 +3,9 @@
 // Every batch carries a number, so one that is sent again after a broken connection never counts twice. Nothing leaves this device's copy before the server has confirmed it.
 import { NEED } from './career.js';
 import { landDeal } from './deals.js';
-import { sanitize } from './saveSystem.js';
+import { defaultSettings, sanitize } from './saveSystem.js';
 
-const SOON = new Set(['missions', 'homes', 'closet', 'found', 'licence', 'sea', 'club', 'collect', 'adx', 'started']), SLOW = new Set(['pos', 'hour', 'weather', 'day', 'season', 'stats', 'cars', 'boost', 'auc', 'law', 'events', 'biz', 'eco']), DEVICE = ['quality', 'adaptive', 'touch', 'gamepad'], EVERY = [15000, 6000, 1500], RETRY = [2, 4, 8, 15, 30];
+const SOON = new Set(['missions', 'homes', 'closet', 'found', 'licence', 'sea', 'club', 'collect', 'adx', 'started']), SLOW = new Set(['pos', 'hour', 'weather', 'day', 'season', 'stats', 'cars', 'boost', 'auc', 'law', 'events', 'biz', 'eco']), DEVICE = ['quality', 'adaptive', 'touch', 'gamepad', 'pads', 'fps', 'gasLock', 'autoFull'], EVERY = [15000, 6000, 1500], RETRY = [2, 4, 8, 15, 30];
 const level = (xp) => { let l = 1; while (l < 20 && xp >= NEED(l + 1)) l++; return l; };
 export const digest = (d) => ({ money: d.money, level: level(d.xp || 0), cars: (d.cars || []).filter((c) => !c.rent).length, homes: Object.keys(d.homes || {}).filter((k) => d.homes[k]).length, dist: d.stats?.dist || 0, time: d.stats?.time || 0 });
 
@@ -21,7 +21,7 @@ export class Sync {
   // Settles what an unanswered batch from the last visit came to, then picks the version to play on.
   async settle(srv) { const q = this.save.q; if (q.deal && this.net.market) { const ok = await this.recall(); if (!ok) return 'net'; } if (q.fly && !srv.last) { const r = await this.net.push({ mode: 'probe', batch: q.fly.id, rev: 0, ops: [] }); if (r.ok) land(q, r.rev); else if (r.net) return 'net'; else q.fly = null; } return judge(this.save, srv); }
   // Takes over the server's version, keeping how this device likes its graphics and controls.
-  adopt(srv, admin = false) { const had = this.save.found ? this.save.data.settings : null, d = sanitize(srv.doc); if (admin) d.adx = { ...(srv.doc?.adx || {}) }; for (const k of DEVICE) d.settings[k] = had ? had[k] : k === 'quality' ? 'auto' : k === 'touch' ? 'wheel' : true; d.seq = Math.max(d.seq || 0, this.save.data?.seq || 0); this.save.use(d, { rev: srv.rev, ops: [], fly: null, dirty: false }); this.learn(d); this.save.found = true; }
+  adopt(srv, admin = false) { const had = this.save.found ? this.save.data.settings : null, d = sanitize(srv.doc); if (admin) d.adx = { ...(srv.doc?.adx || {}) }; for (const k of DEVICE) d.settings[k] = had ? had[k] : defaultSettings()[k]; d.seq = Math.max(d.seq || 0, this.save.data?.seq || 0); this.save.use(d, { rev: srv.rev, ops: [], fly: null, dirty: false }); this.learn(d); this.save.found = true; }
   // The player keeps this device's version; the server judges it against the save it grew from.
   keepMine(srv) { const q = this.save.q; q.mine = q.rev; q.rev = srv.rev; q.fly = null; q.dirty = true; }
   start(rev) { this.save.track = true; if (rev !== undefined) this.save.q.rev = rev; this.run = true; this.save.save(); clearInterval(this.timer); this.timer = setInterval(() => this.tick(), 1000); }

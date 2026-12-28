@@ -1,6 +1,7 @@
 // Tunable constants: world size, graphics presets, vehicle catalogue and prices.
 import { SHAPE } from './carData.js';
 import './bikeData.js';
+import { CARS_NEW } from './arrivals.js';
 import { BIKE_ORDER, MORE, MOTO } from './motoData.js';
 
 export const WORLD = 3072;            // world edge length in metres
@@ -16,10 +17,11 @@ export const L = (en, tr) => (lang.cur === 'tr' ? tr : en);
 
 // `px` is the most picture pixels per layout pixel, `mp` the most megapixels, `lo` how far the adaptive scale may go down, `tk` the detail of painted textures.
 export const QUALITY = {
-  low:    { px: 1.5,  mp: 2.2, lo: 0.7,  tk: 1, shadow: 0,    msaa: 2, ao: false, ssr: false, bloom: true,  trees: 0.35, treeNear: 60,  grass: 0,     props: 170, view: 1500, traffic: 10, peds: 12, anis: 4,  mir: 1, rain: 900 },
-  medium: { px: 2.0,  mp: 3.7, lo: 0.7,  tk: 2, shadow: 2048, msaa: 4, ao: false, ssr: false, bloom: true,  trees: 0.6,  treeNear: 95,  grass: 0,     props: 260, view: 2200, traffic: 18, peds: 20, anis: 8,  mir: 2, rain: 1600 },
-  high:   { px: 2.5,  mp: 5.6, lo: 0.75, tk: 2, shadow: 3072, msaa: 4, ao: true,  ssr: true,  bloom: true,  trees: 0.85, treeNear: 140, grass: 9000,  props: 380, view: 3200, traffic: 28, peds: 34, anis: 16, mir: 3,  rain: 2600 },
-  ultra:  { px: 4.0,  mp: 9.0, lo: 1,    tk: 3, shadow: 4096, msaa: 4, ao: true,  ssr: true,  bloom: true,  trees: 1.0,  treeNear: 200, grass: 22000, props: 520, view: 4200, traffic: 40, peds: 48, anis: 16, mir: 4,  rain: 4000 },
+  mini:   { px: 1.0,  mp: 1.1, lo: 0.75, tk: 1, shadow: 0,    msaa: 0, ao: false, ssr: false, bloom: true,  trees: 0.22, treeNear: 45,  grass: 0,     props: 120, view: 1100, traffic: 7,  peds: 7,  anis: 2,  mir: 0, rain: 500, reach: { near: 0.008, far: 0.024, at: 500 } },
+  low:    { px: 1.5,  mp: 2.2, lo: 0.7,  tk: 1, shadow: 1024, shR: 36, msaa: 2, ao: false, ssr: false, bloom: true,  trees: 0.35, treeNear: 60,  grass: 0,     props: 170, view: 1500, traffic: 10, peds: 12, anis: 4,  mir: 1, rain: 900, reach: { near: 0.006, far: 0.018, at: 650 } },
+  medium: { px: 2.0,  mp: 3.7, lo: 0.7,  tk: 2, shadow: 2048, msaa: 4, ao: false, ssr: false, bloom: true,  trees: 0.6,  treeNear: 95,  grass: 0,     props: 260, view: 2200, traffic: 18, peds: 20, anis: 8,  mir: 2, rain: 1600, reach: { near: 0.0035, far: 0.01, at: 1000 } },
+  high:   { px: 2.5,  mp: 5.6, lo: 0.75, tk: 2, shadow: 3072, msaa: 4, ao: true,  ssr: true,  bloom: true,  trees: 0.85, treeNear: 140, grass: 9000,  props: 380, view: 3200, traffic: 28, peds: 34, anis: 16, mir: 3,  rain: 2600, reach: null },
+  ultra:  { px: 4.0,  mp: 9.0, lo: 1,    tk: 3, shadow: 4096, msaa: 4, ao: true,  ssr: true,  bloom: true,  trees: 1.0,  treeNear: 200, grass: 22000, props: 520, view: 4200, traffic: 40, peds: 48, anis: 16, mir: 4,  rain: 4000, reach: null },
 };
 export const TRAFFIC_DENSITY = { off: 0, low: 0.5, medium: 1, high: 1.5 };
 
@@ -280,14 +282,16 @@ export const VEHICLES = {
     brake: 1290, bias: 0.72, steer: 0.55, cd: 0.5, lift: 0, tank: 16, cyl: 2, voice: { base: 0.92, rough: 0.8, tone: 1.02, turbo: 0, fire: 0.396 },
   },
 };
-Object.assign(VEHICLES, MOTO); for (const id in MORE) Object.assign(VEHICLES[id], MORE[id]);
-export const VEHICLE_ORDER = ['pgt', 'f500', 'beetle', 'mini', 'mx5', 'astra', 'ae86', 'm3', 'e46', 'passat', 'civic', 'giulia', 'm340', 'z280', 'cls', 'cayenne', 'ken', 'r34', 'rs7', 'c7', 'p930', 'nsx', 'g63', 'm4', 'rs6', 'gls', 'spyder', 'p570', 'm5', 's', 'sl3'];
+Object.assign(VEHICLES, CARS_NEW, MOTO); for (const id in MORE) Object.assign(VEHICLES[id], MORE[id]);
+export const VEHICLE_ORDER = ['pgt', 'f500', 'beetle', 'mini', 'mx5', 'astra', 'ae86', 'm3', 'e46', 'passat', 'civic', 'giulia', 'm340', 'z280', 'cls', 'cayenne', 'ken', 'r34', 'rs7', 'c7', 'p930', 'nsx', 'g63', 'm4', 'rs6', 'gls', 'spyder', 'p570', 'm5', 's', 'sl3', ...Object.keys(CARS_NEW)].sort((a, b) => VEHICLES[a].price - VEHICLES[b].price);
 // Cars that only an admin can take home. They stay out of the shop lists, traffic and every kind of trade.
 export const ADMIN_CARS = ['golf', 'golfb', 'e60'], ALL_CARS = [...VEHICLE_ORDER, ...ADMIN_CARS];
 // Motorcycles stand in the dealership, the garage and the gallery, but take no part in car trade, rims or traffic.
 export const BIKES = BIKE_ORDER, ALL_RIDES = [...VEHICLE_ORDER, ...BIKES, ...ADMIN_CARS];
 for (const id in VEHICLES) { const v = VEHICLES[id], S = SHAPE[id]; v.wb = S.axF - S.axR; v.track = (S.trF + S.trR) / 2; v.wheelR = (S.rF + S.rR) / 2; v.tireW = (S.wF + S.wR) / 2; }
 
+// What everybody starts with: a small hatchback and enough for fuel, insurance and a first repair. The next car has to be earned.
+export const START = { car: 'pgt', money: 3000 };
 export const UPGRADES = {
   engine:       { name: ['Engine', 'Motor'],          desc: ['More torque across the whole rev range', 'Tüm devir aralığında daha fazla tork'], cost: [4000, 9000, 18000] },
   brakes:       { name: ['Brakes', 'Frenler'],        desc: ['Shorter stops, more bite', 'Daha kısa duruş, daha sert ısırma'], cost: [2000, 4500, 9000] },
@@ -327,7 +331,6 @@ export const MIRRORS = { std: ['Factory', 'Orijinal'], body: ['Body colour', 'G�
 export const SMOKES = [['None', 'Yok'], ['Light', 'Hafif'], ['Heavy', 'Yoğun'], ['Coal roller', 'Kapkara']];
 export const PLATES = { eu: ['European', 'Avrupa'], black: ['Black', 'Siyah'], yellow: ['Yellow', 'Sarı'], race: ['Race number', 'Yarış numarası'] };
 export const DASHES = { std: ['Factory', 'Orijinal'], sport: ['Alcantara', 'Alcantara'], wood: ['Walnut', 'Ceviz'], carbon: ['Carbon', 'Karbon'] };
-export const STEERS = RIMS;
 export const CLUSTER_NAMES = { std: ['Factory', 'Orijinal'], classic: ['Two dials', 'İki kadran'], angle: ['Angled', 'Açılı'], track: ['Track', 'Pist'] };
 // How each kind of tyre behaves: dry and wet grip, help on loose ground, grip on snow, wear rate; the temperatures it works between, what it loses when cold,
 // its best warm pressure, and how much of its grip it keeps while sliding.
@@ -342,7 +345,7 @@ export const TIRES = {
   drift:   { name: ['Drift', 'Drift'],            g: 0.985, wet: 0.92, off: -0.1,  sn: 0.19, ic: 0.08,  aq: 0.92, wear: 0.62, cost: 1300, win: [50, 150], cold: 0.05, psi: 37, slide: 0.1, mm: 6.5 },
   slick:   { name: ['Racing', 'Yarış'],           g: 1.1,  wet: 0.76, off: -0.25, sn: 0.13, ic: 0.065, aq: 0.7,  wear: 2,    cost: 1800, win: [66, 118], cold: 0.17, psi: 32, slide: 0, mm: 4 },
 };
-export const COST = { bumperF: 1100, bumperR: 1000, skirt: 800, exhaust: 700, grille: 500, mirror: 350, tireW: 600, caliper: 300, plate: 150, dash: 900, cluster: 450, steer: 600, seat: 700, ambient: 400, logo: 250, logoFin: 120, logoCol: 120, paint: 400, finish: 600, rims: 1500, rimColor: 300, wheelSize: 700, suspension: 900, led: 1200, spoiler: 1400, kit: 2200, stripe: 500, tint: 250, headlight: 350, smoke: 900 };
+export const COST = { bumperF: 1100, bumperR: 1000, skirt: 800, exhaust: 700, grille: 500, mirror: 350, tireW: 600, caliper: 300, plate: 150, dash: 900, cluster: 450, seat: 700, ambient: 400, logo: 250, logoFin: 120, logoCol: 120, paint: 400, finish: 600, rims: 1500, rimColor: 300, wheelSize: 700, suspension: 900, led: 1200, spoiler: 1400, kit: 2200, stripe: 500, tint: 250, headlight: 350, smoke: 900 };
 
 // Places on the map: letter, colour, ink, name and ring colour in the world.
 export const SPOT = {

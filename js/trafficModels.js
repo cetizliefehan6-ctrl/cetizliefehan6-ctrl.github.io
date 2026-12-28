@@ -5,16 +5,21 @@ import * as THREE from 'three';
 import { SHAPE } from './carData.js';
 import { loadCarFile } from './carAssets.js';
 import { patch } from './materials.js';
+import { LEVEL_NEW } from './arrivals.js';
 import { GeoBuilder, mat4, srgb } from './util.js';
 
 let pack = null; const types = {};
 // One small file holds the shells of every car with three levels of detail each.
-export const loadTraffic = (onP) => (pack ||= loadCarFile('cars/traffic.json', onP).then((d) => { const T = {}; for (const p of d.parts) (T[p.part] ||= {})[p.grp] = p; for (const id in T) lampsOnly(T[id].body.geo, SHAPE[id].len); for (const id in T) { const S = SHAPE[id], cut = (p) => p.lod.map(([o, n]) => { const g = new THREE.BufferGeometry(); for (const k in p.geo.attributes) g.setAttribute(k, p.geo.attributes[k]); g.setIndex(new THREE.BufferAttribute(p.geo.index.array.slice(o, o + n), 1)); g.boundingSphere = p.geo.boundingSphere; return g; }); types[id] = { geo: cut(T[id].body), wheel: cut(T[id].wheel), axF: S.axF, axR: S.axR, r: S.rF, rR: S.rR, trF: S.trF, trR: S.trR, len: S.len, wid: S.wid, h: S.h }; } return types; }));
+const open = (d) => { const T = {}; for (const p of d.parts) (T[p.part] ||= {})[p.grp] = p; for (const id in T) lampsOnly(T[id].body.geo, SHAPE[id].len); for (const id in T) { const S = SHAPE[id], cut = (p) => p.lod.map(([o, n]) => { const g = new THREE.BufferGeometry(); for (const k in p.geo.attributes) g.setAttribute(k, p.geo.attributes[k]); g.setIndex(new THREE.BufferAttribute(p.geo.index.array.slice(o, o + n), 1)); g.boundingSphere = p.geo.boundingSphere; return g; }); types[id] = { geo: cut(T[id].body), wheel: cut(T[id].wheel), axF: S.axF, axR: S.axR, r: S.rF, rR: S.rR, trF: S.trF, trR: S.trR, len: S.len, wid: S.wid, h: S.h }; } return types; };
+export const loadTraffic = (onP) => (pack ||= loadCarFile('cars/traffic.json', onP).then(open));
+// The newest vehicles come in a second file, fetched while the game already runs. Until it is there an older one stands in for them.
+export const late = { ready: false }; let second = null;
+export const loadLate = () => (second ||= loadCarFile('cars/traffic2.json').then((d) => { open(d); late.ready = true; }).catch(() => { second = null; }));
 // Red trim on a bonnet is not a tail lamp: lamp surfaces only count at the end of the car where they belong.
 function lampsOnly(g, len) { const p = g.attributes.position, d = g.attributes.vdat, c = g.attributes.vcol; for (let i = 0; i < p.count; i++) { const k = Math.round((d.getZ(i) * 255) / 8), z = p.getZ(i) / len; if ((k === 3 && z < 0.22) || (k === 2 && z > -0.2) || ((k === 4 || k === 5) && Math.abs(z) < 0.22)) { d.setZ(i, 0); c.setXYZ(i, c.getX(i) * 0.45, c.getY(i) * 0.45, c.getZ(i) * 0.45); } } }
 // Shape and size of one kind of vehicle. A taxi is the saloon in yellow.
 export const TAXI = 'm340';
-export function trafficType(kind) { const k = kind === 'taxi' ? TAXI : kind; return (types[k] ||= heavy(k)); }
+export function trafficType(kind) { const k = kind === 'taxi' ? TAXI : kind; if (!types[k] && LEVEL_NEW[k]) { loadLate(); return types[SHAPE[k].bike ? 'mt07' : 'e46']; } return (types[k] ||= heavy(k)); }
 
 // Service vehicles, buses, vans and lorries have real models with a picture of their own. Each is fetched the first time it is needed; until then the simple drawn one stands in.
 const AS = { yol: 'karm', tir: 'cekici' }, real = {};

@@ -4,7 +4,7 @@ import { defineStreet, kerbLife } from './tr/sokak.js';
 import * as THREE from 'three';
 import { GX, RX, RZ, SPEC, laneOffset } from './roads.js';
 import { CITY_Y } from './config.js';
-import { RNG, GeoBuilder, srgb, mat4, lerp, SpatialHash } from './util.js';
+import { once, RNG, GeoBuilder, srgb, mat4, lerp, SpatialHash } from './util.js';
 import { M } from './materials.js';
 import { shoreZ, LAKE, riverX } from './terrain.js';
 import { blockPlace, buildZones, villa } from './places.js';
@@ -304,7 +304,7 @@ export function streetKit(world, rng, late, { signG, signFace }, extra = () => {
 }
 
 export function defineProps(pr) {
-  const G = () => new GeoBuilder(), def = (n, f, d, mat = M.prop, cast = true) => { const g = G(); f(g); pr.define(n, g.build(), mat, d, cast); }, pole = C('#4a4e51'), lampG = C('#fff1d6'); defineStreet(pr, G, M.prop);
+  const G = () => new GeoBuilder(), def = (n, f, d, mat = M.prop, cast = true) => pr.define(n, once(n, () => { const g = G(); f(g); return g.build(); }), mat, d, cast), pole = C('#4a4e51'), lampG = C('#fff1d6'); defineStreet(pr, G, M.prop);
   def('lamp', (g) => { g.cyl(0, 0, 0, 0.16, 0.12, 0.9, pole, 0, 8); g.cyl(0, 0.9, 0, 0.09, 0.06, 6.7, pole, 0, 7); g.bar([0, 7.5, 0], [0, 7.75, -2], 0.09, 0.09, pole); g.box(0, 7.68, -2.35, 0.3, 0.12, 0.8, pole, 0, 0, { bottom: true }); g.box(0, 7.63, -2.35, 0.24, 0.05, 0.62, lampG, 7, 0, { bottom: true }); }, 420);
   def('lamp2', (g) => { g.cyl(0, 0, 0, 0.13, 0.08, 9.6, pole, 0, 7); for (const s of [-1, 1]) { g.bar([0, 9.4, 0], [0, 9.75, s * 2.4], 0.1, 0.1, pole); g.box(0, 9.7, s * 2.8, 0.32, 0.12, 0.9, pole, 0, 0, { bottom: true }); g.box(0, 9.65, s * 2.8, 0.26, 0.05, 0.7, C('#e8f0ff'), 7, 0, { bottom: true }); } }, 480);
   def('parklamp', (g) => { g.cyl(0, 0, 0, 0.12, 0.05, 0.5, pole, 0, 7); g.cyl(0, 0.4, 0, 0.05, 0.05, 3, pole, 0, 6); g.cyl(0, 3.4, 0, 0.12, 0.2, 0.42, lampG, 5, 8); g.cyl(0, 3.82, 0, 0.27, 0.05, 0.16, pole, 0, 8); }, 220);
