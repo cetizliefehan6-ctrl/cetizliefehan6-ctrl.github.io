@@ -102,9 +102,13 @@ export class Pipeline {
     const set = (t, w, h) => { t.viewport.set(0, 0, w, h); t.scissor.set(0, 0, w, h); t.scissorTest = k < 1; t.kx = w / t.width; t.ky = h / t.height; t.aw = w; t.ah = h; }; set(this.main, W, H); if (this.ldr) set(this.ldr, W, H); if (this.ao) set(this.ao, Math.min(this.ao.width, Math.max(1, W >> 1)), Math.min(this.ao.height, Math.max(1, H >> 1))); let a = W >> 1, b = H >> 1; this.bl.forEach((t, i) => { const w = Math.min(t.width, Math.max(2, a)), h = Math.min(t.height, Math.max(2, b)); set(t, w, h); if (i < 4) set(this.up[i], w, h); a >>= 1; b >>= 1; });
     const E = (u, t) => { u.uK.value.set(t.kx, t.ky); u.uE.value.set(1 - 0.5 / t.aw, 1 - 0.5 / t.ah); }; if (k === 1) { this.rec.uK.value.set(1, 1); this.rec.uE.value.set(1, 1); } else E(this.rec, this.main); this.rec.uPx.value.set(1 / W, 1 / H); this.edge = E; this.fin.uKB.value.set(this.up[0].kx, this.up[0].ky); if (this.ao) this.fin.uKA.value.set(this.ao.kx, this.ao.ky); this.mUps.uniforms.uS.value.set(W, H); this.mUps.uniforms.uT.value.set(this.fw, this.fh);
   }
+  // Asks for the shaders of all passes without drawing. The targets of the pipeline in use (`like`) stand in for its own, which need not exist yet.
+  compile(like) {
+    const r = this.r, old = r.getRenderTarget(), one = (m, t) => { if (!m) return; this.quad.material = m; r.setRenderTarget(t); r.compile(this.sc, this.cam); }; one(this.mDown, like.bl[0]); one(this.mUp, like.bl[0]); one(this.mAO, like.ao || like.bl[0]); one(this.mFin, null); one(this.mFin, like.ldr || like.bl[0]); one(this.mUps, null); r.setRenderTarget(old);
+  }
   pass(m, target) { this.quad.material = m; this.r.setRenderTarget(target); this.r.render(this.sc, this.cam); }
   render(scene, cam) {
-    const r = this.r; r.setRenderTarget(this.main); r.clear(); r.render(scene, cam);
+    const r = this.r; r.setRenderTarget(this.main); r.clear(); r.patient = true; try { r.render(scene, cam); } finally { r.patient = false; }
     this.rec.uPI.value.copy(cam.projectionMatrixInverse); this.rec.uVI.value.copy(cam.matrixWorld); this.rec.uP.value.copy(cam.projectionMatrix); this.rec.uV.value.copy(cam.matrixWorldInverse);
     if (this.ao) { this.pass(this.mAO, this.ao); this.fin.tA.value = this.ao.texture; } const D = this.mDown.uniforms, U = this.mUp.uniforms;
     let src = this.main; this.bl.forEach((t, i) => { D.t.value = src.texture; D.uFirst.value = i ? 0 : 1; D.uT.value.set(1 / src.aw, 1 / src.ah); this.edge(D, src); this.pass(this.mDown, t); src = t; });

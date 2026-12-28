@@ -44,7 +44,7 @@ export function bundle(root) { const g = bundling(root); for (;;) { const q = g.
 // Teaches the renderer to draw a bundle: the first run of pieces the usual way, which sets everything up, the others straight after it.
 export function useBundles(r) {
   const gl = r.getContext(), ext = gl.getExtension('WEBGL_multi_draw'), f = r.renderBufferDirect; r.renderBufferDirect = function (cam, sc, geo, mat, o, grp) {
-    if (!o.isBundle) { f.call(r, cam, sc, geo, mat, o, grp); return; } const n = o.pick(cam); if (!n) return; const g = o.geometry, S = o.S, C = o.C, wide = g.index.array.BYTES_PER_ELEMENT, T = wide === 4 ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT; g.drawRange.start = S[0]; g.drawRange.count = C[0]; f.call(r, cam, sc, geo, mat, o, grp); if (n === 1) return;
+    if (!o.isBundle) { f.call(r, cam, sc, geo, mat, o, grp); return; } const n = o.pick(cam); if (!n) return; const g = o.geometry, S = o.S, C = o.C, wide = g.index.array.BYTES_PER_ELEMENT, T = wide === 4 ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT; g.drawRange.start = S[0]; g.drawRange.count = C[0]; if (f.call(r, cam, sc, geo, mat, o, grp) === false /* its shader is still being built */ || n === 1) return;
     for (let i = 1; i < n; i++) S[i] *= wide; if (ext) ext.multiDrawElementsWEBGL(gl.TRIANGLES, C, 1, T, S, 1, n - 1); else for (let i = 1; i < n; i++) gl.drawElements(gl.TRIANGLES, C[i], T, S[i]); r.info.render.calls++; r.info.render.triangles += o.tris - C[0] / 3;
   };
 }

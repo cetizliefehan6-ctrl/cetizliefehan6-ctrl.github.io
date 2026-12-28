@@ -78,7 +78,7 @@ export class Flow {
     twins(root); yield 0; if (g.packs) yield* bundling(root, g.coarse ? 3e4 : 9e4); b.cut = yield* w0.terrain.trim(b.c.side); return b;
   }
   done(j) {
-    const g = this.g, b = j.b; j.end = true; b.gen = null; const l = g.stage.jobs(b.root, g.camera, g.scene, g.pipe.main); g.stage.add(l).then(() => { if (this.job !== j) { this.dispose(b); return; } this.job = null; this.side = b; this.show(b); });
+    const g = this.g, b = j.b; j.end = true; b.gen = null; const l = g.stage.jobs(b.root, g.camera, g.scene, g.pipe.main); g.stage.add(l).then(async () => { if (this.job === j) await g.linked(9000); /* shown only when its shaders are built */ if (this.job !== j) { this.dispose(b); return; } this.job = null; this.side = b; this.show(b); });
   }
   // Puts the finished map beside this one.
   show(b) {

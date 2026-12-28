@@ -7009,7 +7009,9 @@ class WebGLShaderCache {
 
 			shaderStage.usedTimes --;
 
-			if ( shaderStage.usedTimes === 0 ) this.shaderCache.delete( shaderStage.code );
+			// Street Drive 3D: the number of a shader text stays valid. The game keeps built programs over a change of map; with a new
+			// number for the same text none of them would be found again, and every journey would build its water, sky and trees anew.
+			// if ( shaderStage.usedTimes === 0 ) this.shaderCache.delete( shaderStage.code );
 
 		}
 
@@ -17028,6 +17030,8 @@ class WebGLRenderer {
 
 			const program = setProgram( camera, scene, geometry, material, object );
 
+			if ( program === null ) return false; // Street Drive 3D: see `patient`
+
 			state.setMaterial( material, frontFaceCW );
 
 			//
@@ -18398,6 +18402,16 @@ class WebGLRenderer {
 					_nodesHandler.onUpdateProgram( material, program, materialProperties );
 
 				}
+
+			}
+
+			// Street Drive 3D: while `patient` is set, a surface that was never drawn before is left out of the picture until the graphics
+			// driver has built its shader. Asking for it earlier would stop the whole game for as long as that takes.
+			// The one material that draws all shadows has a shader for each kind of mesh, so there it is asked every time.
+			if ( materialProperties.wasDrawn !== true || material.isMeshDepthMaterial === true ) {
+
+				if ( _this.patient === true && program.isReady() === false ) return null;
+				materialProperties.wasDrawn = true;
 
 			}
 

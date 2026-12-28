@@ -110,6 +110,8 @@ export class Vegetation {
       fPars: 'varying float vS;\n', fColor: 'diffuseColor.rgb *= (.55 + .55 * vMapUv.y) * mix(vec3(.86, .92, .8), vec3(1.2, 1.08, .8), vS) * mix(vec3(1.), vec3(1.6, 1.1, .6), uSeason.x) * mix(vec3(1.), vec3(1.35, 1.15, .95), uSeason.y) ; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(.42, .5, .08))) * vec3(1.5, 1.24, .8), uDry * .85 * (1. - .5 * uSeason.z));', fNormal: 'normal = normalize(mat3(viewMatrix) * vec3(0., 1., 0.));' });
     this.grassMesh = new THREE.Mesh(g, m); this.grassMesh.frustumCulled = false; this.grassMesh.receiveShadow = true; this.scene.add(this.grassMesh);
   }
+  // The surfaces whose edges are smoothed by the multisampling, if there is any.
+  cover() { return [...KINDS.flatMap((k) => [this.near[k].L.material, this.farMesh[k].material]), ...(this.grassMesh ? [this.grassMesh.material] : [])]; }
   // Applies a graphics preset without rebuilding the forest.
   setQuality(q) {
     this.q = q; for (const k of KINDS) { const it = this.items[k]; let n = 0; while (n < it.length && it[n].rank <= q.trees) n++; this.farMesh[k].geometry.instanceCount = n; for (const m of [this.near[k].L.material, this.farMesh[k].material]) if (m.alphaToCoverage !== !!q.msaa) { m.alphaToCoverage = !!q.msaa; m.needsUpdate = true; } }

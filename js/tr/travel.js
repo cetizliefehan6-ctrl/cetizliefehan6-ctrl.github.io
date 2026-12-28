@@ -90,7 +90,7 @@ export class Travel {
     } catch (e) { // A map that cannot be built must not leave the player on the loading page: he wakes up in his home town.
       console.error(e); this.busy = false; if (id === 'home') throw e; this.d.from = ''; this.d.dest = ''; this.note = [L('This road is closed', 'Bu yol kapalı'), L('You are back in Meridian', 'Meridian’a döndün')]; await this.go('home', { title: ['Meridian', ''] }); return;
     } finally { this.busy = false; }
-    ui.tourClose(); if (this.note) { const n = this.note; this.note = null; ui.toast(...n); } g.play(); g.last = performance.now(); g.persist(); ui.arrived?.();
+    ui.tourClose(); if (this.note) { const n = this.note; this.note = null; ui.toast(...n); } g.play(); g.last = performance.now(); g.calm = 6; g.persist(); ui.arrived?.();
   }
   homeGate() { const s = this.g.world.spots.find((q) => q.kind === 'gate'); return s ? { x: s.x, y: s.y, z: s.z, yaw: s.yaw || 0 } : this.g.startSpot(); }
   // Takes the old map out of memory: pictures on the graphics card, collision shapes and all objects of the scene that belong to it.

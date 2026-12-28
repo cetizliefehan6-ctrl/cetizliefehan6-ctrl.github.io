@@ -150,17 +150,17 @@ export class Game {
   wanted() { const w = this.gp.q ?? this.settings.quality; if (w !== 'auto') return w; if (!this.autoQ) { const d = this.detect(), k = String(local.get('sd3d.auto') || '').split('>'); this.autoQ = k[0] === d && QUALITY[k[1]] ? k[1] : d; } return this.autoQ; }
   resolved(name) { const c = this.renderer.capabilities; return resolve(name, this.gp.o, { coarse: this.coarse, samples: c.maxSamples, size: c.maxTextureSize, anis: c.getMaxAnisotropy(), soft: this.soft && (this.gp.q ?? this.settings.quality) === 'auto' /* no graphics chip: the processor paints every pixel */ }); }
   // Applies the preset and the single settings at once. Only what really changed is touched.
-  setQuality(name = this.wanted()) {
+  setQuality(name = this.wanted(), ready = false) {
     if (!QUALITY[name]) return; const o = { ...this.q }, n = this.resolved(name), r = this.renderer, ch = (...k) => k.some((x) => o[x] !== n[x]); this.quality = name; Object.assign(this.q, n);
     if (ch('anis')) setAnisotropy(n.anis); if (ch('tk')) { setDetail(n.tk); this.stage.add(repaint()); }
     if (ch('shR', 'shadow')) this.weather.shadowSize(n); if (ch('shadow')) { const s = this.weather.sun, on = n.shadow > 0; r.shadowMap.enabled = s.castShadow = this.garage.key.castShadow = on; if (this.closet?.key) this.closet.key.castShadow = on; if (on) { s.shadow.mapSize.set(n.shadow, n.shadow); s.shadow.map?.dispose(); s.shadow.map = null; } }
     if (this.pipe && ch('msaa', 'ao', 'ssr')) { const k = this.pipe.scale; this.pipe.dispose(); this.pipe = new Pipeline(r, this.q); this.pipe.scale = k; } if (ch('view')) this.world.terrain.view = n.view; if (ch('trees', 'treeNear', 'grass', 'msaa')) this.world.veg.setQuality(this.q); if (ch('rain')) this.weather.rain.geometry.instanceCount = Math.min(n.rain, this.weather.rain.geometry.attributes.io.count);
-    this.slow = 0; this.ad = null; this.resize(true); if (this.last && (!!o.shadow !== !!n.shadow || !!o.msaa !== !!n.msaa)) this.prepare(); this.ui?.settingsChanged?.();
+    this.slow = 0; this.ad = null; this.resize(true); if (this.last && !ready && (!!o.shadow !== !!n.shadow || !!o.msaa !== !!n.msaa)) this.prepare(); this.ui?.settingsChanged?.();
   }
   // New shaders are made ready before the next picture is drawn. The last picture stays on the screen meanwhile.
   async prepare() {
     if (this.hold) { this.hold = 2; return; } this.hold = 1; const S = this.stage, main = this.pipe.main, l = [...S.jobs(this.scene, this.camera, this.scene, main, { shapes: false })]; if (this.garage.scene) l.push(...S.jobs(this.garage.scene, this.garage.cam, this.garage.scene, main, { shapes: false })); if (this.noLoop) { this.hold = 0; return; }
-    for (const f of l) if (typeof f === 'function') f(); await this.linked(6000); const again = this.hold === 2; this.hold = 0; if (again) this.prepare();
+    for (const f of l) if (typeof f === 'function') f(); this.pipe.compile(this.pipe); await this.linked(15000); const again = this.hold === 2; this.hold = 0; if (again) this.prepare();
   }
   // Waits until the graphics driver has built every shader that was asked for.
   async linked(max) { const t = performance.now(); while (performance.now() - t < max && this.renderer.info.programs.some((p) => !p.isReady())) await new Promise((f) => setTimeout(f, 16)); }
@@ -169,9 +169,9 @@ export class Game {
   async warm(on) {
     M.moreWalls(); M.stone(); /* the walls of other towns: painted now, not on the way there */ later.on = true; workOn(1e9);
     const S = this.stage, r = this.renderer, main = this.pipe.main, room = this.garage.scene, cars = carSamples(), far = standIn('m3', this.rec.look).group, g = new THREE.Group(); this.step(1 / 60); /* the light of the sky decides which shaders are needed */ g.add(cars, far); g.traverse((o) => { o.frustumCulled = false; if (o.isMesh) o.castShadow = o.receiveShadow = true; });
-    twins(this.scene); twins(room); S.add([...S.jobs(this.scene, this.camera, this.scene, main), ...S.jobs(g, this.camera, this.scene, main, { shapes: false })]); if (!this.soft) S.add([...S.jobs(room, this.garage.cam, room, main), ...S.jobs(g, this.garage.cam, room, main, { shapes: false }), ...S.jobs(this.player.model.group, this.garage.cam, room, main, { shapes: false })]); await this.drain((p) => on(p * 0.7)); await this.linked(15000); on(0.85);
+    twins(this.scene); twins(room); S.add([...S.jobs(this.scene, this.camera, this.scene, main), ...S.jobs(g, this.camera, this.scene, main, { shapes: false })]); if (!this.soft) S.add([...S.jobs(room, this.garage.cam, room, main), ...S.jobs(g, this.garage.cam, room, main, { shapes: false }), ...S.jobs(this.player.model.group, this.garage.cam, room, main, { shapes: false })]); await this.drain((p) => on(p * 0.7)); this.pipe.compile(this.pipe); await this.linked(15000); on(0.85);
     // One picture of each place with a sample of everything in it: this builds the shaders for the shadows as well.
-    if (!this.soft) { room.add(g); r.setRenderTarget(main); r.render(room, this.garage.cam); r.setRenderTarget(null); room.remove(g); } if (!this.player) return; this.scene.add(g); g.position.copy(this.player.pos); this.step(1 / 60); this.draw(); this.scene.remove(g); this.pin(); on(1); freeCanvases();
+    if (!this.soft) { room.add(g); r.setRenderTarget(main); r.render(room, this.garage.cam); r.setRenderTarget(null); room.remove(g); } if (!this.player) return; this.scene.add(g); g.position.copy(this.player.pos); this.step(1 / 60); this.draw(); /* asks for the shaders of the shadows */ await this.linked(8000); if (this.player) this.draw(); this.scene.remove(g); this.pin(); on(1); freeCanvases();
   }
   // The library throws a shader away when the last material that uses it goes, and a car takes all of its own along: every change of car had to build them anew.
   // Shaders that were built once stay.
@@ -283,6 +283,13 @@ export class Game {
   recover() { if (this.state !== 'lost') return; const w = this.was; this.stage.seen = new WeakSet(); for (const f of repaint()) f(); repaintTrees(this.renderer); this.weather.envKey = ''; this.weather.envT = 0; this.weather.light.lost(); this.weather.updateEnv(); this.garage.studioLight(); this.renderer.shadowMap.needsUpdate = true; if (w === 'photo') { this.photo.pipe?.dispose(); this.photo.pipe = null; this.rig.snap(); } if (w === 'garage') this.garage.close(); if (w === 'style') this.closet.close(); this.last = performance.now(); if (this.inGame) { if (this.carDirty) this.refreshCar(); this.state = 'driving'; this.ui.show('hud'); this.pause(); } else if (w === 'loading') this.state = 'loading'; else { this.state = 'menu'; this.ui.show('menu'); } }
 
   /* ---------- frame ---------- */
+  // The automatic setting changes in the middle of a drive. Its shaders are built beside the running game, as if the new setting were already on, and the change is made when the last one is ready.
+  async ease(name) {
+    if (this.easing) return; this.easing = true; const n = this.resolved(name), r = this.renderer, S = this.stage, sun = this.weather.sun, on = n.shadow > 0, P = new Pipeline(r, { ...this.q, ...n }), cars = carSamples(), main = this.pipe.main;
+    const as = (f) => () => { const c = sun.castShadow, e = r.shadowMap.enabled, l = this.world?.veg?.cover() || [], a = l.map((m) => m.alphaToCoverage); sun.castShadow = r.shadowMap.enabled = on; for (const m of l) m.alphaToCoverage = !!n.msaa; try { f(); } finally { sun.castShadow = c; r.shadowMap.enabled = e; l.forEach((m, i) => (m.alphaToCoverage = a[i])); } f(); /* and back to the shader in use */ };
+    try { await S.add([...S.jobs(this.scene, this.camera, this.scene, main, { shapes: false }), ...S.jobs(cars, this.camera, this.scene, main, { shapes: false })].filter((f) => typeof f === 'function').map(as)); P.compile(this.pipe); await this.linked(25000); this.pin(); } finally { P.dispose(); this.easing = false; }
+    if (this.wanted() === name && this.quality !== name) { this.pipe.scale = 1; this.setQuality(name, true); }
+  }
   run() { const f = (t) => { requestAnimationFrame(f); if (!this.mobile.skip(t)) this.tick(t); }; requestAnimationFrame(f); }
   tick(t) {
     const raw = Math.min(0.25, Math.max(0.0005, (t - this.last) / 1000)), a = performance.now(); this.last = t; this.intro.follow(this.state); if (this.state === 'travel' && this.world) this.stage.run(4); if (this.state === 'lost' || this.state === 'travel') return; this.ft = damp(this.ft, raw, 3, raw); this.adapt(raw); const slow = (['paused', 'exit', 'loading'].includes(this.state) && !this.desk) || (this.state === 'phone' && !this.phoneLive); if (slow && (this.skip = !this.skip)) { this.perf.add(raw, this.perf.work || 0); return; } this.step(Math.min(raw * (slow ? 2 : 1), 0.1)); if (!this.hold) this.draw(); this.perf.add(raw, performance.now() - a);
@@ -290,9 +297,9 @@ export class Game {
   // Fewer pixels only when that really makes frames quicker. A screen held at 30 frames, or a frame that waits for the processor,
   // gains nothing from a softer picture, so then the full size comes back. If that is not enough, the automatic setting goes one step down.
   adapt(raw) {
-    if (!this.settings.adaptive || !this.pipe || this.hold || this.state === 'loading' || this.state === 'photo') return; this.adT = (this.adT || 0) + raw; if (this.adT < 0.75) return; this.adT = 0; const f = this.ft, p = this.pipe, A = (this.ad ||= { from: 0, hold: 0 }), lo = this.q.lo, s0 = p.scale; if (this.mobile.pace(f, s0 <= lo + 0.01 || !!A.hold) && f < 1 / 28) { this.slow = 0; if (s0 < 1 && f < 1 / 29) this.rescale(Math.min(1, s0 + 0.05)); return; } let s = s0; A.hold = Math.max(0, A.hold - 1);
+    if (!this.settings.adaptive || !this.pipe || this.hold || this.easing || this.state === 'loading' || this.state === 'photo') return; if (this.calm > 0) { this.calm -= raw; this.slow = 0; return; } /* the first moments in a new place say nothing about the device */ this.adT = (this.adT || 0) + raw; if (this.adT < 0.75) return; this.adT = 0; const f = this.ft, p = this.pipe, A = (this.ad ||= { from: 0, hold: 0 }), lo = this.q.lo, s0 = p.scale; if (this.mobile.pace(f, s0 <= lo + 0.01 || !!A.hold) && f < 1 / 28) { this.slow = 0; if (s0 < 1 && f < 1 / 29) this.rescale(Math.min(1, s0 + 0.05)); return; } let s = s0; A.hold = Math.max(0, A.hold - 1);
     A.top = Math.min(1, (A.top ?? 1) + 0.002); A.bad = f > 1 / 50 ? (A.bad || 0) + 1 : 0; if (A.from) { if (f > A.from * 0.9) { s = 1; A.hold = 80 * 4 ** Math.min(3, A.no = (A.no || 0) + 1); } else A.no = 0; A.from = 0; } else if (A.bad > 2 && s > lo && !A.hold) { A.bad = 0; A.from = f; A.top = Math.max(lo, s - 0.05); s = lo; } else if (f < 1 / 54 && s + 0.02 < A.top && s < 1 && !A.hold) s = Math.min(A.top, s + 0.05);
-    if (s > 0.95) s = 1; if (s !== s0) this.rescale(s); this.slow = f > 1 / 27 && !A.from && (s <= lo || A.hold) ? (this.slow || 0) + 1 : 0; if (this.slow > 8 && (this.gp.q ?? this.settings.quality) === 'auto') { const o = ['mini', 'low', 'medium', 'high', 'ultra'], i = o.indexOf(this.quality); if (i > 0) { this.autoQ = o[i - 1]; local.set('sd3d.auto', `${this.detect()}>${this.autoQ}`); p.scale = 1; this.setQuality(this.autoQ); } this.slow = 0; }
+    if (s > 0.95) s = 1; if (s !== s0) this.rescale(s); this.slow = f > 1 / 27 && !A.from && (s <= lo || A.hold) ? (this.slow || 0) + 1 : 0; if (this.slow > 8 && (this.gp.q ?? this.settings.quality) === 'auto') { const o = ['mini', 'low', 'medium', 'high', 'ultra'], i = o.indexOf(this.quality); if (i > 0) { this.autoQ = o[i - 1]; local.set('sd3d.auto', `${this.detect()}>${this.autoQ}`); this.ease(this.autoQ); } this.slow = 0; }
   }
   rescale(s) { this.pipe.scale = s; this.pipe.fit(); }
   step(dt) {
