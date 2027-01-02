@@ -8,8 +8,8 @@ import { GeoBuilder, clamp, damp, fmtMoney, lerp, smoothstep, srgb, wrapAngle } 
 import { laneOffset } from './roads.js';
 
 export const LIMIT = { street: 50, avenue: 70, coast: 80, rural: 80, highway: 120 };
-export const RULES = { speed: ['Speeding', 'Hız sınırı aşımı'], light: ['Running a red light', 'Kırmızı ışık ihlali'], side: ['Driving on the wrong side', 'Ters yönde sürüş'], dark: ['No lights at night', 'Gece farsız sürüş'], hit: ['Causing a collision', 'Kazaya sebep olma'], drift: ['Reckless driving in town', 'Şehirde tehlikeli sürüş'], ins: ['No insurance', 'Sigortasız araç'], tyre: ['Worn or flat tyres', 'Aşınmış ya da patlak lastik'], flee: ['Failing to stop', 'Dur ihtarına uymama'], park: ['Parked in a traffic lane', 'Şeritte hatalı park'] };
-const FEE = { light: [350, 15], side: [220, 10], dark: [60, 2], hit: [300, 10], drift: [250, 10], ins: [400, 0], tyre: [120, 5], flee: [700, 25], park: [90, 0] };
+export const RULES = { speed: ['Speeding', 'Hız sınırı aşımı'], light: ['Running a red light', 'Kırmızı ışık ihlali'], side: ['Driving on the wrong side', 'Ters yönde sürüş'], dark: ['No lights at night', 'Gece farsız sürüş'], hit: ['Causing a collision', 'Kazaya sebep olma'], drift: ['Reckless driving in town', 'Şehirde tehlikeli sürüş'], ins: ['No insurance', 'Sigortasız araç'], tyre: ['Worn or flat tyres', 'Aşınmış ya da patlak lastik'], flee: ['Failing to stop', 'Dur ihtarına uymama'], park: ['Parked in a traffic lane', 'Şeritte hatalı park'], sos: ['Blocking an emergency vehicle', 'Ambulansa yol vermeme'] };
+const FEE = { light: [350, 15], side: [220, 10], dark: [60, 2], hit: [300, 10], drift: [250, 10], ins: [400, 0], tyre: [120, 5], flee: [700, 25], park: [90, 0], sos: [300, 10] };
 const CAMS = [['CS', 'CI', 0.55], ['CJ', 'CS', 0.45], ['HA', 'HW', 0.55], ['HR', 'HM', 0.35], ['HF', 'HE', 0.4], ['HL', 'CE', 0.25], ['HN', 'HF', 0.12], ['c_3_4', 'c_3_5', 0.5], ['c_1_3', 'c_2_3', 0.55], ['c_4_3', 'c_5_3', 0.45], ['r_3_2', 'HW', 0.4], ['FE', 'HL', 0.35]], RED = ['c_3_3', 'c_3_1', 'c_3_5', 'c_5_3', 'c_1_3'];
 // Game hours: a fine is cheaper at first, due after two days and then doubles once.
 export const DUE = 48, EARLY = 12;

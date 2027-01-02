@@ -235,6 +235,23 @@ Göstergenin yanındaki düğme, **N** tuşu ya da araç kontrolleri menüsü. S
 
 Kural ihlalini gören devriye sirenini açıp arkana takılır ve megafondan seslenir. Durursan cezayı yazar, durmazsan kaçma cezası eklenir. Megafon kayıtları açık konuşma modelleriyle üretildi: Türkçe Piper "fettah" (CC0), İngilizce Piper "libritts_r" (CC BY 4.0).
 
+## Yol olayları
+
+Serbest sürüşte yolun ilerisinde kendiliğinden olaylar çıkar (`js/yol/`). Sıklığı Ayarlar > Yol olayları'ndan değişir: Yok, Az, Normal, Çok.
+
+- **Yol çalışması:** sağ şerit kapanır; levhalar, bariyerler, yön oklu kamyon, ekskavatör ya da silindir, kepçe ve işçiler durur. Tek şeritli yolda iki yön geçici ışıkla sırayla geçer.
+- **Yoğun trafik:** dur kalk ilerleyen uzun bir kuyruk. İçinde bir süre ilerleyince açılır.
+- **Kaza:** ezilmiş araçlar, polis ve dumanla başlar. Ambulans senin yolundan gelir, ekip sedyeyle çalışır, yanan araca itfaiye su sıkar, sonra çekici aracı kasasına alıp götürür.
+- **Yol verme:** ambulans, itfaiye ve polis arkadan gelince ekranda uyarı çıkar. Trafik sağa çekilir. Sen de çekilirsen ödül alırsın; uzun süre önünde kalırsan ceza gelir.
+- **Sollama:** tek şeritli yolda diğer sürücüler yavaş araçları, traktörü ve seni sollar. Karşıdan gelen yokken sollarsan ödül artar; karşıdan gelen varken sollarsan "Tehlikeli sollama" yazar ve seri sıfırlanır.
+
+| Dosya | Ne yapar |
+| --- | --- |
+| `yol.js` | Olayları seçer, yer bulur, trafiğe kuralları söyler |
+| `sahne.js`, `tabela.js` | Çalışma ve kaza sahneleri, levhalar |
+| `acil.js` | Ambulans, itfaiye, polis, çekici |
+| `solla.js` | Sollama |
+
 ## Servis
 
 Tamirhanede yapılacak işleri seç; her işin ücreti ve süresi var. Beklersen oyun saati ilerler, bırakırsan ikame araçla devam edersin ve araç hazır olunca garajına gelir. Fren, şanzıman ve süspansiyon da aşınır ve sürüşü gerçekten etkiler.

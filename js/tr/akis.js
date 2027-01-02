@@ -17,9 +17,9 @@ import { SkidMarks } from '../vehicle.js';
 import { L } from '../config.js';
 
 // What belongs to one map and is looked up through the game object.
-const PARTS = ['world', 'scene', 'nav', 'traffic', 'missions', 'drift', 'trip', 'peds', 'sites', 'fronts', 'show', 'indoor', 'cones', 'belediye', 'assist', 'police', 'help', 'events', 'marine', 'sight', 'focus', 'player', 'viewDir'];
+const PARTS = ['world', 'scene', 'nav', 'traffic', 'missions', 'drift', 'trip', 'peds', 'sites', 'fronts', 'show', 'indoor', 'cones', 'yol', 'belediye', 'assist', 'police', 'help', 'events', 'marine', 'sight', 'focus', 'player', 'viewDir'];
 // Made ahead, one in each frame. The missions share a list with the map that is still in use, so they wait for the change.
-const AHEAD = ['traffic', 'drift', 'trip', 'peds', 'sites', 'fronts', 'show', 'indoor', 'cones', 'belediye', 'assist', 'police', 'help', 'events', 'marine'];
+const AHEAD = ['traffic', 'drift', 'trip', 'peds', 'sites', 'fronts', 'show', 'indoor', 'cones', 'yol', 'belediye', 'assist', 'police', 'help', 'events', 'marine'];
 const ALL = { all: true, back: 1, look() {}, of() { return 1; }, sort(l, out) { out.length = 0; for (const o of l) out.push(o); return out.length; } };
 const UP = new THREE.Vector3(0, 1, 0);
 
@@ -111,7 +111,7 @@ export class Flow {
 
   /* ---------- over the line ---------- */
   cross() {
-    const g = this.g, b = this.side, w0 = g.world, def0 = MAP.cur, id0 = MAP.id, I = b.I, T = b.T, pl = g.player, name = b.key; if (g.missions.active) g.ui.pop(L('Job given up', 'Görev bırakıldı'), L('You left the town', 'Şehirden çıktın')); g.missions.stop(); g.show.drop?.(); g.nav.clear();
+    const g = this.g, b = this.side, w0 = g.world, def0 = MAP.cur, id0 = MAP.id, I = b.I, T = b.T, pl = g.player, name = b.key; if (g.missions.active) g.ui.pop(L('Job given up', 'Görev bırakıldı'), L('You left the town', 'Şehirden çıktın')); g.missions.stop(); g.show.drop?.(); g.nav.clear(); g.yol.clear();
     // Everything that stands in the old map goes into one group, which then lies beside the new one.
     const old = new THREE.Group(), stay = new Set([...g.base, b.root, pl.model.group, g.walker.fig.mesh, g.fx.mesh, g.carGlow.mesh, g.beams?.m]), kids = [], rest = []; for (const o of g.scene.children) if (o.userData.mission) o.parent = null; else (stay.has(o) || o.userData.stay ? rest : kids).push(o); g.scene.children = rest.filter((o) => o !== b.root); for (const o of kids) o.parent = old; old.children = kids; b.root.parent = null;
     const sys = {}; for (const k of PARTS) sys[k] = g[k]; sys.scene = old; sys.sight = ALL; sys.focus = new THREE.Vector3(); sys.viewDir = new THREE.Vector3(); const back = { id: id0 === 'home' ? 'home' : id0, n: b.n.inner || (b.old && b.n.road && def0?.road === b.def?.road) ? { id: id0, road: def0.road, from: this.tr.d.from, inner: true } : { id: id0, road: def0?.road || null, from: def0?.road ? (b.def?.road ? b.back : b.id === 'home' ? 'meridian' : b.id) : '' }, def: def0, root: old, key: b.back, back: name, c: b.d, d: b.c, T: I, I: T, sys, old: true };

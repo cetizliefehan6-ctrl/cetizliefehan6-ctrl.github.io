@@ -89,6 +89,13 @@ const FLEET = [
   ['Dump Truck', 'ElectroNick', 'CC BY 4.0', S + '781c616da8f44982a59cb3fc3fa67f98'],
   ['Road Grader', 'thesidekick', 'CC BY 4.0', S + '25f139ab7cd546149c146a9141524fd7'],
   ['Scania truck', 'PusztaiAndras', 'CC BY 4.0', S + '59889032d0ad457c81d7e058c79eedf8'],
+  ['Firetruck', 'surveytown', 'CC BY-SA 4.0', S + '209d250f49c74d9f86f76c4c79d875f9'],
+  ['Final Tractor', 'BloodofBlue', 'CC BY 4.0', S + '2b7c6999b4f84f408752dd0ac038eb86'],
+  ['Backhoe Loader Tractor', 'chimeracreations', 'CC BY 4.0', S + '5b2d02e1c1c14deba0f9c8d75fff54b6'],
+  ['Road Roller', 'thesidekick', 'CC BY 4.0', S + '02c2ffa7c88f40fca1718e568adebda6'],
+  ['Excavator', 'SanAndreasDeptOfTransportation', 'CC BY 4.0', S + '2b2f5957b5394da79431436f7ace35c6'],
+  ['Light Tower', 'krambulini', 'CC BY 4.0', S + '9addea6a4129438b83a1fc3ed4a784ec'],
+  ['Ramsden Stretcher Trolley', 'zramsden', 'CC BY 4.0', S + '7924b502c54649c2b536d2f7bf2a5ae6'],
 ];
 export const OTHERS = [...FLEET, ['OpenStreetMap (Overture Maps)', 'OpenStreetMap contributors, Overture Maps Foundation', 'ODbL 1.0', 'https://www.openstreetmap.org/copyright'], ['Wikidata', 'Wikidata', 'CC0', 'https://www.wikidata.org'], ['Terrain Tiles', 'Mapzen, NASA SRTM, USGS GMTED2010, NOAA ETOPO1, EU-DEM', 'Open data', 'https://registry.opendata.aws/terrain-tiles'], ['Natural Earth', 'Natural Earth', 'Public domain', 'https://www.naturalearthdata.com'], ['Three.js', 'three.js authors', 'MIT', 'https://threejs.org'], ['Rapier', 'Dimforge', 'Apache 2.0', 'https://rapier.rs'], ['Piper “fettah” (tr)', 'rhasspy', 'CC0', 'https://github.com/rhasspy/piper'], ['Piper “libritts_r” (en)', 'rhasspy, LibriTTS-R', 'CC BY 4.0', 'https://github.com/rhasspy/piper']];
 // The famous places in lm/.

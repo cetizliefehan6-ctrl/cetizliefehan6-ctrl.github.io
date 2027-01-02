@@ -16,5 +16,13 @@ export const REAL = {
   midi: { len: 8.732, wid: 2.3, h: 2.778, r: 0.448, axF: 1.701, rear: [-1.821], tr: 1.741 },
   coach: { len: 12.787, wid: 2.45, h: 3.505, r: 0.492, axF: 3.803, rear: [-2.588, -3.855], tr: 2.058 },
   truck: { len: 6.979, wid: 2.4, h: 2.76, r: 0.509, axF: 2.242, rear: [-0.76, -2.168], tr: 1.686 },
+  itfaiye: { len: 7.505, wid: 2.5, h: 3.282, r: 0.527, axF: 2.194, rear: [-1.172, -2.342], tr: 2.245 },
+  traktor: { len: 4.0, wid: 2.1, h: 2.779, r: 0.709, rR: 0.822, axF: 1.291, rear: [-0.933], tr: 2.103 },
+  kepce: { len: 7.388, wid: 2.33, h: 3.655, r: 0.5, axF: 1, rear: [-1], tr: 1.6 },
+  silindir: { len: 4.443, wid: 1.68, h: 3.154, r: 0.5, axF: 1, rear: [-1], tr: 1.6 },
+  eksk: { len: 9.492, wid: 2.48, h: 5.008, r: 0.5, axF: 1, rear: [-1], tr: 1.6 },
+  ekskt: { len: 3.581, wid: 2.36, h: 0.985, r: 0.5, axF: 1, rear: [-1], tr: 1.6 },
+  sedye: { len: 1.975, wid: 0.681, h: 0.885, r: 0.5, axF: 1, rear: [-1], tr: 1.6 },
+  kule: { len: 3.867, wid: 1.9, h: 4.4, r: 0.5, axF: 1, rear: [-1], tr: 1.6 },
   cekici: { len: 6.121, wid: 2.5, h: 3.741, r: 0.506, axF: 1.756, rear: [-0.978, -2.249], tr: 1.875 },
 };

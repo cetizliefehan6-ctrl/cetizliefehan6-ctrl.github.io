@@ -8,25 +8,25 @@ import small, { TOWNS } from './city/genel.js';
 import real from './city/gercek.js';
 
 const CITY = {
-  istanbul: () => import('./city/istanbul.js'),
-  ankara: () => import('./city/ankara.js'),
-  izmir: () => import('./city/izmir.js'),
-  bursa: () => import('./city/bursa.js'),
-  antalya: () => import('./city/antalya.js'),
-  trabzon: () => import('./city/trabzon.js'),
-  erzurum: () => import('./city/erzurum.js'),
-  gaziantep: () => import('./city/gaziantep.js'),
-  eskisehir: () => import('./city/eskisehir.js'),
-  konya: () => import('./city/konya.js'),
-  adana: () => import('./city/adana.js'),
-  mersin: () => import('./city/mersin.js'),
-  kayseri: () => import('./city/kayseri.js'),
-  samsun: () => import('./city/samsun.js'),
-  diyarbakir: () => import('./city/diyarbakir.js'),
-  van: () => import('./city/van.js'),
-  balikesir: () => import('./city/balikesir.js'),
-  sakarya: () => import('./city/sakarya.js'),
-  kocaeli: () => import('./city/kocaeli.js'),
+  istanbul: async () => (await import('./city/istanbul.js')).default,
+  ankara: async () => (await import('./city/anadolu.js')).ankara,
+  izmir: async () => (await import('./city/akdeniz.js')).izmir,
+  bursa: async () => (await import('./city/marmara.js')).bursa,
+  antalya: async () => (await import('./city/akdeniz.js')).antalya,
+  trabzon: async () => (await import('./city/dogu.js')).trabzon,
+  erzurum: async () => (await import('./city/dogu.js')).erzurum,
+  gaziantep: async () => (await import('./city/dogu.js')).gaziantep,
+  eskisehir: async () => (await import('./city/anadolu.js')).eskisehir,
+  konya: async () => (await import('./city/anadolu.js')).konya,
+  adana: async () => (await import('./city/akdeniz.js')).adana,
+  mersin: async () => (await import('./city/akdeniz.js')).mersin,
+  kayseri: async () => (await import('./city/anadolu.js')).kayseri,
+  samsun: async () => (await import('./city/dogu.js')).samsun,
+  diyarbakir: async () => (await import('./city/dogu.js')).diyarbakir,
+  van: async () => (await import('./city/dogu.js')).van,
+  balikesir: async () => (await import('./city/marmara.js')).balikesir,
+  sakarya: async () => (await import('./city/marmara.js')).sakarya,
+  kocaeli: async () => (await import('./city/marmara.js')).kocaeli,
 };
 // All towns stand on their real road map (city/gercek.js). The nineteen above also have a drawing of their own, which gives the landmarks and is the fallback; the other provinces have a short row each, and the districts come from the map alone.
 export const DRAWN = Object.keys(CITY), SMALL = [...Object.keys(TOWNS), ...DISTRICTS.filter((q) => !q.in).map((q) => q.id)], READY = [...DRAWN, ...SMALL];
@@ -37,6 +37,6 @@ export const roomOf = (def) => { const l = [...(def.arenas || []).map((a) => [a.
 export function* finish(def) { if (def && !def.G) { def.L = yield* landing(def); yield 0; def.G = yield* graphing(def.roads(), null, def.road ? LAND : undefined, def.road ? null : roomOf(def)); } return def; }
 export async function loadMap(id, ends = {}, lazy = false) {
   if (!id || id === 'home') return null; let def;
-  if (id.startsWith('yol:')) { const q = readId(id); if (!q) return null; def = await stretch(q.r, q.i, ends); if (!def) return null; } else { if (CITY[id]) { const own = (await CITY[id]()).default; def = await real(id, own).catch((e) => { console.warn('map', id, e); return own; }); } else if (TOWNS[id]) def = await real(id).catch(() => small(id)); else if (SMALL.includes(id)) def = await real(id); else return null; }
+  if (id.startsWith('yol:')) { const q = readId(id); if (!q) return null; def = await stretch(q.r, q.i, ends); if (!def) return null; } else { if (CITY[id]) { const own = await CITY[id](); def = await real(id, own).catch((e) => { console.warn('map', id, e); return own; }); } else if (TOWNS[id]) def = await real(id).catch(() => small(id)); else if (SMALL.includes(id)) def = await real(id); else return null; }
   if (!lazy) for (const _ of finish(def)) void _; return def;
 }

@@ -101,6 +101,15 @@ Modeller oyun için hafifletildi, yönü ve boyu düzeltildi, bir kısmı yenide
 | Dump Truck | ElectroNick | CC BY 4.0 | https://sketchfab.com/3d-models/781c616da8f44982a59cb3fc3fa67f98 |
 | Road Grader (greyder) | thesidekick | CC BY 4.0 | https://sketchfab.com/3d-models/25f139ab7cd546149c146a9141524fd7 |
 | Scania truck | PusztaiAndras | CC BY 4.0 | https://sketchfab.com/3d-models/59889032d0ad457c81d7e058c79eedf8 |
+| Firetruck | surveytown | CC BY-SA 4.0 | https://sketchfab.com/3d-models/209d250f49c74d9f86f76c4c79d875f9 |
+| Final Tractor | BloodofBlue | CC BY 4.0 | https://sketchfab.com/3d-models/2b7c6999b4f84f408752dd0ac038eb86 |
+| JCB Backhoe Loader 3CX Tractor | chimeracreations | CC BY 4.0 | https://sketchfab.com/3d-models/5b2d02e1c1c14deba0f9c8d75fff54b6 |
+| Road Roller | thesidekick | CC BY 4.0 | https://sketchfab.com/3d-models/02c2ffa7c88f40fca1718e568adebda6 |
+| CAT Excavator | SanAndreasDeptOfTransportation | CC BY 4.0 | https://sketchfab.com/3d-models/2b2f5957b5394da79431436f7ace35c6 |
+| Light Tower | krambulini | CC BY 4.0 | https://sketchfab.com/3d-models/9addea6a4129438b83a1fc3ed4a784ec |
+| PARAMEDICS Ramsden Stretcher Trolley | zramsden | CC BY 4.0 | https://sketchfab.com/3d-models/7924b502c54649c2b536d2f7bf2a5ae6 |
+
+İş makinelerindeki marka yazıları silindi. `cars/h-itfaiye.json`, CC BY-SA 4.0 modelinden türetildiği için aynı lisansla (CC BY-SA 4.0) paylaşılır.
 
 ## Ünlü yerler (3B taramalar ve modeller)
 

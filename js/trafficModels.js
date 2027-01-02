@@ -26,7 +26,7 @@ const AS = { yol: 'karm', tir: 'cekici' }, real = {};
 export function realType(kind) {
   const id = AS[kind] || kind, D = REAL[id]; if (!D) return null; return (real[kind] ||= loadCarFile(`cars/h-${id}.json`).then((d) => {
     const B = d.parts.find((p) => p.part !== 'whl'), W = d.parts.find((p) => p.part === 'whl'), cut = (p) => p.lod.map(([o, n]) => { const g = new THREE.BufferGeometry(); for (const k in p.geo.attributes) g.setAttribute(k, p.geo.attributes[k]); g.setIndex(new THREE.BufferAttribute(p.geo.index.array.slice(o, o + n), 1)); g.boundingSphere = p.geo.boundingSphere; return g; });
-    const t = { ...D, geo: cut(B), wheel: cut(W), rR: D.r, trF: D.tr, trR: D.tr, axR: D.rear.reduce((a, b) => a + b, 0) / D.rear.length, map: d.mats['t:map']?.map || null, real: true }; if (kind === 'tir') hitch(t); return (types[kind] = t);
+    const t = { ...D, geo: cut(B), wheel: cut(W), rR: D.rR || D.r, trF: D.tr, trR: D.tr, axR: D.rear.reduce((a, b) => a + b, 0) / D.rear.length, map: d.mats['t:map']?.map || null, real: true }; if (kind === 'tir') hitch(t); return (types[kind] = t);
   }).catch(() => null));
 }
 // A curtain-sided semi-trailer behind the tractor unit, joined to one shape; its corner of the picture is plain white.
