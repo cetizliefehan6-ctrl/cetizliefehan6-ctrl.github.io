@@ -30,6 +30,8 @@ Sonra tarayıcıda `http://localhost:8000` adresini aç. WebGL 2 destekleyen gü
 | C / V | Kamera / arkaya bak |
 | X / Z / T | Vites artır / azalt / otomatik-manuel |
 | Y | Yol bilgisayarı sayfaları |
+| N | Sürüş modu |
+| Motorda W + ↓ / S + ↑ | Ön tekeri / arka tekeri kaldır |
 | R / Esc | Yola dön / duraklat |
 
 Telefonda ekrandaki direksiyon, pedallar ve düğmeler, bilgisayarda oyun kolu da çalışır.
