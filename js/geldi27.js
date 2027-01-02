@@ -66,7 +66,6 @@ export const ENGINES_27 = (C, { V8X, ALT, ONE }) => ({
   ds19: C({ seq: ONE(4), d: 0.478, pl: 0.45, pipe: 44, sil: [14, 11, 2.3], tip: 40, air: 'carb', ai: 0.4, mech: 'push', mk: 0.7, ro: 0.55, hot: 0.15, lev: 0.86 }),
   zonda: C({ seq: ALT(12), d: 0.499, pl: 0.55, head: 'long', pipe: 62, two: 1, gap: 0.06, sil: [10, 4, 0.9], tip: 62, air: 'itb', ai: 1.0, mech: 'chain', mk: 0.5, ro: 0.4, hot: 0.55, rasp: 0.4, lev: 1.12 }),
 });
-export const TAKES_27 = { t2: 'izh', i4o: 'baleno lada ds19', v10: 'zonda', v8x: 'tam cloud', i4x: 'evo9' };
 export const SIGN_27 = { baleno: 'fincan', tam: 'nal', evo9: 'yay', cloud: 'yelpaze', lada: 'semaver', ds19: 'kurbaga', zonda: 'firildak', izh: 'gezegen' };
 export const PIPES_27 = { baleno: [[0.43, 0.262, 1.985, 0.02]], tam: [[0.65, 0.317, 2.262, 0.04]], evo9: [[-0.508, 0.341, 2.2, 0.055]], cloud: [[-0.43, 0.262, 2.45, 0.024]], lada: [[0.3, 0.285, 1.93, 0.02]], ds19: [[0.34, 0.235, 2.2, 0.022]], zonda: [[0.036, 0.549, 2.1, 0.03], [0.036, 0.621, 2.085, 0.03]] };
 export const ONE_27 = { baleno: 1, evo9: 1, cloud: 1, lada: 1, ds19: 1 };

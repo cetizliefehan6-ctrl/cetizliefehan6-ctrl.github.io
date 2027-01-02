@@ -1,5 +1,5 @@
 // The newest arrivals: eleven cars and eight motorcycles. Everything the game has to know about them stands here; the lists they belong to take it from this file.
-import { CARS_27, LEVEL_27, PAINT_27, CLASS_27, EQUIP_27, DIAL_27, KINDS_27, ENGINES_27, TAKES_27, SIGN_27, PIPES_27, ONE_27, BIKES_27, BIKE_EQUIP_27 } from './geldi27.js';
+import { CARS_27, LEVEL_27, PAINT_27, CLASS_27, EQUIP_27, DIAL_27, KINDS_27, ENGINES_27, SIGN_27, PIPES_27, ONE_27, BIKES_27, BIKE_EQUIP_27 } from './geldi27.js';
 const road = (f, z, t) => ({ f, z, t });
 export const CARS_NEW = {
   s800: {
@@ -176,9 +176,7 @@ export const ENGINES_NEW = (C, { V8X, ALT, ONE }) => ({
   tri9: C({ bike: 1, seq: ONE(3), d: 0.282, pl: 0.5, head: 'long', pipe: 46, sil: [4, 3, 0.3], tip: 42, air: 'itb', ai: 0.9, mk: 0.6, ro: 0.45, hot: 0.6, rasp: 0.5, lev: 1.06 }),
   fat: C({ bike: 1, seq: [0, 1], at: [0, 315], d: 0.67, pl: 0.7, head: 'uneq', pipe: 44, two: 1, gap: 0.4, sil: [3.4, 1.5, 0.5], tip: 46, air: 'carb', ai: 0.5, mech: 'push', mk: 0.9, ro: 1, hot: 0.5, lev: 1.1 }),
 });
-export const TAKES_NEW = { i4s: 's800 evo190', i6o: 'tr6 hako', i4o: 'f850 volga p504', f6: 'p959', v8x: 'mach', v6: 'w212', i4x: 'sx180', t2: 'vsp', s0: 'ybr herald', s1: 'cafe', cp2: 'nc7', i4e: 'cb11', p2: 'tri9', hd: 'fat' };
 export const SIGN_NEW = { s800: 'ucurtma', tr6: 'yelken', f850: 'zeytin', p959: 'roket', mach: 'zar', volga: 'ayi', p504: 'kugu', evo190: 'anahtar', w212: 'kusak', hako: 'semsiye', sx180: 'denizyildizi', vsp: 'salyangoz', tri9: 'kirlangic', herald: 'cay', ybr: 'simit', nc7: 'cam', fat: 'kaktus', cafe: 'testi', cb11: 'mantar', ...SIGN_27 };
 // Exhaust outlets of the cars: [x, y, z, radius]; one side is mirrored unless the car stands in ONE_NEW.
 export const PIPES_NEW = { s800: [[-0.313, 0.333, 1.609, 0.022]], tr6: [[0.22, 0.27, 1.86, 0.024]], f850: [[-0.295, 0.188, 1.758, 0.024]], p959: [[0.352, 0.325, 2.103, 0.045]], mach: [[0.479, 0.35, 2.222, 0.033]], volga: [[0.361, 0.268, 2.411, 0.026]], p504: [[-0.34, 0.27, 2.1, 0.024]], evo190: [[-0.32, 0.31, 2.178, 0.032], [-0.4, 0.31, 2.178, 0.032]], w212: [[0.571, 0.308, 2.397, 0.045]], hako: [[0.447, 0.212, 2.173, 0.05]], sx180: [[-0.473, 0.157, 2.246, 0.06]], ...PIPES_27 };
 export const ONE_NEW = { f850: 1, volga: 1, p504: 1, evo190: 1, sx180: 1, ...ONE_27 };
-for (const k in TAKES_27) TAKES_NEW[k] = `${TAKES_NEW[k] ? TAKES_NEW[k] + ' ' : ''}${TAKES_27[k]}`;

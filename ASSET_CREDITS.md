@@ -136,42 +136,72 @@ Hepsi Freesound'da açık lisansla paylaşılmış gerçek kayıtlardır (kaynak
 | Kullanım | Kayıt | Kaydeden | Lisans | Kaynak |
 | --- | --- | --- | --- | --- |
 | Motor ve egzoz | car revving | Walter_Odington | CC0 | https://freesound.org/s/18620/ |
+| Motor ve egzoz | delphis SUZUKI GSX 1100E-2 | delphidebrain | CC BY 3.0 | https://freesound.org/s/54589/ |
+| Motor ve egzoz | CivicSI.Accelerating.Garage | rfhache | CC BY 3.0 | https://freesound.org/s/55385/ |
+| Motor ve egzoz | aston pull away | tall.alex | CC BY 3.0 | https://freesound.org/s/73748/ |
 | Motor ve egzoz | Porsche | mmplisskin | CC0 | https://freesound.org/s/90404/ |
+| Motor ve egzoz | Lambo idle and rev | cheesepuff | CC0 | https://freesound.org/s/112075/ |
 | Motor ve egzoz | Ferarri 360 Engine revs | victormalloy | CC0 | https://freesound.org/s/113187/ |
 | Motor ve egzoz | Jaguar XK revs | victormalloy | CC0 | https://freesound.org/s/113204/ |
 | Motor ve egzoz | Lotus Elise start rev idle | victormalloy | CC0 | https://freesound.org/s/113205/ |
 | Motor ve egzoz | Porsche Exhaust | victormalloy | CC0 | https://freesound.org/s/113214/ |
 | Motor ve egzoz | Truck engine running front | abuurman | CC BY 3.0 | https://freesound.org/s/130016/ |
+| Motor ve egzoz | auto5 | escortmarius | CC0 | https://freesound.org/s/141459/ |
 | Motor ve egzoz | motorbike crm 250cc 2 stroke ride by powervalve flutter | martian | CC BY 4.0 | https://freesound.org/s/148862/ |
 | Motor ve egzoz | motorbike crm 250 cc onboard ride pullaway | martian | CC0 | https://freesound.org/s/148868/ |
+| Motor ve egzoz | med | cr4sht3st | CC0 | https://freesound.org/s/157144/ |
+| Motor ve egzoz | 17 ShortSweep Distant | Chippy569 | CC0 | https://freesound.org/s/162500/ |
+| Motor ve egzoz | 19 2500 Distant | Chippy569 | CC0 | https://freesound.org/s/162508/ |
+| Motor ve egzoz | 20 6500 Distant | Chippy569 | CC0 | https://freesound.org/s/162511/ |
+| Motor ve egzoz | 21 500 Distant | Chippy569 | CC0 | https://freesound.org/s/162514/ |
+| Motor ve egzoz | 21 2500 Distant | Chippy569 | CC0 | https://freesound.org/s/162517/ |
+| Motor ve egzoz | 21 6500 Distant | Chippy569 | CC0 | https://freesound.org/s/162520/ |
 | Motor ve egzoz | BMW 320 1988 | ninebilly | CC0 | https://freesound.org/s/173005/ |
+| Motor ve egzoz | motorbike hornet 600 onboard.clip 0005.N3.F | martian | CC0 | https://freesound.org/s/181161/ |
 | Motor ve egzoz | YZ250-turn2-jump | madmini | CC BY 3.0 | https://freesound.org/s/192398/ |
 | Motor ve egzoz | start and go moped | extrafonia | CC BY 4.0 | https://freesound.org/s/198614/ |
 | Motor ve egzoz | 1953 Studebaker Idle up to 6000rpm | lonemonk | CC BY 3.0 | https://freesound.org/s/238847/ |
 | Motor ve egzoz | Ferrari 360 Spider - engine sound  | PritzProductions | CC0 | https://freesound.org/s/241083/ |
+| Motor ve egzoz | Mazda 121 engine EXT | J.Zazvurek | CC0 | https://freesound.org/s/244935/ |
+| Motor ve egzoz | Moottoripyörä, ajoa asfaltilla / A motorbike, start, steady riding on asphalt, stopping, switch off, Harley Davidson, V8, 1340 cm3, a 1986 model | YleArkisto | CC BY 4.0 | https://freesound.org/s/253300/ |
 | Motor ve egzoz | Henkilöauto, kaasutus / A car revving, Lada 1500 Combi, a 1981 model | YleArkisto | CC BY 4.0 | https://freesound.org/s/254221/ |
 | Motor ve egzoz | 2CV 2 | beskhu | CC0 | https://freesound.org/s/273898/ |
+| Motor ve egzoz | idle mitsubishi lancer exhaust rear side | gladkiy | CC0 | https://freesound.org/s/332387/ |
 | Motor ve egzoz | Volkswagen Type 2 revving up2 | nhaudio | CC BY 4.0 | https://freesound.org/s/332695/ |
 | Motor ve egzoz | Motorcycle Ducati Monster | akoros | CC0 | https://freesound.org/s/338121/ |
 | Motor ve egzoz | Audi V8 Acceleration Sound | FFKoenigsegg20012017 | CC0 | https://freesound.org/s/339703/ |
 | Motor ve egzoz | honda cbf 500 roar | dycmaster | CC BY 3.0 | https://freesound.org/s/353978/ |
 | Motor ve egzoz | Single Cylinder Motorcycle | richwise | CC0 | https://freesound.org/s/361407/ |
+| Motor ve egzoz | Acceleration 2 | biholao | CC0 | https://freesound.org/s/370277/ |
 | Motor ve egzoz | 00 Renault duster Exaust 3times outdoor | semenov_nick | CC0 | https://freesound.org/s/380719/ |
+| Motor ve egzoz | ford mustang v8 rear 4 | pastori666 | CC BY 3.0 | https://freesound.org/s/384056/ |
 | Motor ve egzoz | S012 Engine Backfire Mono | Pól | CC0 | https://freesound.org/s/385935/ |
 | Motor ve egzoz | 20170401.2CV.idling.high | dobroide | CC BY 4.0 | https://freesound.org/s/387020/ |
+| Motor ve egzoz | Audi A4 1998 broken exhaust - start and drive off | mcweigert | CC0 | https://freesound.org/s/390744/ |
 | Motor ve egzoz | BMWM3 01 | ikbenraar | CC BY 4.0 | https://freesound.org/s/415276/ |
+| Motor ve egzoz | audi a4 allroad 20TFSI engine rpm ramp fast mono | Soundholder | CC BY 3.0 | https://freesound.org/s/425384/ |
 | Motor ve egzoz | Renault Master F3500 dCi135 Engine RPM Ramp 2 Mono | Soundholder | CC BY 3.0 | https://freesound.org/s/425846/ |
 | Motor ve egzoz | XSR700 tickover loop | richwise | CC0 | https://freesound.org/s/432304/ |
+| Motor ve egzoz | 1971 Triumph Tr6 engine ZoomH5 XY | lonskwad2020 | CC0 | https://freesound.org/s/435212/ |
+| Motor ve egzoz | Vespa | derjuli | CC0 | https://freesound.org/s/448129/ |
+| Motor ve egzoz | BLUE MUFF Audio3 | ----Will---- | CC0 | https://freesound.org/s/456425/ |
 | Motor ve egzoz | Audi R8 Idling Reving Backfire | Jonas_Jocys | CC BY 4.0 | https://freesound.org/s/457733/ |
+| Motor ve egzoz | Maserati GranTurismo S | lmartins | CC BY 4.0 | https://freesound.org/s/465453/ |
 | Motor ve egzoz | Harley Davidson XLCH 1974 5 | NickPeeters | CC BY 4.0 | https://freesound.org/s/483377/ |
+| Motor ve egzoz | MGB at exhaust start drive shift | sv650nut | CC0 | https://freesound.org/s/488956/ |
 | Motor ve egzoz | Import car revs on Chassis Dyno with Turbo | editboy23 | CC0 | https://freesound.org/s/496171/ |
 | Motor ve egzoz | Ducati Scrambler bike exhaust | rsn267 | CC0 | https://freesound.org/s/501549/ |
 | Motor ve egzoz | Harley Davidson Sportster - Idling with Engine Revs | demodave | CC0 | https://freesound.org/s/502690/ |
+| Motor ve egzoz | S63 AMG V8 Engine Revs | marcelweiss | CC0 | https://freesound.org/s/505321/ |
+| Motor ve egzoz | Car Acceleration Idle | Nox_Sound | CC0 | https://freesound.org/s/522221/ |
+| Motor ve egzoz | Alfa Romeo Brera accelerating away | marksayer | CC0 | https://freesound.org/s/535944/ |
 | Motor ve egzoz | Volkswagen Beetle 1961 | klankbeeld | CC BY 4.0 | https://freesound.org/s/544344/ |
 | Motor ve egzoz | diesel truck jake brake and air brake | nuncaconoci | CC0 | https://freesound.org/s/555266/ |
 | Motor ve egzoz | Jerry Honda 125 slow approch follow & ride off | 3bagbrew | CC0 | https://freesound.org/s/574324/ |
 | Motor ve egzoz | Ducati Panigale V4 | rsn267 | CC0 | https://freesound.org/s/584115/ |
 | Motor ve egzoz | Ducati Panigale V4 sample 2 | rsn267 | CC0 | https://freesound.org/s/584116/ |
+| Motor ve egzoz | Triumph Rocket 3 exhaust | rsn267 | CC0 | https://freesound.org/s/584586/ |
+| Motor ve egzoz | E-type Jaguar, car engine, rev-twice ,mono | Dan_AudioFile | CC BY 4.0 | https://freesound.org/s/614695/ |
 | Çevre ve araç | Carstartingidling | mikaelfernstrom | CC BY 3.0 | https://freesound.org/s/68663/ |
 | Çevre ve araç | 20090407.waves.02 | dobroide | CC BY 4.0 | https://freesound.org/s/70947/ |
 | Çevre ve araç | Chrysler LHS tire squeal 04 (04-25-2009) | audible-edge | CC0 | https://freesound.org/s/71739/ |
