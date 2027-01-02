@@ -16,13 +16,14 @@ export const BOUND = 1470;            // drivable limit
 export const lang = { cur: 'en' };
 export const L = (en, tr) => (lang.cur === 'tr' ? tr : en);
 
+// `far` is the map for the long shadows of houses further off: points, and metres to each side of the player.
 // `px` is the most picture pixels per layout pixel, `mp` the most megapixels, `lo` how far the adaptive scale may go down, `tk` the detail of painted textures.
 export const QUALITY = {
-  mini:   { px: 1.0,  mp: 1.1, lo: 0.75, tk: 1, shadow: 0,    msaa: 0, ao: false, ssr: false, bloom: true,  trees: 0.22, treeNear: 45,  grass: 0,     props: 120, view: 1100, traffic: 7,  peds: 7,  anis: 2,  mir: 0, rain: 500, reach: { near: 0.008, far: 0.024, at: 500 } },
-  low:    { px: 1.5,  mp: 2.2, lo: 0.7,  tk: 1, shadow: 1024, shR: 36, msaa: 2, ao: false, ssr: false, bloom: true,  trees: 0.35, treeNear: 60,  grass: 0,     props: 170, view: 1500, traffic: 10, peds: 12, anis: 4,  mir: 1, rain: 900, reach: { near: 0.006, far: 0.018, at: 650 } },
-  medium: { px: 2.0,  mp: 3.7, lo: 0.7,  tk: 2, shadow: 2048, msaa: 4, ao: false, ssr: false, bloom: true,  trees: 0.6,  treeNear: 95,  grass: 0,     props: 260, view: 2200, traffic: 18, peds: 20, anis: 8,  mir: 2, rain: 1600, reach: { near: 0.0035, far: 0.01, at: 1000 } },
-  high:   { px: 2.5,  mp: 5.6, lo: 0.75, tk: 2, shadow: 3072, msaa: 4, ao: true,  ssr: true,  bloom: true,  trees: 0.85, treeNear: 140, grass: 9000,  props: 380, view: 3200, traffic: 28, peds: 34, anis: 16, mir: 3,  rain: 2600, reach: null },
-  ultra:  { px: 4.0,  mp: 9.0, lo: 1,    tk: 3, shadow: 4096, msaa: 4, ao: true,  ssr: true,  bloom: true,  trees: 1.0,  treeNear: 200, grass: 22000, props: 520, view: 4200, traffic: 40, peds: 48, anis: 16, mir: 4,  rain: 4000, reach: null },
+  mini:   { px: 1.0,  mp: 1.1, lo: 0.75, tk: 1, shadow: 0,    far: null, msaa: 0, ao: false, ssr: false, bloom: true,  trees: 0.22, treeNear: 45,  grass: 0,     props: 120, view: 1100, traffic: 7,  peds: 7,  anis: 2,  mir: 0, rain: 500, reach: { near: 0.008, far: 0.024, at: 500 } },
+  low:    { px: 1.5,  mp: 2.2, lo: 0.7,  tk: 1, shadow: 1024, shR: 36, far: null, msaa: 2, ao: false, ssr: false, bloom: true,  trees: 0.35, treeNear: 60,  grass: 0,     props: 170, view: 1500, traffic: 10, peds: 12, anis: 4,  mir: 1, rain: 900, reach: { near: 0.006, far: 0.018, at: 650 } },
+  medium: { px: 2.0,  mp: 3.7, lo: 0.7,  tk: 2, shadow: 2048, far: [1024, 240], msaa: 4, ao: false, ssr: false, bloom: true,  trees: 0.6,  treeNear: 95,  grass: 0,     props: 260, view: 2200, traffic: 18, peds: 20, anis: 8,  mir: 2, rain: 1600, reach: { near: 0.0035, far: 0.01, at: 1000 } },
+  high:   { px: 2.5,  mp: 5.6, lo: 0.75, tk: 2, shadow: 3072, far: [2048, 340], msaa: 4, ao: true,  ssr: true,  bloom: true,  trees: 0.85, treeNear: 140, grass: 9000,  props: 380, view: 3200, traffic: 28, peds: 34, anis: 16, mir: 3,  rain: 2600, reach: null },
+  ultra:  { px: 4.0,  mp: 9.0, lo: 1,    tk: 3, shadow: 4096, far: [2048, 420], msaa: 4, ao: true,  ssr: true,  bloom: true,  trees: 1.0,  treeNear: 200, grass: 22000, props: 520, view: 4200, traffic: 40, peds: 48, anis: 16, mir: 4,  rain: 4000, reach: null },
 };
 export const TRAFFIC_DENSITY = { off: 0, low: 0.5, medium: 1, high: 1.5 };
 

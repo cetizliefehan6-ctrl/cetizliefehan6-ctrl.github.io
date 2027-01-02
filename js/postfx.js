@@ -28,7 +28,7 @@ export class Pipeline {
         for (int i = 0; i < 10; i++) { float t = (float(i) + .5) / 10.; float a = a0 + float(i) * 2.4; vec2 o = vec2(cos(a), sin(a)) * t * sr; o.x *= uPx.x / uPx.y; vec3 v = viewPos(vUv + o) - p; float l = length(v); occ += max(dot(v, n) - .02 * -p.z * .1 - .02, 0.) / (l + .001) * smoothstep(R * 1.8, R * .3, l); }
         gl_FragColor = vec4(mix(clamp(1. - occ * .21, 0., 1.), 1., smoothstep(70., 140., -p.z)));
       }`);
-    this.fin = { ...this.rec, ...U({ tC: null, tB: null, tA: null, uKA: new THREE.Vector2(1, 1), uKB: new THREE.Vector2(1, 1), uExp: 1, uBloom: 0.075, uSat: 1.06, uFade: 0, uDrops: 0, uTint: new THREE.Vector3(1, 1, 1), uDmg: 0, uCinema: 0, uFocus: 6, uAp: 0, uCon: 0.16, uVig: 0.4 }), uTime: G.uTime, uWet: G.uWet, uNoise: G.uNoise, uFogCol: G.uFogCol, uNight: G.uNight };
+    this.fin = { ...this.rec, ...U({ tC: null, tB: null, tA: null, uKA: new THREE.Vector2(1, 1), uKB: new THREE.Vector2(1, 1), uExp: 1, uBloom: 0.075, uSat: 1.1, uFade: 0, uDrops: 0, uTint: new THREE.Vector3(1, 1, 1), uDmg: 0, uCinema: 0, uFocus: 6, uAp: 0, uCon: 0.3, uVig: 0.34 }), uTime: G.uTime, uWet: G.uWet, uNoise: G.uNoise, uFogCol: G.uFogCol, uNight: G.uNight };
     this.mFin = mk(this.fin, RECON + /* glsl */`
       uniform sampler2D tC, tB, tA, uNoise; uniform vec2 uKA, uKB; uniform float uExp, uBloom, uSat, uTime, uFade, uWet, uDrops, uDmg, uCinema, uNight, uFocus, uAp, uCon, uVig; uniform vec3 uTint, uFogCol; varying vec2 vUv;
       vec3 aces(vec3 v) { v = mat3(.59719,.07600,.02840,.35458,.90834,.13383,.04823,.01566,.83777) * v; vec3 a = v * (v + .0245786) - .000090537, b = v * (.983729 * v + .4329510) + .238081; return clamp(mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602) * (a / b), 0., 1.); }
@@ -75,7 +75,7 @@ export class Pipeline {
         c += texture2D(tB, uv * uKB).rgb * uBloom;
         c *= uExp * uTint; c = aces(c * 1.12);
         // Grade: cool shadows, warm highlights, a gentle S-curve.
-        float l = dot(c, vec3(.2126, .7152, .0722)); c = mix(vec3(l), c, uSat); c += (vec3(-.005, .0005, .007) * (1. - smoothstep(0., .4, l)) + vec3(.016, .005, -.014) * smoothstep(.45, 1., l)); c = mix(c, c * c * (3. - 2. * c), uCon);
+        float l = dot(c, vec3(.2126, .7152, .0722)); { float mx = max(c.r, max(c.g, c.b)), mn = min(c.r, min(c.g, c.b)); c = mix(vec3(l), c, uSat * (1. + .3 * (1. - (mx - mn) / max(mx, .02)) * smoothstep(.0, .12, mx - mn))); } /* pale colours gain more than strong ones, greys stay grey */ c += (vec3(-.005, .0005, .007) * (1. - smoothstep(0., .4, l)) + vec3(.016, .005, -.014) * smoothstep(.45, 1., l)); c = mix(c, c * c * (3. - 2. * c), uCon);
         c *= 1. - dot(q, q) * uVig; c.r += uDmg * dot(q, q) * .9;
         c = pow(max(c, 0.), vec3(1. / 2.2)); c += (ign(gl_FragCoord.xy) - .5) / 255.; /* just enough to hide colour steps in the sky */
         c *= 1. - uFade; if (uCinema > 0.) c *= step(abs(q.y), .5 - .09 * uCinema); gl_FragColor = vec4(c, 1.);

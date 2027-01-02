@@ -1,5 +1,6 @@
 // Day-night cycle, sky dome, clouds, weather states, rain, lightning and the environment light they produce.
 import * as THREE from 'three';
+import { LongShadow } from './golge.js';
 import { SkyLight } from './warm.js';
 import { G, FOG_GLSL, MAP_GLSL, TX } from './materials.js';
 import { L } from './config.js';
@@ -28,10 +29,10 @@ const KEYS = [
   [-0.30, [0.0035, 0.0060, 0.0150], [0.014, 0.019, 0.036], [0, 0, 0]],
   [-0.12, [0.012, 0.022, 0.060], [0.07, 0.062, 0.09], [0, 0, 0]],
   [-0.02, [0.045, 0.080, 0.190], [0.52, 0.25, 0.15], [1.2, 0.36, 0.10]],
-  [0.06, [0.085, 0.155, 0.340], [0.86, 0.50, 0.27], [2.6, 1.20, 0.46]],
-  [0.20, [0.115, 0.215, 0.420], [0.78, 0.66, 0.52], [4.4, 2.95, 1.65]],
-  [0.45, [0.110, 0.230, 0.470], [0.60, 0.69, 0.80], [5.4, 4.70, 3.70]],
-  [1.00, [0.100, 0.220, 0.480], [0.56, 0.67, 0.81], [5.8, 5.25, 4.45]],
+  [0.06, [0.075, 0.145, 0.360], [0.92, 0.50, 0.24], [3.5, 1.50, 0.52]],
+  [0.20, [0.080, 0.185, 0.450], [0.80, 0.66, 0.50], [6.0, 3.90, 2.05]],
+  [0.45, [0.060, 0.180, 0.500], [0.50, 0.66, 0.84], [7.4, 6.30, 4.80]],
+  [1.00, [0.050, 0.165, 0.500], [0.46, 0.64, 0.86], [8.2, 7.30, 5.95]],
 ];
 
 const SKY_FRAG = FOG_GLSL + /* glsl */`
@@ -72,7 +73,7 @@ export class Weather {
     const mk = (env) => new THREE.ShaderMaterial({ uniforms: { ...G, ...this.u, uEnv: { value: env } }, vertexShader: 'varying vec3 vD; void main(){ vD = position; vec4 p = projectionMatrix * mat4(mat3(modelViewMatrix)) * vec4(position, 1.); gl_Position = p.xyww; }', fragmentShader: SKY_FRAG, side: THREE.BackSide, depthWrite: false, depthFunc: THREE.LessEqualDepth });
     const g = new THREE.SphereGeometry(1, 48, 32); this.dome = new THREE.Mesh(g, mk(0)); this.dome.frustumCulled = false; this.dome.renderOrder = 10; scene.add(this.dome);
     this.envScene = new THREE.Scene(); const ed = new THREE.Mesh(g, mk(1)); ed.frustumCulled = false; this.envScene.add(ed); this.light = new SkyLight(renderer, this.envScene); this.envT = 0; this.envKey = '';
-    this.sun = new THREE.DirectionalLight('#fff', 3); this.sun.castShadow = q.shadow > 0; this.shadowSize(q); { const c = this.sun.shadow.camera; c.near = 10; c.far = 520; } this.sun.shadow.mapSize.set(q.shadow || 512, q.shadow || 512); this.sun.shadow.bias = -0.00035; this.sun.shadow.normalBias = 0.06; scene.add(this.sun, this.sun.target);
+    this.sun = new THREE.DirectionalLight('#fff', 3); this.sun.castShadow = q.shadow > 0; this.shadowSize(q); { const c = this.sun.shadow.camera; c.near = 10; c.far = 520; } this.sun.shadow.mapSize.set(q.shadow || 512, q.shadow || 512); this.sun.shadow.bias = -0.00035; this.sun.shadow.normalBias = 0.06; scene.add(this.sun, this.sun.target); this.long = new LongShadow(scene, this.sun); this.long.set(q.far);
     this.hemi = new THREE.HemisphereLight('#8fa9d0', '#3a332a', 0.1); scene.add(this.hemi); this.makeRain(); this.makeBolt();
   }
   makeRain() {
@@ -174,7 +175,7 @@ export class Weather {
     // Direct light: the sun, then the moon once it is dark.
     const useMoon = e < -0.03, dir = useMoon ? md : sd, L0 = this.sun; if (useMoon) { L0.color.setRGB(0.55, 0.68, 1); L0.intensity = smoothstep(-0.03, -0.16, e) * 0.46 * (1 - c.cover * 0.55); } else { const m = Math.max(sc.r, sc.g, sc.b, 1e-3); L0.color.setRGB(sc.r / m, sc.g / m, sc.b / m); L0.intensity = m * smoothstep(-0.03, 0.05, e); } L0.intensity += fl * 1.6;
     this.dir = dir; this.hemi.intensity = lerp(0.06, 0.05, day) + night * (0.52 + 0.14 * this.town) + fl * 0.5; this.hemi.color.setRGB(0.5, 0.62, 1).lerp(new THREE.Color(1, 1, 1), day);
-    this.exposure = lerp(1.27, 1.9, night) * (1 + D * 0.42 * (1 - night)) * (1 + smoothstep(0.55, 0.05, Math.abs(e - 0.08)) * 0.3); this.scene.environmentIntensity = 0.92;
+    this.exposure = lerp(1.27, 1.9, night) * (1 + D * 0.66 * (1 - night)) * (1 + smoothstep(0.55, 0.05, Math.abs(e - 0.08)) * 0.38); this.scene.environmentIntensity = lerp(0.92, 0.72, day * c.sun); /* under a clear sky the shade is darker than under clouds */
     // Storm flashes.
     this.flash = Math.max(0, fl - dt * (fl > 0.6 ? 5 : 2.2)); if (this.boltT > 0) { this.boltT -= dt; this.bolt.visible = this.boltT > 0; } if (c.dark > 0.68 && this.state === 'stormy') { this.flashT -= dt; if (this.flashT <= 0) { this.flashT = 4 + Math.random() * 11; this.strike(cam); } }
     // Rain is drawn relative to the camera, so it streaks towards you at speed.
@@ -184,10 +185,10 @@ export class Weather {
   updateEnv() { this.scene.environment = this.light.full(); }
   // Shadows follow the car in whole texels, which keeps their edges still.
   // How far around the player shadows are drawn. Phones on the lower settings have them close by, where they are seen.
-  shadowSize(q) { const c = this.sun.shadow.camera, R = q.shR || (q.shadow > 3000 ? 95 : 75); if (R === this.shR) return; this.shR = R; c.left = c.bottom = -R; c.right = c.top = R; c.updateProjectionMatrix(); }
-  shadowFocus(p, fwd) {
+  shadowSize(q) { const c = this.sun.shadow.camera, R = q.shR || (q.far ? (q.shadow > 3000 ? 72 : 58) : q.shadow > 3000 ? 95 : 75); if (R === this.shR) return; this.shR = R; c.left = c.bottom = -R; c.right = c.top = R; c.updateProjectionMatrix(); }
+  shadowFocus(p, fwd, world) {
     const s = this.sun, R = this.shR, tx = p.x + fwd.x * R * 0.42, tz = p.z + fwd.z * R * 0.42; const d = this.dir; s.target.position.set(tx, p.y, tz); s.position.set(tx + d.x * 260, p.y + d.y * 260, tz + d.z * 260); s.updateMatrixWorld(); s.target.updateMatrixWorld();
-    if (!s.castShadow) return; const px = (2 * R) / s.shadow.mapSize.x, m = new THREE.Matrix4().lookAt(s.position, s.target.position, s.up), im = m.clone().invert(), v = s.target.position.clone().applyMatrix4(im), o = new THREE.Vector3(Math.round(v.x / px) * px - v.x, Math.round(v.y / px) * px - v.y, 0).applyMatrix4(m); s.position.add(o); s.target.position.add(o); s.updateMatrixWorld(); s.target.updateMatrixWorld();
+    if (!s.castShadow) return; if (world) this.long.look(this.renderer, world, p, fwd, d); const px = (2 * R) / s.shadow.mapSize.x, m = new THREE.Matrix4().lookAt(s.position, s.target.position, s.up), im = m.clone().invert(), v = s.target.position.clone().applyMatrix4(im), o = new THREE.Vector3(Math.round(v.x / px) * px - v.x, Math.round(v.y / px) * px - v.y, 0).applyMatrix4(m); s.position.add(o); s.target.position.add(o); s.updateMatrixWorld(); s.target.updateMatrixWorld();
   }
   timeLabel() { const h = Math.floor(this.hour), m = Math.floor((this.hour - h) * 60); return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`; }
 }

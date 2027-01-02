@@ -256,6 +256,7 @@ Ayarlar > Grafik. Hazır ayar (Oto, En hafif, Düşük, Orta, Yüksek, Ultra) a�
 - `bundle.js`: aynı malzemeyi kullanan parçalar tek çizim çağrısında gider, görünmeyenler atlanır. `cull.js`: uzaktaki çok küçük eşyalar çizilmez.
 - Harita, yol ve sokak eşyası sürüş sırasında kısa parçalar hâlinde kurulur (`tr/maps.js`, `tr/land.js`).
 
+- `golge.js`: uzaktaki evlerin, duvarların ve ağaçların uzun gölgeleri. Oyuncunun çevresindeki ince gölge haritasının bittiği yerde başlar, 240-420 metreye uzanır, yalnızca duran şeyleri içerir ve birkaç on metrede bir yenilenir. Orta, yüksek ve ultra ayarda açıktır.
 - `warm.js`: gölgelendiriciler, dokular ve şekiller yükleme ekranında ekran kartına verilir. Sonradan gelenler kareler arasında küçük parçalarla gider.
 - `carworker.js` + `carfile.js`: araba dosyaları ayrı bir iş parçacığında açılır. İzin yoksa sayfa işi parça parça kendisi yapar.
 - `warm.js` SkyLight: gökyüzü ışığı her karede küçük bir parça olarak yenilenir.

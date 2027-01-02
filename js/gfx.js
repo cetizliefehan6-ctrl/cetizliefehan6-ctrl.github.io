@@ -6,7 +6,7 @@ const NAMES = { off: ['Off', 'Kapalı'], mini: ['Lightest', 'En hafif'], low: ['
 // Every option holds the values it writes over the preset. The memory of the card is the limit for the resolution, not the wish.
 export const OPTIONS = {
   res: { n: ['Render resolution', 'Çizim çözünürlüğü'], v: { r50: { part: 0.5, px: 9, mp: 9 }, r67: { part: 0.67, px: 9, mp: 9 }, r80: { part: 0.8, px: 9, mp: 9 }, r100: { part: 1, px: 9, mp: 9 } } },
-  shadow: { n: ['Shadow quality', 'Gölge kalitesi'], v: { off: { shadow: 0, ao: false }, low: { shadow: 1024, shR: 36, ao: false }, medium: { shadow: 2048, shR: 0, ao: false }, high: { shadow: 3072, shR: 0, ao: true }, ultra: { shadow: 4096, shR: 0, ao: true } } },
+  shadow: { n: ['Shadow quality', 'Gölge kalitesi'], v: { off: { shadow: 0, far: null, ao: false }, low: { shadow: 1024, shR: 36, far: null, ao: false }, medium: { shadow: 2048, shR: 0, far: QUALITY.medium.far, ao: false }, high: { shadow: 3072, shR: 0, far: QUALITY.high.far, ao: true }, ultra: { shadow: 4096, shR: 0, far: QUALITY.ultra.far, ao: true } } },
   tex: { n: ['Texture quality', 'Doku kalitesi'], v: from('tk', 'anis') },
   view: { n: ['View distance', 'Görüş mesafesi'], v: from('view', 'props', 'trees', 'treeNear', 'grass') },
   refl: { n: ['Reflections', 'Yansıma kalitesi'], h: ['On wet roads', 'Islak yolda'], v: { off: { ssr: 0 }, medium: { ssr: 14 }, high: { ssr: 26 } } },

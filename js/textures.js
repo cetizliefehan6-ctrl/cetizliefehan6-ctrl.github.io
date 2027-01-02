@@ -145,7 +145,7 @@ const paintRoad = made((kind, spec) => {
   const w1 = W * K, h1 = H * K, id = x.getImageData(0, 0, w1, h1), p = id.data, grain = tileFbm(w1, 128 * K, 2, 77), wear = tileFbm(512, 12, 5, 78);
   for (let y = 0; y < h1; y++) for (let i = 0; i < w1; i++) {
     const k = (y * w1 + i) * 4, g = grain[(y % w1) * w1 + i], w = wear[(Math.floor(y / K) % 512) * 512 + Math.floor(i / K)], bright = p[k] > 150;
-    let m = 0.74 + g * 0.52; if (bright) { const t = clamp01((w - 0.5) * 5 + (g - 0.5) * 1.6); for (let q = 0; q < 3; q++) p[k + q] = lerp(p[k + q], 72, t * 0.75); m = 0.9 + g * 0.2; }
+    let m = 0.89 + g * 0.22; if (bright) { const t = clamp01((w - 0.5) * 5 + (g - 0.5) * 1.6); for (let q = 0; q < 3; q++) p[k + q] = lerp(p[k + q], 72, t * 0.75); m = 0.9 + g * 0.2; }
     p[k] *= m; p[k + 1] *= m; p[k + 2] *= m;
   }
   x.putImageData(id, 0, 0);
@@ -153,8 +153,8 @@ const paintRoad = made((kind, spec) => {
 });
 export function asphaltTexture() {
   const S = 512, a = tileFbm(S, 128, 2, 31), b = tileFbm(S, 6, 5, 32), h = new Float32Array(S * S);
-  for (let i = 0; i < h.length; i++) h[i] = a[i] * 0.55 + b[i] * 0.45;
-  return colorise(contrast(h, 0.25, 0.75), S, [[0, '#343537'], [0.5, '#474849'], [1, '#5c5c5b']]);
+  for (let i = 0; i < h.length; i++) h[i] = a[i] * 0.3 + b[i] * 0.7;
+  return colorise(contrast(h, 0.25, 0.75), S, [[0, '#3f4042'], [0.5, '#48494a'], [1, '#535352']]);
 }
 export const pavingTexture = made(() => {
   const S = 512, [c, x] = fineCanvas(S, S), rng = new RNG(4); x.fillStyle = '#8c8a85'; x.fillRect(0, 0, S, S);

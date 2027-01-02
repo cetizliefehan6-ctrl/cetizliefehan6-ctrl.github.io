@@ -258,7 +258,7 @@ export class Water {
           float fn = texture2D(uNoise, p * .035 + vec2(uTime * .012, 0.)).g, fn2 = texture2D(uNoise, p * .11 - vec2(0., uTime * .02)).g;
           float surf = smoothstep(1.5, .0, depth + (fn - .5) * 1.4 + sin(uTime * .55 + p.x * .02 + fn * 6.) * .35) * smoothstep(.35, .6, fn2 + .16);
           surf += smoothstep(.985, 1.12, swell + fn * .55) * .3 * uWind.z;
-          col = mix(col, vec3(.82, .88, .9) * uLight, clamp(surf, 0., .85));
+          col = mix(col, vec3(.72, .79, .82) * uLight, clamp(surf, 0., .8));
           vec3 dir = ray / d; col = mix(col, fogColor3(dir), fogAmount(ray));
           gl_FragColor = vec4(col, 1.);
         }`,

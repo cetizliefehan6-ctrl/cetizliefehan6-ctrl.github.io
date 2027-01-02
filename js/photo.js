@@ -8,7 +8,7 @@ import { clamp, damp } from './util.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 // saturation, contrast, vignette, tint
-export const FILMS = { none: [['Clean', 'Sade'], 1.06, 0.16, 0.52, [1, 1, 1]], vivid: [['Vivid', 'Canlı'], 1.4, 0.34, 0.5, [1, 1, 1.02]], warm: [['Golden', 'Altın'], 1.1, 0.2, 0.7, [1.13, 1.0, 0.82]], cool: [['Night blue', 'Gece mavisi'], 0.95, 0.28, 0.8, [0.86, 0.98, 1.2]], fade: [['Faded', 'Soluk'], 0.68, -0.18, 0.4, [1.06, 1.02, 0.94]], mono: [['Black and white', 'Siyah beyaz'], 0, 0.45, 0.9, [1, 1, 1]] };
+export const FILMS = { none: [['Clean', 'Sade'], 1.1, 0.3, 0.45, [1, 1, 1]], vivid: [['Vivid', 'Canlı'], 1.4, 0.34, 0.5, [1, 1, 1.02]], warm: [['Golden', 'Altın'], 1.1, 0.2, 0.7, [1.13, 1.0, 0.82]], cool: [['Night blue', 'Gece mavisi'], 0.95, 0.28, 0.8, [0.86, 0.98, 1.2]], fade: [['Faded', 'Soluk'], 0.68, -0.18, 0.4, [1.06, 1.02, 0.94]], mono: [['Black and white', 'Siyah beyaz'], 0, 0.45, 0.9, [1, 1, 1]] };
 const DB = 'streetdrive3d', KEEP = 12;
 export class PhotoMode {
   constructor(game) { this.g = game; this.list = []; this.p = new THREE.Vector3(); this.yaw = 0; this.pitch = 0; this.roll = 0; this.fov = 45; this.ev = 0; this.ap = 0; this.focus = 6; this.film = 'none'; this.mv = { x: 0, y: 0, z: 0 }; this.restore(); }

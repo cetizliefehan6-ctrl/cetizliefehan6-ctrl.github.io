@@ -1,5 +1,6 @@
 // Shared materials and the shader patch that gives every surface the same fog, night lighting and wetness.
 import * as THREE from 'three';
+import { longShadows } from './golge.js';
 import { CELL, HALF, WORLD } from './config.js';
 import * as T from './textures.js';
 
@@ -61,7 +62,7 @@ vec3 headBeam(vec3 wp, vec3 wn) {
   vec2 lx = vec2(x - o, x + o); vec2 lb = exp(-lx * lx * 7.5); float cut = mix(-.012 + .02 * smoothstep(.02, .3, x), .22, uHeadB);
   float v = smoothstep(cut + .016, cut - .02, y) * (exp(-y * y * 26.) + .35 * exp(-y * y * 3.5));
   float at = 1. / (1. + z * .035 + z * z * .00095); vec3 L = -normalize(h);
-  return uHeadC * (lb.x + lb.y) * v * at * (max(dot(wn, L), 0.) * .82 + .18) * smoothstep(190., 120., z);
+  return uHeadC * (lb.x + lb.y) * v * at * (max(dot(wn, L), 0.) * .72 + .36) * smoothstep(190., 120., z);
 }
 `;
 // The lamp map stores, for each spot on the ground, how much street lighting falls there and how high the ground is.
@@ -145,13 +146,14 @@ const ROAD = {
     pud = smoothstep(.60, .70, pud) * smoothstep(.15, .85, uWet);
     float soak = uWet * (.72 + .28 * texture2D(uNoise, rp.xz * .13).g);
     roughnessFactor = mix(roughnessFactor, mix(.34, .03, pud), soak);
-    diffuseColor.rgb *= mix(1., mix(.5, .32, pud), soak) * (1. + (texture2D(uNoise, rp.xz * 1.31).b - .5) * .62 * (1. - pud)); // stones in the tarmac, seen from close by
+    float rnd = length(vFogW), rs = (texture2D(uNoise, rp.xz * .63).b - .5) * .36; if (rnd < 22.) rs += (texture2D(uNoise, rp.zx * 1.83 + .37).b - .5) * .62 * smoothstep(22., 5., rnd); // stones in the tarmac, seen from close by
+    diffuseColor.rgb *= mix(1., mix(.5, .32, pud), soak) * (1. + rs * (1. - pud));
     gReflect = soak * mix(.42, 1., pud);`,
   fNormal: /* glsl */`
     {
       float nd = length(vFogW);
-      vec3 gn = texture2D(uGrainN, rp.xz * .9).xyz * 2. - 1.;
-      vec2 off = gn.xy * .34 * (1. - pud * .97) * smoothstep(60., 8., nd);
+      vec2 gn = (texture2D(uGrainN, rp.xz * .9).xy * 2. - 1.) * .13 * smoothstep(60., 8., nd); if (nd < 26.) gn += (texture2D(uGrainN, rp.xz * 4.1).xy * 2. - 1.) * .3 * smoothstep(26., 4., nd);
+      vec2 off = gn * (1. - pud * .97);
       if (uRain > .02) { vec3 r1 = texture2D(uGrainN, rp.xz * .55 + vec2(uTime * .31, uTime * .57)).xyz * 2. - 1.; off += r1.xy * .16 * uRain * (.25 + pud) * smoothstep(45., 5., nd); }
       normal = normalize(normal + mat3(viewMatrix) * vec3(off.x, 0., off.y));
     }`,
@@ -159,6 +161,7 @@ const ROAD = {
 };
 
 export function initMaterials() {
+  longShadows();
   Object.assign(TX, T.groundTextures());
   TX.glow = T.glowTexture(); TX.asphalt = T.asphaltTexture(); TX.paving = T.pavingTexture(); TX.concrete = T.concreteTexture();
   G.uNoise.value = TX.noise; G.uGrainN.value = TX.grainN;
