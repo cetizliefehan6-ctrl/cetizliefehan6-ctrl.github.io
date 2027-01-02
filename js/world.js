@@ -65,7 +65,7 @@ export class World {
   // Whether a point has a roof over it, inside the car park or the car wash.
   roofAt(x, y, z) { return this.roofs.some((r) => x > r[0] && x < r[1] && z > r[2] && z < r[3] && y > r[4] && y < r[5]); }
   // A place on the road where a car can stand when nothing else is asked for: beside the wanted point, or on the widest street.
-  start(x = 0, z = 0) { const n = this.net.nearest(x, z, 900), o = this.net.at(n.e, clamp(n.s, n.e.trimA + 8, n.e.len - n.e.trimB - 8), n.e.spec.w / 2 - 2, {}); return { x: o.x, y: o.y + 0.1, z: o.z, yaw: Math.atan2(-o.tx, -o.tz), nx: o.tx, nz: o.tz }; }
+  start(x = 0, z = 0) { let n = null; for (let r = 900; !n && r < 9000; r *= 2) n = this.net.nearest(x, z, r); const o = this.net.at(n.e, clamp(n.s, n.e.trimA + 8, n.e.len - n.e.trimB - 8), n.e.spec.w / 2 - 2, {}); return { x: o.x, y: o.y + 0.1, z: o.z, yaw: Math.atan2(-o.tx, -o.tz), nx: o.tx, nz: o.tz }; }
   bounds() {
     const b = BOUND + 12; if (MAP.cur) { for (const [x, z, w, d] of [[b, 0, 4, 3100], [-b, 0, 4, 3100], [0, -b, 3100, 4], [0, b, 3100, 4]]) this.phys.box(x, 60, z, w, 900, d); return; } for (const [x, z, w, d] of [[b, 0, 4, 3100], [-b, 0, 4, 3100], [0, -b, 3100, 4], [0, 1180, 3100, 4]]) this.phys.box(x, 60, z, w, 900, d);
   }

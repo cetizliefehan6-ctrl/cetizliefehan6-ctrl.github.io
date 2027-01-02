@@ -5,6 +5,7 @@ import { derive } from './setup.js';
 import { Tyres, newTyres } from './tyres.js';
 import { SHAPE } from './carData.js';
 import { clamp, clamp01, damp, lerp, smoothstep, wrapAngle } from './util.js';
+import { hands } from './direksiyon.js';
 import { Electronics } from './elektronik.js';
 import { dragOf, forced, gripOf } from './yuzey.js';
 
@@ -31,7 +32,7 @@ export class VehiclePhysics {
     const m = this.s.mass, B = SHAPE[this.id]; this.world = world;
     this.body = world.createRigidBody(RAPIER.RigidBodyDesc.dynamic().setAdditionalMassProperties(m, this.com, this.I, { x: 0, y: 0, z: 0, w: 1 }).setCanSleep(false).setCcdEnabled(true).setLinearDamping(0.0).setAngularDamping(0.12));
     const L = B.len, W = B.wid, H = B.h, y0 = B.sill + 0.06, y1 = B.belt, mk = (hx, hy, hz, x, y, z) => { const c = world.createCollider(RAPIER.ColliderDesc.roundCuboid(hx - 0.1, hy - 0.1, hz - 0.1, 0.1).setTranslation(x, y, z).setDensity(0).setFriction(0.22).setRestitution(0.08), this.body); return c; };
-    this.two = !!B.bike; this.cols = this.two ? [mk(0.17, 0.3, L / 2 * 0.96, 0, 0.5, 0), mk(0.3, 0.34, 0.5, 0, 1.06, 0.05)] : [mk(W / 2 * 0.96, (y1 - y0) / 2, L / 2 * 0.95, 0, (y0 + y1) / 2, B.zc), mk(0.62, (H - y1) / 2 + 0.12, (B.cab[1] - B.cab[0]) / 2 - 0.12, 0, (H + y1) / 2 - 0.06, (B.cab[0] + B.cab[1]) / 2)];
+    this.two = !!B.bike; this.cols = this.two ? [mk(0.17, 0.2, L / 2 * 0.96, 0, 0.64, 0), /* between the wheels it reaches lower; its ends stay clear of the road on one wheel */ mk(0.17, 0.2, Math.min(0.6, L * 0.28), 0, 0.4, 0), mk(0.3, 0.34, 0.5, 0, 1.06, 0.05)] : [mk(W / 2 * 0.96, (y1 - y0) / 2, L / 2 * 0.95, 0, (y0 + y1) / 2, B.zc), mk(0.62, (H - y1) / 2 + 0.12, (B.cab[1] - B.cab[0]) / 2 - 0.12, 0, (H + y1) / 2 - 0.06, (B.cab[0] + B.cab[1]) / 2)];
   }
   // Goes over into another world without losing its way: place, speed and turn are kept, seen from the new map. `T` leads from the old map to the new one.
   move(world, T) {
@@ -63,7 +64,7 @@ export class VehiclePhysics {
     const ab = Math.abs(this.beta); if (this.assist > 0 && !this.air && fv > 5 && !this.two) { if (this.hand > 0.5 && Math.abs(input.steer) > 0.25 && fv > 8) this.slide = Math.min(1, this.slide + dt * 6); else if (M.slide > 0.5 && fv > 7 && this.throttle > 0.5 && (Math.abs(input.steer) > 0.35 || ab > 0.16)) this.slide = Math.min(1, this.slide + dt * 2.4); else if (this.slide > 0) { const keep = this.throttle > 0.35 && (Math.abs(input.steer) > 0.15 || ab > 0.2); this.slide = clamp01(this.slide + dt * (keep ? (ab > 0.14 ? 2 : -0.75) : -2.6)); } } else this.slide = Math.max(0, this.slide - dt * 3); const sl8 = this.slide;
     /* steering: limited to what the front tyres can use at this speed, with help catching a slide */
     const W4 = this.wheels, v = Math.max(Math.abs(fv), 0.1), wg = 0.73 * this.tt.wet, mu0 = (this.muF = damp(this.muF, Math.max(0.08, ((W4[0].mu1 ?? this.grip) + (W4[1].mu1 ?? this.grip)) / 2), 9, dt)), need = Math.atan((s.wb * mu0 * 9.81) / (v * v)), top = s.steer * M.lock, lim = Math.min(top, need + s.peakF * 1.25 + 0.012 + (M.lock - 1) * 0.4); let tgt = input.steer * lim;
-    if (fv > 4 && this.assist > 0) tgt += clamp(this.beta, -0.6, 0.6) * (this.assist === 2 ? 0.85 : 0.7) * smoothstep(0.05, 0.18, Math.abs(this.beta)); if (fv > 8 && this.assist === 2 && !this.two && sl8 < 0.5) { /* a driver who knows the car lets go of the wheel before it turns further than the tyres can follow */ const yr = dot(av, u), most = (mu0 * 9.81) / v + 0.02, x = Math.abs(yr) - most; if (x > 0) tgt += Math.sign(yr) * Math.min(x, 0.5) * 2.4 * (1 - M.loose * 0.6); } tgt = clamp(tgt, -top, top);
+    if (fv > 4 && this.assist > 0) tgt += clamp(this.beta, -0.6, 0.6) * (this.assist === 2 ? 0.85 : 0.7) * smoothstep(0.05, 0.18, Math.abs(this.beta)); if (fv > 8 && this.assist === 2 && !this.two && sl8 < 0.5) { /* a driver who knows the car lets go of the wheel before it turns further than the tyres can follow */ const yr = dot(av, u), most = (mu0 * 9.81) / v + 0.02, x = Math.abs(yr) - most; if (x > 0) tgt += Math.sign(yr) * Math.min(x, 0.5) * 2.4 * (1 - M.loose * 0.6); } if (!this.two && fv > 8) tgt = hands(this, input.steer, tgt, v, mu0, dot(av, u), Math.max(this.hand, sl8 * 1.4, M.slide > 0.5 ? 1 : 0, (M.loose || 0) * 0.4)); else this.calm = 0; tgt = clamp(tgt, -top, top);
     const pull = (W4[1].res - W4[0].res) * 0.0035 * smoothstep(3, 14, v); tgt = clamp(tgt + pull, -top, top); /* a soft tyre drags the car to its side */ const rate = lerp(4.6, 2.4, smoothstep(5, 45, v)) * (input.analog ? 1.8 : 1) * this.D.steerK * M.steer; if (this.two) this.steerBike(dt, input, v, mu0, top); else this.steer += clamp(tgt - this.steer, -rate * dt, rate * dt);
     /* gearbox and engine */
     const drv = this.DR[drive]; this.drivenW = drv.reduce((a, w) => a + w.w, 0) / drv.length; let R = this.ratio(); this.shiftT = Math.max(0, this.shiftT - dt); this.shiftLock = Math.max(0, this.shiftLock - dt); const open = this.shiftT > 0, wr = Math.abs(this.drivenW * R) * 9.549;

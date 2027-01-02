@@ -3,15 +3,23 @@ import { MeshoptDecoder } from '../vendor/meshopt_decoder.js';
 
 // The wheel and the steering wheel of a car share the file <id>-parts.json, asked for as `...-parts.json#wheel`: {"n":[length, length],"wheel":...,"steer":...}. Whoever asks second gets what the first one fetched.
 const twins = new Map();
-async function half(url, key) {
-  let p = twins.get(url); if (p) twins.delete(url); else { p = fetch(url).then((r) => { if (!r.ok) throw new Error(`${url} ${r.status}`); return r.arrayBuffer(); }); twins.set(url, p); const drop = () => { if (twins.get(url) === p) twins.delete(url); }; p.catch(drop); setTimeout(drop, 20000); }
+async function half(url, key, mark) {
+  let p = twins.get(url); if (p) twins.delete(url); else { p = take(url, null, mark); twins.set(url, p); const drop = () => { if (twins.get(url) === p) twins.delete(url); }; p.catch(drop); setTimeout(drop, 20000); }
   const b = new Uint8Array(await p), m = /^\{"n":\[(\d+),(\d+)\],"wheel":/.exec(new TextDecoder().decode(b.subarray(0, 60))), a = m[0].length, w = +m[1]; return key === 'wheel' ? b.subarray(a, a + w) : b.subarray(a + w + 9, a + w + 9 + +m[2]);
 }
-export async function read(url, onP) {
-  const cut = url.indexOf('#'); if (cut > 0) return half(url.slice(0, cut), url.slice(cut + 1));
-  const r = await fetch(url); if (!r.ok) throw new Error(`${url} ${r.status}`); if (!onP || !r.body) return new Uint8Array(await r.arrayBuffer());
-  const rd = r.body.getReader(), parts = []; let n = 0; for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); n += value.length; onP(n); } const o = new Uint8Array(n); let k = 0; for (const p of parts) { o.set(p, k); k += p.length; } return o;
+export async function read(url, onP, mark) { const cut = url.indexOf('#'); return cut > 0 ? half(url.slice(0, cut), url.slice(cut + 1), mark) : new Uint8Array(await take(url, onP, mark)); }
+// Every file is kept on the device under its fingerprint. The first visit fetches it, all later ones find it there; where a browser allows no store it is simply fetched.
+const STORE = 'sd3d-cars'; let box; const shelf = () => (box ??= (async () => { try { return globalThis.caches ? await globalThis.caches.open(STORE) : null; } catch { return null; } })()), tag = (url, mark) => `${url}?h=${mark}`;
+async function take(url, onP, mark) {
+  const c = mark ? await shelf() : null; if (c) try { const r = await c.match(tag(url, mark)); if (r) return await r.arrayBuffer(); } catch { /* fetched below */ }
+  const r = await fetch(url, mark ? { cache: 'no-cache' } : undefined); if (!r.ok) throw new Error(`${url} ${r.status}`); let b; if (!onP || !r.body) b = await r.arrayBuffer();
+  else { const rd = r.body.getReader(), parts = []; let n = 0; for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); n += value.length; onP(n); } const o = new Uint8Array(n); let k = 0; for (const p of parts) { o.set(p, k); k += p.length; } b = o.buffer; }
+  if (c) try { await c.put(tag(url, mark), new Response(b.slice(0), { headers: { 'Content-Type': 'application/json' } })); } catch { /* no room left: it still plays */ } return b;
 }
+// Only brings a file here; true when it is on the device afterwards.
+export async function keep(url, mark) { const c = await shelf(); if (c) try { if (await c.match(tag(url, mark))) return true; } catch { /* go on */ } try { await take(url, null, mark); return true; } catch { return false; } }
+// Throws away the copies of files that have changed since.
+export async function sweep(marks) { const c = await shelf(); if (!c) return; try { for (const r of await c.keys()) if (!marks.includes(r.url.split('?h=')[1])) await c.delete(r); } catch { /* nothing lost */ } }
 const image = async (bytes) => { const b = new Blob([bytes], { type: 'image/webp' }); try { return await createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); } catch (e) { if (typeof Image === 'undefined') throw e; return await new Promise((ok, no) => { const i = new Image(), u = URL.createObjectURL(b); i.onload = () => { URL.revokeObjectURL(u); ok(i); }; i.onerror = no; i.src = u; }); } };
 const b64 = (s) => { if (Uint8Array.fromBase64) return Uint8Array.fromBase64(s); const t = atob(s), o = new Uint8Array(t.length); for (let i = 0; i < o.length; i++) o[i] = t.charCodeAt(i); return o; };
 const inflate = async (b) => new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());

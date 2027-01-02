@@ -23,8 +23,8 @@ export function ridge(x, y, oct = 4) { let [a, b] = bend(x, y), k = 0.5, s = 0, 
 
 export function* landing(def) {
   const sea = def.sea || [], B = def.beach || [6, 60, 0.13], out = {};
-  const wet = (x, z) => { let d = 1e9, w = false; for (const p of sea) { for (let i = 0, j = p.length - 1; i < p.length; j = i++) d = Math.min(d, segDist(x, z, p[j], p[i])); if (inside(p, x, z)) w = true; } return w ? -d : d; };
-  const shore = sea.length ? yield* reach(edges(sea), 1560, 12, wet, (a, n) => { const m = new Uint8Array(n * n); for (const p of sea) fill(p, 1560, 12, n, (k) => { m[k] = 1; }); for (let k = 0; k < m.length; k++) if (m[k]) a[k] = -a[k]; }) : () => 9999;
+  const wet = (x, z) => { let d = 1e9, w = false; for (const p of sea) { for (let i = 0, j = p.length - 1; i < p.length; j = i++) d = Math.min(d, segDist(x, z, p[j], p[i])); if (inside(p, x, z)) w = !p.isle; } return w ? -d : d; };
+  const shore = sea.length ? yield* reach(edges(sea), 1560, 12, wet, (a, n) => { const m = new Uint8Array(n * n); for (const p of sea) fill(p, 1560, 12, n, (k) => { m[k] = p.isle ? 0 : 1; }); for (let k = 0; k < m.length; k++) if (m[k]) a[k] = -a[k]; }) : () => 9999;
   const rivers = (def.rivers || []).map((r) => ({ ...r, l: smooth(r.pts).filter((_, i, a) => i % 6 === 0 || i === a.length - 1) })), rv = rivers.length ? yield* reach(rivers.flatMap((r) => r.l.slice(1).map((b, i) => [r.l[i][0], r.l[i][1], b[0], b[1], r.w / 2])), 1560, 12, (x, z) => { let d = 1e9; for (const r of rivers) d = Math.min(d, lineDist(x, z, r.l) - r.w / 2); return d; }) : () => 9999;
   // Gentle rim: beyond the drivable square the land rises, except where a motorway leaves and where there is water.
   const exits = Object.values(def.exits || {}), rim = def.rim ?? 60, gate = (x, z) => { let g = 1; for (const e of exits) g = Math.min(g, smoothstep(70, 330, segDist(x, z, e.at, [e.at[0] * 3, e.at[1] * 3]))); return g; };

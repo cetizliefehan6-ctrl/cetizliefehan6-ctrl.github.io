@@ -9,7 +9,7 @@ export class CameraRig {
   constructor(game) { this.game = game; this.cam = game.camera; this.mode = 0; this.dist = 1; this.yaw = 0; this.look = 0; this.lookP = 0; this.idle = 0; this.pos = new THREE.Vector3(); this.tgt = new THREE.Vector3(); this.blend = 1; this.fromP = new THREE.Vector3(); this.fromQ = new THREE.Quaternion(); this.fov = 60; this.shake = 0; this.h = 0; this.clip = 1; this.t = 0; this.q = new THREE.Quaternion(); this.m = new THREE.Matrix4(); this.v = new THREE.Vector3(); this.bob = new THREE.Vector3(); this.ready = false; }
   get cockpit() { return CAM_MODES[this.mode] === 'cockpit'; }
   get cine() { return CAM_MODES[this.mode] === 'cine'; }
-  set(m) { if (m === this.mode) return; this.mode = m; this.fromP.copy(this.cam.position); this.fromQ.copy(this.cam.quaternion); this.fromF = this.cam.fov; this.blend = 0; this.look = this.lookP = 0; }
+  set(m) { if (m === this.mode) return; const was = this.cockpit; this.mode = m; this.fromP.copy(this.cam.position); this.fromQ.copy(this.cam.quaternion); this.fromF = this.cam.fov; /* into the cabin and out of it at one cut: a flight would lead through the driver's body */ this.blend = was || this.cockpit ? 1 : 0; this.look = this.lookP = 0; }
   next() { this.set((this.mode + 1) % CAM_MODES.length); }
   zoom(d) { this.dist = clamp(this.dist + d, 0.65, 1.8); }
   orbit(dx, dy) { this.look = wrapAngle(this.look - dx); this.lookP = clamp(this.lookP + dy, -0.35, 0.75); this.idle = 1.6; }

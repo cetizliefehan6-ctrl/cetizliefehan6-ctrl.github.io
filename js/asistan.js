@@ -26,7 +26,7 @@ export class Assist {
   }
   // Takes what the driver does and gives back what reaches the pedals.
   drive(inp, dt) {
-    const g = this.g, ph = this.ph, E = ph.E, v = ph.speed, o = this.out; o.throttle = inp.throttle; o.brake = inp.brake; o.steer = inp.steer; o.hand = inp.hand; o.analog = inp.analog; E.want = 0; if (g.onFoot || !ph.running || (ph.two && !this.on)) { if (this.on) this.stop(); return o; }
+    const g = this.g, ph = this.ph, E = ph.E, v = ph.speed, o = this.out; o.throttle = inp.throttle; o.brake = inp.brake; o.steer = inp.steer; o.hand = inp.hand; o.analog = inp.analog; o.lift = inp.lift || 0; E.want = 0; if (g.onFoot || !ph.running || (ph.two && !this.on)) { if (this.on) this.stop(); return o; }
     const eye = E.has('aeb') || (this.on && this.acc); this.t -= dt; if (eye && this.t <= 0) { this.t = 0.05; this.radar(); } else if (!eye) this.front = this.near = null;
     if (!ph.two) this.guard(inp, dt, v); if (this.on) this.cruise(inp, o, dt, v); return o;
   }

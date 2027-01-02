@@ -1,7 +1,8 @@
 // Loads the detailed cars: compressed geometry with three levels of detail, plus the shaders that light, paint and dirty them.
 import * as THREE from 'three';
 import { keen } from './textures.js';
-import { read, unpack } from './carfile.js';
+import { HASH } from './carHash.js';
+import { keep, read, sweep, unpack } from './carfile.js';
 import { G, patch } from './materials.js';
 
 /* ---------- files ---------- */
@@ -12,10 +13,19 @@ function worker() {
     try { const w = new Worker(new URL('./carworker.js', import.meta.url), { type: 'module' }), t = setTimeout(() => ok(null), 6000); w.onerror = () => { clearTimeout(t); ok(null); for (const [id, j] of jobs) { jobs.delete(id); j.no(new Error('worker')); } helper = null; }; w.onmessage = ({ data: m }) => { if (m.up) { clearTimeout(t); ok(w); return; } const j = jobs.get(m.id); if (!j) return; if (m.n) j.on?.(m.n); else { jobs.delete(m.id); if (m.d) j.ok(m.d); else j.no(new Error(m.err)); } }; } catch { ok(null); }
   }); return helper;
 }
+const markOf = (url) => HASH[url.split('#')[0].replace(/^.*cars\//, '').replace('.json', '')]; let going = 0;
+// Whether a car is being fetched for the screen right now.
+export const busy = () => going > 0;
+async function ask(w, o) { return new Promise((ok, bad) => { const id = ++no; jobs.set(id, { ok, no: bad, on: o.on }); delete o.on; w.postMessage({ id, ...o }); }); }
 async function open(url, onP) {
-  const w = await worker(); if (w) try { return await new Promise((ok, bad) => { const id = ++no; jobs.set(id, { ok, no: bad, on: onP }); w.postMessage({ id, url: new URL(url, document.baseURI).href }); }); } catch (e) { if (e.message !== 'worker') throw e; }
-  let t = performance.now(); return unpack(await read(url, onP), async () => { if (performance.now() - t > 5) { await pause(); t = performance.now(); } });
+  const mark = markOf(url), w = await worker(); going++; try {
+    if (w) try { return await ask(w, { url: new URL(url, document.baseURI).href, mark, on: onP }); } catch (e) { if (e.message !== 'worker') throw e; }
+    let t = performance.now(); return await unpack(await read(new URL(url, document.baseURI).href, onP, mark), async () => { if (performance.now() - t > 5) { await pause(); t = performance.now(); } });
+  } finally { going--; }
 }
+// Puts a file on the device without opening it, and clears out the ones that have changed.
+export async function stash(url) { const u = new URL(url, document.baseURI).href, mark = markOf(url), w = await worker(); try { return w ? (await ask(w, { url: u, mark, only: true })).ok : await keep(u, mark); } catch { return false; } }
+export async function tidy() { const marks = Object.values(HASH), w = await worker(); try { if (w) await ask(w, { marks }); else await sweep(marks); } catch { /* next time */ } }
 // Set by the game: takes a list of shapes and pictures and puts them on the graphics card in small portions.
 export const card = { stage: null, warm: null };
 // Returns { parts: [{ part, grp, geo, lod }], mats: { group: textures } }.
@@ -37,7 +47,7 @@ const VP = 'attribute vec4 vcol, vdat; attribute float whl; varying vec3 vOP, vO
 const SRGB = 'vec3 toLin(vec3 c) { return mix(c / 12.92, pow((c + .055) / 1.055, vec3(2.4)), step(.04045, c)); }\n';
 const DIRT = '{ float dn = texture2D(uNoise, vOP.zy * .6 + vOP.x * .3).r, dn2 = texture2D(uNoise, vOP.zy * 2.7 + vOP.x * 1.9).g; float du = uDust * (.35 + .65 * smoothstep(1.1, .25, vOP.y)) * smoothstep(.12, .75, dn + dn2 * .3); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.27, .235, .18), clamp(du, 0., 1.) * .82 * OUTER); float mu = smoothstep(.02, .3, uMud * (1.25 - vOP.y) + (dn2 - .5) * .55 * uMud + (dn - .5) * .5 * uMud - .22); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.085, .058, .036), mu * .96 * OUTER); if (uSnowC > .01) { snz = smoothstep(.62, .88, vON.y) * smoothstep(.1, .5, uSnowC * 1.5 - .75 + texture2D(uNoise, vOP.xz * .8).r * .7 + dn2 * .4) * OUTER * step(.45, vOP.y) * (1. - uCab); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.6, .64, .71), snz); }';
 // Interpolated values can leave 0..1 at triangle edges, and a power of a negative number is not a number: clamp first.
-const AO = 'float aoV = clamp(vCol.a, 0., 1.), aoF = uCab > 0. ? pow(aoV + .05 * uCab, 1. - .62 * uCab) : aoV; reflectedLight.indirectDiffuse *= aoF * (1. + .9 * uCab); if (uCab > 0.) aoF = mix(aoF, aoV * .75, uCab); float dv0 = saturate(dot(geometryNormal, geometryViewDir)); float aoS = clamp(pow(max(dv0 + aoF, 1e-4), exp2(-12. * material.roughness - 1.)) - 1. + aoF, 0., 1.) * smoothstep(.0, .4, aoF); reflectedLight.indirectSpecular *= aoS; float aoD = mix(.22, 1., smoothstep(.02, .22, aoF)); reflectedLight.directDiffuse *= aoD; reflectedLight.directSpecular *= aoD;\n#ifdef USE_CLEARCOAT\nclearcoatSpecularIndirect *= smoothstep(.02, .55, aoF);\n#endif\n';
+const AO = 'float aoV = clamp(vCol.a, 0., 1.), aoF = uCab > 0. ? pow(aoV + .05 * uCab, 1. - .62 * uCab) : aoV; reflectedLight.indirectDiffuse *= aoF * (1. + 2.3 * uCab); if (uCab > 0.) aoF = mix(aoF, aoV * .75, uCab); float dv0 = saturate(dot(geometryNormal, geometryViewDir)); float aoS = clamp(pow(max(dv0 + aoF, 1e-4), exp2(-12. * material.roughness - 1.)) - 1. + aoF, 0., 1.) * smoothstep(.0, .4, aoF); reflectedLight.indirectSpecular *= aoS; float aoD = mix(.22, 1., smoothstep(.02, .22, aoF)); reflectedLight.directDiffuse *= aoD; reflectedLight.directSpecular *= aoD;\n#ifdef USE_CLEARCOAT\nclearcoatSpecularIndirect *= smoothstep(.02, .55, aoF);\n#endif\n';
 export function sharedUniforms() {
   return { uFlake: { value: 0 }, uPearl: { value: new THREE.Color('#000') }, uStripe: { value: 0 }, uStripeC: { value: new THREE.Color('#fff') }, uDust: { value: 0 }, uMud: { value: 0 }, uSnowC: { value: 0 }, uWear: { value: 0 }, uTint: { value: Array.from({ length: 20 }, () => new THREE.Vector4(0, 0, 0, 0)) }, uTintP: { value: Array.from({ length: 20 }, () => new THREE.Vector2(0.3, 0.5)) }, uLampA: { value: new THREE.Vector4(0, 0, 0, 0) }, uLampB: { value: new THREE.Vector4(0, 0, 0, 0) }, uHeadCol: { value: new THREE.Color('#f4f8ff') }, uAmb: { value: new THREE.Color('#ff8a4a') }, uScreen: { value: 1 }, uCab: { value: 0 }, uAmbY: { value: 0 }, uHub: { value: Array.from({ length: 4 }, () => new THREE.Vector4(0, -999, 0, 0)) }, uHubR: { value: new THREE.Vector4(0.33, 0.33, 0.33, 0.33) }, uUpW: { value: new THREE.Vector3(0, 1, 0) }, uPC: { value: new THREE.Color('#fff') } };
 }
@@ -52,7 +62,7 @@ export function uberMaterial(U, t = null) {
   const em = T && t.em, pm = T && t.pm && !!t.mr; const un = { ...U, uEmis: { value: em || null } }; // pm: the red channel of the roughness picture says where a painted panel is, and the colour picture holds only its shading there
   return patch(m, { key: 'caru' + (em ? 'E' : '') + (T ? 'T' : '') + (pm ? 'P' : ''), wet: true, occ: 'mix(smoothstep(.0, .45, vCol.a), .05 + .13 * vCol.a, uCab)', wetK: '(OUTER * (1. - uCab))', snow: -1, uniforms: un, vPars: VP, vBegin: VB, vNormal: VN, fPars: CODES + (em ? 'uniform sampler2D uEmis;\n' : '') + (pm ? 'uniform vec3 uPC;\n' : '') + '#define OUTER smoothstep(.16, .34, vCol.a)\n',
     fColor: /* glsl */`gCode = floor(vDat.z * 255. / 8. + .5); int ci = int(gCode); ${pm ? 'diffuseColor.rgb = mix(diffuseColor.rgb, uPC * diffuseColor.r * 1.36, texture2D(roughnessMap, vRoughnessMapUv).r * step(gCode, .5));' : ''} diffuseColor.rgb *= toLin(vCol.rgb); vec4 tn = uTint[ci]; if (tn.a > 0.) { float l = dot(diffuseColor.rgb, vec3(.3, .6, .1)); diffuseColor.rgb = mix(diffuseColor.rgb, tn.rgb * ${T ? 'clamp(.35 + l * tn.a * 6., .3, 1.7)' : '1.'}, step(.001, tn.a)); }
-      vec4 wv = vec4(0.); if (gCode == 17.) { wv = weave(vOP, vON); diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(.006), vec3(.028), wv.z), wv.w); } if (uCab > 0.) diffuseColor.rgb += uCab * .017 * (1. - smoothstep(0., .09, dot(diffuseColor.rgb, vec3(.33))));\n` + DIRT + ' }',
+      vec4 wv = vec4(0.); if (gCode == 17.) { wv = weave(vOP, vON); diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(.006), vec3(.028), wv.z), wv.w); } if (uCab > 0.) diffuseColor.rgb += uCab * .026 * (1. - smoothstep(0., .09, dot(diffuseColor.rgb, vec3(.33))));\n` + DIRT + ' }',
     fRough: /* glsl */`{ roughnessFactor *= vDat.y; if (uTint[ci].a > 0.) roughnessFactor = uTintP[ci].x; roughnessFactor = clamp(roughnessFactor, .045, 1.); roughnessFactor = mix(roughnessFactor, .92, max(snz, clamp(uDust * .6 + uMud, 0., 1.) * OUTER * step(vOP.y, 1.2))); }`,
     fNormal: 'if (wv.w > .01) normal = normalize(normal + mat3(viewMatrix) * vec3(wv.x * .5, 0., wv.y * .5) * wv.w);',
     fMetal: 'metalnessFactor *= vDat.x; if (uTint[ci].a > 0.) metalnessFactor = uTintP[ci].y; metalnessFactor *= 1. - snz;',
