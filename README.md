@@ -279,6 +279,14 @@ Kuru fırça boyayı çizer. Wax yalnız temiz boyaya tutunur ve aracın daha ge
 | `lans.js` | Lans, fırça, su ve köpük topakları |
 | `yikama.js` | Yıkama modu |
 
+## Kendi oto yıkama dükkânın
+
+Her il ve ilçede, Meridian'da da, üç peronlu bir yıkama merkezi vardır (`js/yikama/alan.js`, `centre`). Kasadaki mor halkadan ya da şirket ekranından satın alınır (`js/yikama/isletme.js`, `BIZ.wash`); çatısına senin tabelan asılır. Müşteriler arabalarıyla gelir, yan taraftaki yerlerde sıra bekler, boşalan perona girer. Soldaki peron sana kalır; kendi dükkânında su ve köpük sana bedavadır.
+
+Perondaki arabanın yanında etkileşim tuşuna basınca siparişi sen alırsın (`js/yikama/dukkan.js`): ekranda istenen adımlar (sıcak su, köpük, pembe köpük, fırça, durulama, wax, kurulama) ve ne kadarının bittiği görünür. "Teslim et" deyince müşteri temizliğe ve yapılan adımlara göre öder, iyi ve hızlı işe bahşiş bırakır. Köpüklü ya da çamurlu arabaya bez sürmek boyayı çizer. Yıkamacı işe alırsan sen yokken de çalışırlar. Başka illerdeki merkezleri şube olarak alabilirsin.
+
+Yıkamanın son adımı bezle kurulamadır ve kendi arabanda da vardır: durulanan arabada su damlaları kalır, bezin geçtiği yer kurur; kurulamadan çıkarsan rüzgârda yavaş yavaş kurur.
+
 ## Servis
 
 Tamirhanede yapılacak işleri seç; her işin ücreti ve süresi var. Beklersen oyun saati ilerler, bırakırsan ikame araçla devam edersin ve araç hazır olunca garajına gelir. Fren, şanzıman ve süspansiyon da aşınır ve sürüşü gerçekten etkiler.
