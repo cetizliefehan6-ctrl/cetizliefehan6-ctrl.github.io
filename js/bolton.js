@@ -43,9 +43,6 @@ export const TIP_COLORS = { black: ['#141517', 0.35, 0.7], titan: ['#7a6bd0', 0.
 export function buildTips(id) {
   const g = new GeoBuilder(), dk = srgb('#0b0b0c'), T = SHAPE[id].tips; for (const s of [-1, 1]) { const q = T.filter((p) => p[0] * s > 0).sort((a, b) => Math.abs(a[0]) - Math.abs(b[0]))[0]; if (!q) continue; const r = clamp(q[3], 0.036, 0.055), x = q[0] - s * (r * 2.35 + 0.02), y = q[1], z = q[2]; g.geo(new THREE.CylinderGeometry(r, r * 0.94, 0.22, 22, 1, true), mat4(x, y, z - 0.12, 0, 1, Math.PI / 2), W); g.geo(new THREE.TorusGeometry(r, 0.0055, 6, 22), mat4(x, y, z - 0.012), W); g.geo(new THREE.CylinderGeometry(r * 0.86, r * 0.86, 0.2, 18, 1, true), mat4(x, y, z - 0.12, 0, [-1, 1, 1], Math.PI / 2), dk); g.geo(new THREE.CircleGeometry(r * 0.9, 18), mat4(x, y, z - 0.09), dk); } return g.build();
 }
-export const TIRE_MARK = { road: null, sport: '#f2c21a', slick: '#e03224', drift: '#c23bd6', rain: '#2f7bff', terrain: '#f4f4f1', winter: '#9fe3ff', season: '#7fd08a' };
-// Painted ring on the outer wall of a tyre lying along x, outer side towards -x.
-export const tyreRing = (r, w, rim) => new THREE.TorusGeometry(rim + (r - rim) * 0.5, 0.0065, 6, 56).rotateY(Math.PI / 2).translate(-(w / 2) * 0.985, 0, 0);
 // Snow chain round a tyre lying along x: a zigzag over the tread and a cable on each side wall.
 class Zigzag extends THREE.Curve {
   constructor(r, w, n) { super(); this.r = r; this.w = w; this.n = n; }

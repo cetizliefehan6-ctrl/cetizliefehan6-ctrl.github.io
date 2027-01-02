@@ -1,6 +1,7 @@
 // Tunable constants: world size, graphics presets, vehicle catalogue and prices.
 import { SHAPE } from './carData.js';
 import './bikeData.js';
+import { OWN_RIMS } from './lastik/adlar.js';
 import { CARS_NEW } from './arrivals.js';
 import { BIKE_ORDER, MORE, MOTO } from './motoData.js';
 
@@ -313,7 +314,8 @@ export const PAINTS = [
 ];
 export const FINISHES = { gloss: ['Gloss', 'Parlak'], metallic: ['Metallic', 'Metalik'], pearl: ['Pearl', 'Sedefli'], satin: ['Satin', 'Saten'], matte: ['Matte', 'Mat'] };
 // Rims and steering wheels: the factory ones, or those of any other car in the catalogue.
-export const RIMS = { std: ['Factory', 'Orijinal'], ...Object.fromEntries(ALL_CARS.map((k) => [k, [VEHICLES[k].short, VEHICLES[k].short]])) };
+// Rims of other cars are no longer sold; whoever has a set keeps it.
+export const RIM_SHOP = { std: ['Factory', 'Orijinal'], ...OWN_RIMS }, RIMS = { ...RIM_SHOP, ...Object.fromEntries(ALL_CARS.map((k) => [k, [VEHICLES[k].short, VEHICLES[k].short]])) };
 export const RIM_COLORS = ['#c9ccd0', '#6b7076', '#17181a', '#b08d4f', '#f0f0ee', '#a11c25'];
 export const LED_COLORS = ['#ff2b3d', '#ff7a1a', '#ffd21f', '#2bff88', '#1fd6ff', '#3a5bff', '#b23cff', '#ffffff'];
 export const CALIPERS = ['#d0282a', '#f2b705', '#1746a2', '#1f8a4c', '#e8501a', '#c9ccd0', '#17181a', '#6a2c70'];

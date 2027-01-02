@@ -20,7 +20,7 @@ export const HASH = {
   'cloud-parts': 'a04ac806',
   'cloud': 'bebcf349',
   'cls-parts': '5adcef00',
-  'cls': '018057d0',
+  'cls': 'c7b95bf4',
   'cub': 'c8266a19',
   'ds19-parts': '23bcc9b8',
   'ds19': '74698ec1',

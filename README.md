@@ -46,6 +46,7 @@ Telefonda ekrandaki direksiyon, pedallar ve düğmeler, bilgisayarda oyun kolu d
 - `js/vehicle.js`, `vehiclePhysics.js`, `maintenance.js`, `traffic.js`: sürüş, fizik, bakım ve trafik
 - `js/setup.js`, `tuneui.js`: parça ve ayarların etkisi, dinamometre, ayar ekranı
 - `js/tyres.js`: lastik sıcaklığı, basıncı, aşınması ve patlaması
+- `js/lastik/`: lastiklerin ve kendi jantlarımızın görünüşü. `doku.js` sekiz lastik tipinin diş ve yanak resmini çizer, `sekil.js` lastiğin gövdesini, `jant.js` 14 jant tasarımını arabanın ölçüsüne göre kurar; `index.js` fabrika lastiğini tekerden ayırır, `egri.js` modelde eğik duran tekerleri düzeltir, `motor.js` ve `zincir.js` motosiklet tekerleri içindir. Menüdeki küçük resimler `css/jant.webp`
 - `js/trip.js`, `cluster.js`: yol bilgisayarı, araç teşhisi ve dijital göstergeler
 - `js/human.js`, `walker.js`, `pedestrians.js`: karakter ve yayalar
 - `js/properties.js`, `career.js`, `shops.js`, `phone.js`: mülk, kariyer, mekân ekranları ve telefon
@@ -180,6 +181,8 @@ Bellekte bir harita, sınıra yaklaşınca iki harita durur (`js/tr/akis.js`, `j
 Oyuncular aynı yolda birlikte sürmez; konvoy ve kulüp üyeleri bilgisayar sürücüleridir. Web sitesi sürümünde araç buluşmalarında son bir haftada oynamış gerçek oyuncuların araçları da durur.
 
 ## Lastik ve ayar
+
+Lastik tipi seçilince lastiğin kendisi değişir: yaz, dört mevsim, kış, yağmur, spor, drift, yarış ve arazi lastiklerinin diş deseni, omuzu ve yanak yazısı ayrıdır (motosikletlerde de). Jantlar oyunun kendi 14 tasarımıdır: yıldız, çift kol, çatal, örgü, türbin, kar tanesi, hançer, telli, sac, retro, ışın, aero, petek, pervane.
 
 Her lastiğin kendi sıcaklığı, basıncı ve dişi vardır; soğuk, aşırı sıcak, yanlış basınçlı ya da aşınmış lastik daha az tutar. Sert çarpma lastiği patlatabilir: dur ve E'ye bas (ya da telefondan Aracım) ve yedek lastiği tak. Garajdaki **Performans** bölümü on iki parçayı, **Ayar** bölümü on üç ayarı ve hazır ayarları (Sokak, Pist, Drift, Arazi, Uzun yol) içerir; tablo fabrika hâli ile şimdiki değerleri yan yana gösterir.
 

@@ -89,7 +89,7 @@ class Drift { // scores slides: longer, faster and wider angles are worth more, 
   lose() { if (this.cur > 300) this.g.ui.pop(L('Drift lost', 'Drift bozuldu'), ''); this.cur = 0; this.t = 0; this.gap = 0; this.mult = 1; }
 }
 
-const HEAVY = new Set(['c7', 'e46', 'f500', 'g63', 'giulia', 'gls', 'golf', 'golfb', 'hako', 'ken', 'm5', 'mini', 'p504', 's', 'tr6']), SLIM = new Set(['pgt', 'beetle', 'cayenne', 'cls', 'm340', 'nsx', 'r34', 'f850', 'mx5', 'p959', 'bravo', 'cafe', 'cb11', 'cub', 'ds200', 'dt125', 'duke', 'fat', 'glide', 'herald', 'hyper', 'izh', 'kx300', 'mt07', 'nc7', 'r3', 'rod', 'v4', 'vino', 'ybr']);
+const HEAVY = new Set(['c7', 'e46', 'f500', 'g63', 'giulia', 'gls', 'golf', 'golfb', 'hako', 'ken', 'm5', 'mini', 'p504', 's', 'tr6']), SLIM = new Set(['m3', 'e60', 'lada', 'sl3', 'baleno', 'cloud', 's800', 'pgt', 'beetle', 'cayenne', 'cls', 'm340', 'nsx', 'r34', 'f850', 'mx5', 'p959', 'bravo', 'cafe', 'cb11', 'cub', 'ds200', 'dt125', 'duke', 'fat', 'glide', 'herald', 'hyper', 'izh', 'kx300', 'mt07', 'nc7', 'r3', 'rod', 'v4', 'vino', 'ybr']);
 export class Game {
   constructor(canvas) { this.canvas = canvas; this.state = 'loading'; this.time = 0; this.focus = new THREE.Vector3(); this.viewDir = new THREE.Vector3(0, 0, -1); this.acc = 0; this.frame = 0; this.pins = 0; this.ft = 1 / 60; this.VehiclePhysics = VehiclePhysics; this.MotoPhysics = MotoPhysics; this.saveT = 20; this.nearT = 0; this.city = 0; this.sea = 0; this.nature = 0; }
   get settings() { return this.save?.data?.settings; }

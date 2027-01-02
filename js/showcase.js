@@ -8,7 +8,7 @@ import { G } from './materials.js';
 import { BIZ, DEALS } from './business.js';
 import { CAR_LEVEL } from './career.js';
 import { SELLER, brandOf } from './gallery.js';
-import { RIMS, L, VEHICLES } from './config.js';
+import { RIM_SHOP, L, VEHICLES } from './config.js';
 import { SPOILERS, carValue, defaultCar, valueParts } from './customization.js';
 import { RNG, clamp, damp, esc, fmtMoney } from './util.js';
 
@@ -18,7 +18,7 @@ export const TEST_TIME = 150;
 export const power = (id) => Math.round(Math.max(...VEHICLES[id].torque.map(([r, t]) => (r * t) / 7127)));
 // How the regulars at the meets have changed their cars: always the same for the same person.
 export function theirLook(name, id, paint) {
-  const r = new RNG(seed(name + id)), l = { ...defaultCar(id).look, paint, plateText: name.slice(0, 7).toUpperCase() }, rims = Object.keys(RIMS), wings = Object.keys(SPOILERS); if (r.chance(0.7)) l.rim = r.pick(rims); if (r.chance(0.5)) l.rimColor = r.pick(['#16181b', '#c9a227', '#e9e6df', '#a11c25']); if (r.chance(0.4)) l.spoiler = r.pick(wings); if (r.chance(0.35)) l.kit = true; if (r.chance(0.6)) l.height = -0.01 - r.range(0, 0.03); if (r.chance(0.3)) { l.stripe = 1 + Math.floor(r.range(0, 2.9)); l.stripeColor = r.pick(['#f4f4f1', '#16181b', '#c8102e']); } if (r.chance(0.5)) l.caliper = r.pick(['#c8102e', '#f2b705', '#1746a2']); if (r.chance(0.35)) l.finish = r.pick(['matte', 'satin', 'pearl']); if (r.chance(0.3)) l.led = r.pick(['#3fd0ff', '#ff3bd4', '#7dff6b']); return l;
+  const r = new RNG(seed(name + id)), l = { ...defaultCar(id).look, paint, plateText: name.slice(0, 7).toUpperCase() }, rims = Object.keys(RIM_SHOP), wings = Object.keys(SPOILERS); if (r.chance(0.7)) l.rim = r.pick(rims); if (r.chance(0.5)) l.rimColor = r.pick(['#16181b', '#c9a227', '#e9e6df', '#a11c25']); if (r.chance(0.4)) l.spoiler = r.pick(wings); if (r.chance(0.35)) l.kit = true; if (r.chance(0.6)) l.height = -0.01 - r.range(0, 0.03); if (r.chance(0.3)) { l.stripe = 1 + Math.floor(r.range(0, 2.9)); l.stripeColor = r.pick(['#f4f4f1', '#16181b', '#c8102e']); } if (r.chance(0.5)) l.caliper = r.pick(['#c8102e', '#f2b705', '#1746a2']); if (r.chance(0.35)) l.finish = r.pick(['matte', 'satin', 'pearl']); if (r.chance(0.3)) l.led = r.pick(['#3fd0ff', '#ff3bd4', '#7dff6b']); return l;
 }
 export class Showcase {
   constructor(g) { this.g = g; this.it = null; this.m = null; this.open = false; this.seat = null; this.td = null; this.near = null; this.t = 0; this.ph = null; this.v = new THREE.Vector3(); this.q = new THREE.Quaternion(); this.e = new THREE.Euler(0, 0, 0, 'YXZ'); this.more = []; }

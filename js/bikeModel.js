@@ -1,4 +1,5 @@
 // Motorcycles on screen: a frame that leans, a fork that turns and dips, a swingarm, the side stand, live handlebar mirrors and the display between the grips.
+import { loosen, shoeBike } from './lastik/motor.js';
 import * as THREE from 'three';
 import { SHAPE, UI3D } from './carData.js';
 import { CarModel, Cockpit, panel, screenTex } from './carModel.js';
@@ -20,14 +21,18 @@ export class BikeModel extends CarModel {
   lean(phi, dt = 1) { this.parked = damp(this.parked, phi === null ? 1 : 0, 7, dt); this.phi = phi === null ? damp(this.phi, this.park, 6, dt) : phi; this.posture(); }
   fill(d) {
     const S = this.S, at = { body: [this.body, [0, 0, 0]], fork: [this.fork, S.head], legs: [this.legs, S.head], rimF: [this.rimF, [0, S.rF, -S.axF]], rimR: [this.rimR, [0, S.rR, -S.axR]], swing: [this.swing, S.pivot], stand: [this.prop, S.stand] }; if (S.lev) for (const [k, q] of [['levL', S.lev.L], ['levR', S.lev.R]]) { at[k] = [this[k], q]; this[k].position.set(q[0] - S.head[0], q[1] - S.head[1], q[2] - S.head[2]); } this.mats = d.mats; this.hang = (n, m) => { this.body.add(m); return m; };
-    for (const p of d.parts) { const [to, o] = at[p.part] || at.body, m = this.add(p, d.mats, to); m.position.set(-o[0], -o[1], -o[2]); } if (!d.parts.some((p) => p.part === 'stand')) this.leg(); this.still.dispose(); this.still = null; this.ready = true; const l = this.look; this.look = null; this.apply(l); this.setInside(this.inside); for (const q of this.dents) this.press(...q); for (const f of this.waiting) f(this); this.waiting.length = 0;
+    loosen(d, this.id, S); this.rimM = []; for (const p of d.parts) { const [to, o] = at[p.part] || at.body, m = this.add(p, d.mats, to); m.position.set(-o[0], -o[1], -o[2]); if (p.part === 'rimF' || p.part === 'rimR') this.rimM.push([m, p]); } if (!d.parts.some((p) => p.part === 'stand')) this.leg(); this.still.dispose(); this.still = null; this.ready = true; const l = this.look; this.look = null; this.apply(l); this.setInside(this.inside); for (const q of this.dents) this.press(...q); for (const f of this.waiting) f(this); this.waiting.length = 0;
   }
   dispose() { if (this.legM) { for (const o of this.prop.children) o.geometry.dispose(); this.legM.dispose(); } super.dispose(); }
   // A plain side stand for machines whose model has none: long enough for the lean at rest.
   leg() { const l = (this.S.stand[1] - 0.02) / 0.878, m = (this.legM = new THREE.MeshStandardMaterial({ color: '#17191b', roughness: 0.5, metalness: 0.6 })), rod = new THREE.Mesh(new THREE.CylinderGeometry(0.0085, 0.011, l, 10), m), foot = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.05, 0.008), m), hub = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.03, 12), m); rod.rotation.x = Math.PI / 2; rod.position.z = l / 2; foot.position.z = l - 0.004; foot.rotation.y = 0.45; hub.rotation.z = Math.PI / 2; for (const o of [rod, foot, hub]) { o.castShadow = true; this.prop.add(o); } }
   // Fingers pull the levers towards the grips: the clutch on the left, the front brake on the right.
   hands(clutch, brake) { this.levL.quaternion.setFromAxisAngle(this.axis, 0.36 * clutch); this.levR.quaternion.setFromAxisAngle(this.axis, -0.33 * brake); }
-  piece() { return null; } fitWheels() {} fitSteering() {} turn() {} press4() {} clearWheels() {} tintGlass() {}
+  piece() { return null; } fitSteering() {} turn() {} press4() {}
+  // Another kind of tyre, or the modelled one again.
+  fitWheels() { const k = this.look.tireType; if (!this.rimM || (this.shod || 'road') === k) return; this.clearWheels(); this.shod = k; this.wm = shoeBike(this, this.rimM, k); }
+  clearWheels() { for (const m of this.wm || []) { m.removeFromParent(); const i = this.list.indexOf(m); if (i >= 0) this.list.splice(i, 1); m.geometry.dispose(); } this.wm = []; }
+  tintGlass() {}
   setInside(on) { this.inside = on; this.redraw(); }
   plates() {
     const l = this.look, t = plateTexture2(l.plateText, l.plate), q = this.S.plate.R; this.plateT?.dispose(); this.plateT = t; if (!this.plateM) { this.plateM = new THREE.MeshStandardMaterial({ roughness: 0.4, metalness: 0.1 }); const m = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 0.15), this.plateM), o = new THREE.Group(); m.rotation.x = q[2]; m.position.set(0, q[0], q[1] + 0.002); o.add(m); this.body.add(o); this.plateO = [o]; } this.plateM.map = this.plateM.emissiveMap = t; this.plateM.emissive.set('#ffffff'); this.plateM.emissiveIntensity = 0; this.plateM.needsUpdate = true;
