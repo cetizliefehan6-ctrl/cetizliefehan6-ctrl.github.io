@@ -77,7 +77,7 @@ export class Roads {
       const mine = same ? 1 : -1; if (S) { if (same && S.gate) { if (z.green === 1 && z.pt > 2) S.gate = false; else { S.steer(c, q); q.stop = q.v0 = 0.01; c.sh = 0; return; } } if (same && d < 14) c.sh = -2 * laneOffset(sp, 0); continue; } if (d > 0) { if (d < 70 && d > (same ? 14.5 : 1.5) && z.green !== mine) { q.stop = Math.min(q.stop, Math.max(0.01, d - (same ? 17 : 4))); continue; } if (same && d < 15) c.sh = -2 * laneOffset(sp, 0); } else { q.v0 = Math.min(q.v0, 7); if (same && out < -2) c.sh = -2 * laneOffset(sp, 0); }
     }
     if (S) { S.steer(c, q); return; } this.rescue.letIn(c, q);
-    if (c.give) { const s = this.rescue.near(c); if (s && c.give === 1) { if (sp.lanes > 1 && c.lane === 0 && T.room(c, 1)) { c.lane = 1; c.chg = 5; T.plan(c); } c.sh += sp.lanes > 1 && c.lane === 0 ? -0.75 : 0.95; q.v0 = Math.min(q.v0, s.f < 48 ? 1.3 : 6); } else if (s) { c.sh += 0.85; q.v0 = Math.min(q.v0, 6); } return; }
+    if (c.give) { const s = this.rescue.near(c), side = clamp(sp.w / 2 - laneOffset(sp, c.lane) - c.wid / 2 - 0.25, 0.7, 1.7); /* as far to the right as the road allows */ if (s && c.give === 1) { if (sp.lanes > 1 && c.lane === 0 && T.room(c, 1)) { c.lane = 1; c.chg = 5; T.plan(c); } c.sh += sp.lanes > 1 && c.lane === 0 ? -0.75 : side; q.v0 = Math.min(q.v0, s.f < 48 ? 1.3 : 6); } else if (s) { c.sh += side; q.v0 = Math.min(q.v0, 6); } return; }
     if (sp.lanes === 1) this.passing.rule(T, c, q, dt);
   }
   // Who may drive through the single lane: green changes when the last car of the other side is out.
