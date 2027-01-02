@@ -138,6 +138,23 @@ Hepsi Sketchfab'da açık lisansla paylaşılmıştır; oyun için sadeleştiril
 | Sıcak hava balonu | Hot Air Balloon | volbergd | CC BY 4.0 | https://sketchfab.com/3d-models/a0fe31afa2274bd78a13bbbf06f30aaa |
 | Simit arabası | Simitçi - Street Vendor Car | paraverun | CC BY 4.0 | https://sketchfab.com/3d-models/f1c3d0d283aa4472b411853bab7d8a78 |
 
+## Ağaçlar ve çalılar
+
+Modeller iki ayrıntı düzeyine indirildi, yaprak resimleri sıklaştırıldı ve renkleri ayarlandı, boyları değiştirildi; hepsi `lm/agac.json` içinde. Çimen ve kır çiçekleri oyunun kendi çizimidir.
+
+| Model | Yapan | Lisans | Kaynak | Oyunda |
+| --- | --- | --- | --- | --- |
+| Oak tree | evolveduk | CC BY 4.0 | https://sketchfab.com/3d-models/6468dd4d3eb240ef902b9057d9913606 | meşe |
+| Maple Tree | evolveduk | CC BY 4.0 | https://sketchfab.com/3d-models/b5e945e7abcc471da6547c04e314774c | çınar yapraklı ağaç |
+| Beech tree | evolveduk | CC BY 4.0 | https://sketchfab.com/3d-models/0983d8933531491f9be71c669e8a907b | kayın |
+| Elm tree | evolveduk | CC BY 4.0 | https://sketchfab.com/3d-models/f36443d3e59946bfa38b3f5cb90ea5fa | kavak |
+| Pine Tree | evolveduk | CC BY 4.0 | https://sketchfab.com/3d-models/d45218a3fab349e5b1de040f29e7b6f9 | çam |
+| Fir tree | evolveduk | CC BY 4.0 | https://sketchfab.com/3d-models/3f39aa5485e94477a36b435f7a1a8b54 | köknar |
+| Juniper | evolveduk | CC BY 4.0 | https://sketchfab.com/3d-models/e74c7156984542c2a4cdf6ce8a0c8e96 | servi |
+| Date Palm | evolveduk | CC BY 4.0 | https://sketchfab.com/3d-models/11acf710e6c149daa8d6fb8cdc5d087f | palmiye |
+| Round Bush | scadl | CC BY 4.0 | https://sketchfab.com/3d-models/f3270315074346549abe21f207685441 | zakkum |
+| Laurel Bush | scadl | CC BY 4.0 | https://sketchfab.com/3d-models/2616665bf38b4ff7b62c5452629bd5b1 | defne |
+
 ## Ses kayıtları
 
 Hepsi Freesound'da açık lisansla paylaşılmış gerçek kayıtlardır (kaynak veri kümesi: `benjamin-paine/freesound-laion-640k`). Oyun için kesildi, motor kayıtları devir devir ayrılıp kesintisiz döngülere çevrildi, seviyeleri eşitlendi (`sound/`). Bir kayıttaki motor, oyundaki benzer motorlu araçlara ses verir; marka ya da kayıt sahibi oyunu desteklemiş sayılmaz.

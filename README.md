@@ -237,6 +237,14 @@ Göstergenin yanındaki düğme, **N** tuşu ya da araç kontrolleri menüsü. S
 
 Kural ihlalini gören devriye sirenini açıp arkana takılır ve megafondan seslenir. Durursan cezayı yazar, durmazsan kaçma cezası eklenir. Megafon kayıtları açık konuşma modelleriyle üretildi: Türkçe Piper "fettah" (CC0), İngilizce Piper "libritts_r" (CC BY 4.0).
 
+## Ağaçlar, çimen ve çiçekler
+
+Ağaçlar gerçek 3D modellerdir (`lm/agac.json`, `js/bitki/turler.js`): meşe, çınar, kayın, kavak, çam, köknar, servi ve palmiye; yanlarında zakkum ve defne çalıları (`js/bitki/cali.js`). Yakındaki ağaç tam ayrıntılı, biraz ötedeki sade, uzaktaki aynı modelin resmidir; bütün uzak orman tek çizimdir. Türler bölgeye ve yüksekliğe göre seçilir: kıyıda palmiye ve servi, yüksekte köknar, bozkırda kavak. Sonbaharda sararır, kışın yaprak döker.
+
+Çimen ve kır çiçekleri de resim değil, bükülen gerçek yapraklardır (`js/bitki/cim.js`) ve bütün grafik ayarlarında vardır; telefonda sayıları azalır. Rüzgârda sallanır, bozkırda sararır, karda kısalır. Çiçekler (gelincik, papatya, hardal, mor çiçek) ilkbahar ve yazın açar. Arabanın altında çimen yatar, kabine girmez.
+
+Yolun üstünde ağaç durmaz: dikilen her ağacın asfalta uzaklığı ölçülür, yola ve benzinlik, otopark, dükkân girişlerine denk gelenler dikilmez, yol kenarındakilerin dalları şeride taşmayacak kadar budanır. Model dosyası gelmezse oyunun kendi çizdiği ağaçlar kullanılır.
+
 ## Yol olayları
 
 Serbest sürüşte yolun ilerisinde kendiliğinden olaylar çıkar (`js/yol/`). Sıklığı Ayarlar > Yol olayları'ndan değişir: Yok, Az, Normal, Çok.
