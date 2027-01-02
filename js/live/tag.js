@@ -11,6 +11,6 @@ export class Tag {
   clear() { const x = (this.x ||= this.c.getContext('2d')); x.clearRect(0, 0, 512, 160); x.textBaseline = 'middle'; return x; }
   pill(a, b, w, h, col) { const x = this.x; x.fillStyle = col; x.beginPath(); x.roundRect(a, b, w, h, 14); x.fill(); }
   // Stays readable from afar without growing into the sky.
-  at(x, y, z, cam, size = 1, far = 170) { const s = this.s, d = Math.hypot(x - cam.x, y - cam.y, z - cam.z); s.visible = d < far; if (!s.visible) return; const k = Math.min(Math.max(d * 0.105, 1.5), 7.5) * size; s.position.set(x, y, z); s.scale.set(k, k * 0.3125, 1); s.material.opacity = Math.min(1, (far - d) / 30); }
+  at(x, y, z, cam, size = 1, far = 170) { const s = this.s, d = Math.hypot(x - cam.x, y - cam.y, z - cam.z); s.visible = d < far; if (!s.visible) return; const k = Math.min(Math.max(d * 0.2, 2), 15) * size; s.position.set(x, y, z); s.scale.set(k, k * 0.3125, 1); s.material.opacity = Math.min(1, (far - d) / 30); }
   dispose() { this.s.removeFromParent(); this.t.dispose(); this.s.material.dispose(); }
 }
