@@ -66,6 +66,14 @@ Bütün modeller oyun için değiştirildi: küçültüldü, parçalara ayrıld�
 | w212 | Mercedes E Class W212, oyun için uyarlandı | better_peter | CC BY 4.0 | https://sketchfab.com/3d-models/119c5e10733142b197aa53b86f6aeb04 |
 | hako | 1970 Nissan Skyline - High Poly Interior, oyun için uyarlandı | marc.edouard.lepine17 | CC BY 4.0 | https://sketchfab.com/3d-models/b00cbb09d26449d3ae89f0ec3f534bfe |
 | sx180 | Nissan 180sx, oyun için uyarlandı | autoNgraphic | CC BY 4.0 | https://sketchfab.com/3d-models/b37cea6e8a864a2aa602934ddb0e6ff0 |
+| baleno | Suzuki Esteem 1998, oyun için uyarlandı | temp0.crazy | CC BY 4.0 | https://sketchfab.com/3d-models/d0ef65285179484191b75602d67804a1 |
+| tam | 1970 Pontiac Firebird Trans Am, oyun için uyarlandı | everhard | CC BY 4.0 | https://sketchfab.com/3d-models/192ee303d279425b974ccfe4eb3edfff |
+| evo9 | Mitsubishi Lancer Evolution IX, oyun için uyarlandı | benitkibabu | CC BY 4.0 | https://sketchfab.com/3d-models/ee88ad9414884bdabaf0658943ac339b |
+| cloud | Rolls Royce Silver Cloud, oyun için uyarlandı | bluoppVR | CC BY 4.0 | https://sketchfab.com/3d-models/ad12592850754489896ba42fb4f2fe06 |
+| lada | VAZ-2106, oyun için uyarlandı | domhathair | CC BY 4.0 | https://sketchfab.com/3d-models/a73b3cdeddd846209bf7c73d5f04d20f |
+| ds19 | Citroën DS 19, oyun için uyarlandı | Jitske_Bauwens | CC BY 4.0 | https://sketchfab.com/3d-models/0f18d5dc34324abc9c1386cc30e961d7 |
+| zonda | Pagani Zonda C12, oyun için uyarlandı | jpo1703 | CC BY 4.0 | https://sketchfab.com/3d-models/de954b33bc8e4552903f98941ae41be2 |
+| izh | IZH - Planeta 2, oyun için uyarlandı | kreems | CC BY 4.0 | https://sketchfab.com/3d-models/3446c094b7294fda869840896bd7eb22 |
 | vsp | Vespa 150 highpoly, oyun için uyarlandı | Alex_Z | CC BY 4.0 | https://sketchfab.com/3d-models/7ca014ea716c4439bbc504ecdcd33629 |
 | tri9 | Three Cylinder Naked Street Bike, oyun için uyarlandı | jamie3d | CC BY 4.0 | https://sketchfab.com/3d-models/0897a975845647919728095d117a6255 |
 | herald | Classic Motorbike, oyun için uyarlandı | DeclanLea14 | CC BY 4.0 | https://sketchfab.com/3d-models/24158b63a5ed4e9f90b2b8f6b37dc399 |

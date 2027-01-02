@@ -30,7 +30,7 @@ export const JOBS = [
   { id: 'photo_light', type: 'photo', lv: 2, spot: 'light', name: ['Edge of the Cape', 'Burnun Ucu'], reward: [800, 1700, 3200] },
   { id: 'photo_ship', type: 'photo', lv: 3, spot: 'ship', name: ['Harbour Giants', 'Liman Devleri'], reward: [900, 1900, 3600] },
 ];
-const near = (net, x, z) => { const n = net.nearest(x, z, 220), o = net.at(n.e, clamp(n.s, n.e.trimA + 4, n.e.len - n.e.trimB - 4), (n.side >= 0 ? 1 : -1) * n.e.spec.w * 0.27, {}); const d = n.side >= 0 ? 1 : -1; return { x: o.x, y: o.y, z: o.z, yaw: Math.atan2(-o.tx * d, -o.tz * d) }; };
+const near = (net, x, z) => { const n = net.nearest(x, z, 220) || net.nearest(x, z, 1200); if (!n) return null; const o = net.at(n.e, clamp(n.s, n.e.trimA + 4, n.e.len - n.e.trimB - 4), (n.side >= 0 ? 1 : -1) * n.e.spec.w * 0.27, {}); const d = n.side >= 0 ? 1 : -1; return { x: o.x, y: o.y, z: o.z, yaw: Math.atan2(-o.tx * d, -o.tz * d) }; };
 export const JobRules = {
   // Works out where every job starts and ends, and fair times from the length of the road between.
   setupJobs() {

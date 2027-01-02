@@ -4,7 +4,7 @@ import { clamp, clamp01, lerp, smoothstep } from './util.js';
 
 const curve = (c, r) => { if (r <= c[0][0]) return c[0][1] * clamp01(r / c[0][0]); for (let i = 1; i < c.length; i++) if (r < c[i][0]) return lerp(c[i - 1][1], c[i][1], (r - c[i - 1][0]) / (c[i][0] - c[i - 1][0])); return c[c.length - 1][1] * Math.max(0.5, 1 - (r - c[c.length - 1][0]) * 0.0003); };
 // Cars whose engine breathes without a turbocharger. Boost settings do nothing until a turbo is fitted.
-const NA = ['c7', 'm3', 'spyder', 'mt07', 'duke', 'vino', 'bravo', 'cub', 'r3', 'v4', 'ds200', 'dt125', 'kx300', 'rod', 'glide', 'hyper', 'e46', 'ae86', 'mini', 'sl3', 'nsx', 'giulia', 'f500', 'mx5', 'beetle', 'ken', 'z280', 's800', 'tr6', 'f850', 'mach', 'volga', 'p504', 'evo190', 'w212', 'hako', 'vsp', 'ybr', 'herald', 'cafe', 'nc7', 'cb11', 'tri9', 'fat'];
+const NA = ['c7', 'm3', 'spyder', 'mt07', 'duke', 'vino', 'bravo', 'cub', 'r3', 'v4', 'ds200', 'dt125', 'kx300', 'rod', 'glide', 'hyper', 'e46', 'ae86', 'mini', 'sl3', 'nsx', 'giulia', 'f500', 'mx5', 'beetle', 'ken', 'z280', 's800', 'tr6', 'f850', 'mach', 'volga', 'p504', 'evo190', 'w212', 'hako', 'vsp', 'ybr', 'herald', 'cafe', 'nc7', 'cb11', 'tri9', 'fat', 'baleno', 'tam', 'cloud', 'lada', 'ds19', 'zonda', 'izh'];
 export const boosted = (id, up) => !NA.includes(id) || (up.turbo || 0) > 0;
 // Every setting: name, what it does, range, step, factory value, unit and the part level that unlocks it.
 export const SETUP = {

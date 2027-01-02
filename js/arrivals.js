@@ -1,4 +1,5 @@
 // The newest arrivals: eleven cars and eight motorcycles. Everything the game has to know about them stands here; the lists they belong to take it from this file.
+import { CARS_27, LEVEL_27, PAINT_27, CLASS_27, EQUIP_27, DIAL_27, KINDS_27, ENGINES_27, TAKES_27, SIGN_27, PIPES_27, ONE_27, BIKES_27, BIKE_EQUIP_27 } from './geldi27.js';
 const road = (f, z, t) => ({ f, z, t });
 export const CARS_NEW = {
   s800: {
@@ -78,6 +79,7 @@ export const CARS_NEW = {
     gears: [3.32, 1.9, 1.31, 1.0, 0.76], final: 4.08, rev: 2.8, shift: 0.19, trac: 1.14, grip: 1.1, peakF: 0.12, peakR: 0.126, spring: 2.15, dampr: 0.54, travel: 0.11, roll: 0.3, arb: 15500,
     brake: 5900, bias: 0.61, steer: 0.66, cd: 0.72, lift: -0.08, tank: 60, cyl: 4, voice: { base: 0.86, rough: 0.6, tone: 1.08, turbo: 0.65 },
   },
+  ...CARS_27,
 };
 export const BIKES_NEW = {
   vsp: {
@@ -136,21 +138,24 @@ export const BIKES_NEW = {
     gears: [3.21, 2.21, 1.57, 1.23, 1.0], final: 3.37, rev: 3, shift: 0.18, grip: 1.02, rho: 0.09, peakF: 0.1, peakR: 0.1, spring: 2.1, dampr: 0.52, travel: 0.1, sF: road(2.0, 0.48, 0.11), sR: road(2.4, 0.5, 0.08), roll: 1, arb: 0, eI: 0.034, wI: 0.6,
     brake: 1500, bias: 0.6, steer: 0.55, cd: 0.72, lift: 0, tank: 16, cyl: 2, voice: { base: 0.62, rough: 0.8, tone: 0.74, turbo: 0, fire: 0.4375 },
   },
+  ...BIKES_27(road),
 };
-export const LEVEL_NEW = { s800: 1, tr6: 1, f850: 1, p959: 7, mach: 2, volga: 1, p504: 1, evo190: 3, w212: 2, hako: 3, sx180: 1, vsp: 1, ybr: 1, herald: 1, cafe: 1, nc7: 1, cb11: 2, tri9: 2, fat: 3 };
-export const PAINT_NEW = { s800: '#e3c017', tr6: '#0f3f2a', f850: '#c8322a', p959: '#b9bdc0', mach: '#c25a12', volga: '#e2ddd0', p504: '#7f98a8', evo190: '#14161a', w212: '#a9aeb3', hako: '#b9bdc0', sx180: '#5a2f86', vsp: '#b3151b', ybr: '#1f3fb4', herald: '#101214', cafe: '#17707a', nc7: '#e39a12', cb11: '#7d1118', tri9: '#b80f12', fat: '#0f5fa8' };
-export const CLASS_NEW = { s800: 'open', tr6: 'open', f850: 'open', p959: 'sport', mach: 'sport', volga: 'sedan', p504: 'sedan', evo190: 'sport', w212: 'lux', hako: 'sport', sx180: 'sport' };
+export const LEVEL_NEW = { s800: 1, tr6: 1, f850: 1, p959: 7, mach: 2, volga: 1, p504: 1, evo190: 3, w212: 2, hako: 3, sx180: 1, vsp: 1, ybr: 1, herald: 1, cafe: 1, nc7: 1, cb11: 2, tri9: 2, fat: 3, ...LEVEL_27 };
+export const PAINT_NEW = { s800: '#e3c017', tr6: '#0f3f2a', f850: '#c8322a', p959: '#b9bdc0', mach: '#c25a12', volga: '#e2ddd0', p504: '#7f98a8', evo190: '#14161a', w212: '#a9aeb3', hako: '#b9bdc0', sx180: '#5a2f86', vsp: '#b3151b', ybr: '#1f3fb4', herald: '#101214', cafe: '#17707a', nc7: '#e39a12', cb11: '#7d1118', tri9: '#b80f12', fat: '#0f5fa8', ...PAINT_27 };
+export const CLASS_NEW = { s800: 'open', tr6: 'open', f850: 'open', p959: 'sport', mach: 'sport', volga: 'sedan', p504: 'sedan', evo190: 'sport', w212: 'lux', hako: 'sport', sx180: 'sport', ...CLASS_27 };
 export const EQUIP_NEW = {
   s800: { year: 1967 }, tr6: { year: 1972 }, f850: { year: 1968 }, p959: { abs: 1, awd: 'clutch', year: 1987, race: 1 }, mach: { year: 1970, race: 1 }, volga: { year: 1985 }, p504: { year: 1975 }, evo190: { abs: 1, year: 1990, race: 1 },
   w212: { abs: 1, ebd: 1, tcs: 1, esp: 1, sport: 1, off: 1, hsa: 1, hold: 1, cc: 1, acc: 1, aeb: 1, year: 2014 }, hako: { year: 1971, race: 1 }, sx180: { year: 1992, race: 1 },
+  ...EQUIP_27,
 };
-export const BIKE_EQUIP_NEW = { vsp: { dash: 'ana', year: 1965 }, ybr: { dash: 'ana', year: 2010 }, herald: { cbs: 1, dash: 'ana', year: 2018 }, cafe: { dash: 'ana', year: 1998 }, nc7: { abs: 1, cbs: 1, dash: 'lcd', year: 2014 }, cb11: { abs: 1, dash: 'ana', year: 2013 }, tri9: { abs: 1, tcs: 1, rbw: 1, slipper: 1, modes: ['rain', 'city', 'sport'], dash: 'lcd', year: 2016 }, fat: { dash: 'ana', year: 1990 } };
+export const BIKE_EQUIP_NEW = { vsp: { dash: 'ana', year: 1965 }, ybr: { dash: 'ana', year: 2010 }, herald: { cbs: 1, dash: 'ana', year: 2018 }, cafe: { dash: 'ana', year: 1998 }, nc7: { abs: 1, cbs: 1, dash: 'lcd', year: 2014 }, cb11: { abs: 1, dash: 'ana', year: 2013 }, tri9: { abs: 1, tcs: 1, rbw: 1, slipper: 1, modes: ['rain', 'city', 'sport'], dash: 'lcd', year: 2016 }, fat: { dash: 'ana', year: 1990 }, ...BIKE_EQUIP_27 };
 // Speed at the end of the round dial of the cars that have one.
-export const DIAL_NEW = { s800: 180, tr6: 220, f850: 160, p959: 340, mach: 220, volga: 180, p504: 200, evo190: 260, w212: 260, hako: 240, sx180: 260 };
+export const DIAL_NEW = { s800: 180, tr6: 220, f850: 160, p959: 340, mach: 220, volga: 180, p504: 200, evo190: 260, w212: 260, hako: 240, sx180: 260, ...DIAL_27 };
 // How often each of the everyday ones drives by.
-export const KINDS_NEW = { w212: 14, p504: 5, volga: 3, evo190: 2 };
+export const KINDS_NEW = { w212: 14, p504: 5, volga: 3, evo190: 2, ...KINDS_27 };
 // Engines in the terms of sound/engines.js, and the recordings they are blended with.
 export const ENGINES_NEW = (C, { V8X, ALT, ONE }) => ({
+  ...ENGINES_27(C, { V8X, ALT, ONE }),
   s800: C({ seq: ONE(4), d: 0.198, pl: 0.5, head: 'tube', pipe: 36, sil: [6, 5, 1.9], tip: 34, air: 'carb', ai: 0.95, mech: 'chain', mk: 0.7, ro: 0.5, hot: 0.4, lev: 0.95 }),
   tr6: C({ seq: ALT(6), d: 0.416, pl: 0.45, pipe: 48, two: 1, gap: 0.05, sil: [9, 5, 2.4], tip: 44, ai: 0.7, mech: 'push', mk: 0.7, ro: 0.55, hot: 0.45 }),
   f850: C({ seq: ONE(4), d: 0.211, pl: 0.35, pipe: 34, sil: [5, 4, 0.6], tip: 30, air: 'carb', ai: 0.5, mech: 'push', mk: 0.75, ro: 0.6, hot: 0.3, lev: 0.9 }),
@@ -172,7 +177,8 @@ export const ENGINES_NEW = (C, { V8X, ALT, ONE }) => ({
   fat: C({ bike: 1, seq: [0, 1], at: [0, 315], d: 0.67, pl: 0.7, head: 'uneq', pipe: 44, two: 1, gap: 0.4, sil: [3.4, 1.5, 0.5], tip: 46, air: 'carb', ai: 0.5, mech: 'push', mk: 0.9, ro: 1, hot: 0.5, lev: 1.1 }),
 });
 export const TAKES_NEW = { i4s: 's800 evo190', i6o: 'tr6 hako', i4o: 'f850 volga p504', f6: 'p959', v8x: 'mach', v6: 'w212', i4x: 'sx180', t2: 'vsp', s0: 'ybr herald', s1: 'cafe', cp2: 'nc7', i4e: 'cb11', p2: 'tri9', hd: 'fat' };
-export const SIGN_NEW = { s800: 'ucurtma', tr6: 'yelken', f850: 'zeytin', p959: 'roket', mach: 'zar', volga: 'ayi', p504: 'kugu', evo190: 'anahtar', w212: 'kusak', hako: 'semsiye', sx180: 'denizyildizi', vsp: 'salyangoz', tri9: 'kirlangic', herald: 'cay', ybr: 'simit', nc7: 'cam', fat: 'kaktus', cafe: 'testi', cb11: 'mantar' };
+export const SIGN_NEW = { s800: 'ucurtma', tr6: 'yelken', f850: 'zeytin', p959: 'roket', mach: 'zar', volga: 'ayi', p504: 'kugu', evo190: 'anahtar', w212: 'kusak', hako: 'semsiye', sx180: 'denizyildizi', vsp: 'salyangoz', tri9: 'kirlangic', herald: 'cay', ybr: 'simit', nc7: 'cam', fat: 'kaktus', cafe: 'testi', cb11: 'mantar', ...SIGN_27 };
 // Exhaust outlets of the cars: [x, y, z, radius]; one side is mirrored unless the car stands in ONE_NEW.
-export const PIPES_NEW = { s800: [[-0.313, 0.333, 1.609, 0.022]], tr6: [[0.22, 0.27, 1.86, 0.024]], f850: [[-0.295, 0.188, 1.758, 0.024]], p959: [[0.352, 0.325, 2.103, 0.045]], mach: [[0.479, 0.35, 2.222, 0.033]], volga: [[0.361, 0.268, 2.411, 0.026]], p504: [[-0.34, 0.27, 2.1, 0.024]], evo190: [[-0.32, 0.31, 2.178, 0.032], [-0.4, 0.31, 2.178, 0.032]], w212: [[0.571, 0.308, 2.397, 0.045]], hako: [[0.447, 0.212, 2.173, 0.05]], sx180: [[-0.473, 0.157, 2.246, 0.06]] };
-export const ONE_NEW = { f850: 1, volga: 1, p504: 1, evo190: 1, sx180: 1 };
+export const PIPES_NEW = { s800: [[-0.313, 0.333, 1.609, 0.022]], tr6: [[0.22, 0.27, 1.86, 0.024]], f850: [[-0.295, 0.188, 1.758, 0.024]], p959: [[0.352, 0.325, 2.103, 0.045]], mach: [[0.479, 0.35, 2.222, 0.033]], volga: [[0.361, 0.268, 2.411, 0.026]], p504: [[-0.34, 0.27, 2.1, 0.024]], evo190: [[-0.32, 0.31, 2.178, 0.032], [-0.4, 0.31, 2.178, 0.032]], w212: [[0.571, 0.308, 2.397, 0.045]], hako: [[0.447, 0.212, 2.173, 0.05]], sx180: [[-0.473, 0.157, 2.246, 0.06]], ...PIPES_27 };
+export const ONE_NEW = { f850: 1, volga: 1, p504: 1, evo190: 1, sx180: 1, ...ONE_27 };
+for (const k in TAKES_27) TAKES_NEW[k] = `${TAKES_NEW[k] ? TAKES_NEW[k] + ' ' : ''}${TAKES_27[k]}`;

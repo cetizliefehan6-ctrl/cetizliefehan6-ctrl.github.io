@@ -1,4 +1,4 @@
-// The badges of the game: 66 signs of our own, one factory sign for every vehicle, any of them can be fitted to any vehicle.
+// The badges of the game: 74 signs of our own, one factory sign for every vehicle, any of them can be fitted to any vehicle.
 // They are drawn in code: a plate with a raised rim and a raised figure, coloured enamel between them.
 import * as THREE from 'three';
 import { COST, L } from './config.js';
@@ -78,6 +78,14 @@ export const LOGOS = {
   cam: ['Çam', 'hex', '#123f2c', ['f', 'M0 -36L15 -15H8L22 5H12L27 24H5V34H-5V24H-27L-12 5H-22L-8 -15H-15Z']],
   testi: ['Testi', 'round', '#8a4a1c', ['f', 'M-9 -34H11V-28H7C7 -20 22 -12 22 6C22 21 13 28 10 34H-10C-13 28 -22 21 -22 6C-22 -12 -5 -20 -5 -28H-9Z'], ['s', 'M7 -26C24 -28 31 -12 20 -1', 4.6], ['g', 'M-20 0H20M-20 9H20', 2.8]],
   semsiye: ['Şemsiye', 'round', '#5a1f6a', ['f', 'M0 -31C20 -31 33 -17 34 1C29 -5 22 -5 17 1C12 -5 5 -5 0 1C-5 -5 -12 -5 -17 1C-22 -5 -29 -5 -34 1C-33 -17 -20 -31 0 -31ZM-2 -37H2V-30H-2Z'], ['s', 'M0 0V24A6 6 0 0 1 -12 24', 4.6]],
+  fincan: ['Kahve Fincanı', 'round', '#5a2f16', ['f', 'M-23 -8H13C13 12 5 21 -5 21C-15 21 -23 12 -23 -8Z'], ['s', 'M13 -3H18a6.500 6.500 0 0 1 0 13H9', 4.4], ['s', 'M-29 27H19', 4.6], ['s', 'M-13 -14C-18 -20 -8 -23 -13 -30M3 -14C-2 -20 8 -23 3 -30', 3.4]],
+  nal: ['Nal', 'shield', '#1b2433', ['s', 'M-15 21C-29 5 -26 -25 0 -25C26 -25 29 5 15 21', 10], ['s', 'M-21 22H-9M9 22H21', 5.6], ['x', ring(-20.5, -3, 2) + ring(20.5, -3, 2) + ring(-14, -18, 2) + ring(14, -18, 2) + ring(-18, 10, 2) + ring(18, 10, 2)]],
+  yay: ['Yay', 'round', '#8a1622', ['s', 'M-7 -31C25 -21 25 21 -7 31', 5.4], ['s', 'M-7 -31L-15 0L-7 31', 2.4], ['s', 'M-27 0H24', 4], ['f', 'M35 0L21 -8.500V8.500Z'], ['s', 'M-25 0L-32 -7M-25 0L-32 7M-18 0L-25 -7M-18 0L-25 7', 2.8]],
+  yelpaze: ['Yelpaze', 'oval', '#3b1030', ['s', 'M-29 0A34 34 0 0 1 29 0', 6.4], ['s', 'M-16.500 8A19.500 19.500 0 0 1 16.500 8', 3], ['s', 'M0 20L-29 0M0 20L-20 -10M0 20L-10 -14M0 20V-15M0 20L10 -14M0 20L20 -10M0 20L29 0', 2.5], ['f', ring(0, 20, 4)]],
+  semaver: ['Semaver', 'round', '#14424a', ['f', 'M-13 -12H13C18 3 13 13 8 17H-8C-13 13 -18 3 -13 -12Z'], ['f', 'M-8 -21H8L10.500 -15.500H-10.500Z'], ['f', ring(0, -27, 3.8)], ['s', 'M-12 26H12M0 17V26', 5], ['s', 'M-15 -7H-24V3M15 -7H24V3', 3.8], ['x', ring(0, 2, 4.2)]],
+  kurbaga: ['Kurbağa', 'oval', '#1f5a2a', ['f', 'M-25 7C-27 -9 -15 -11 0 -11C15 -11 27 -9 25 7C22 21 -22 21 -25 7Z' + ring(-13.5, -12, 8.5) + ring(13.5, -12, 8.5)], ['x', ring(-13.5, -12, 3.6) + ring(13.5, -12, 3.6) + 'M-17 8C-8 14.500 8 14.500 17 8L17.500 10.500C8 18 -8 18 -17.500 10.500Z']],
+  gezegen: ['Gezegen', 'round', '#123a5c', ['f', ring(0, 0, 15)], ['f', 'M-33 9C-31 15 -6 12 14 2C30 -6 36 -15 32 -17C28 -18 22 -15 17 -11L19 -8C23 -11 26 -12 27 -11C27 -9 20 -3 9 2C-6 9 -24 12 -27 8C-28 6 -24 1 -18 -3L-19 -7C-29 -1 -35 5 -33 9Z']],
+  firildak: ['Fırıldak', 'round', '#8a1c3a', ['f', each(4, (a) => `M0 0L${pt(33, a)}L${pt(27, a + 0.95)}Z`)], ['f', ring(0, 0, 5)]],
 };
 // The sign every vehicle leaves the factory with.
 export const OWN = { golf: 'lodos', golfb: 'girdap', passat: 'kopru', m3: 'alev', m340: 'safir', m4: 'vasak', m5: 'kasirga', e60: 'yuzgec', e46: 'dalga', cls: 'yakamoz', g63: 'zirve', gls: 'gunes', s: 'yorunge', cayenne: 'volkan', spyder: 'meteor', p930: 'kumsaati', rs6: 'boran', rs7: 'tilki', c7: 'marti', ae86: 'ayaz', pgt: 'disli', astra: 'pusula', r34: 'yildirim', p570: 'balina', sl3: 'tuy', mini: 'kedi', nsx: 'atom', giulia: 'lale', f500: 'balon', mx5: 'kelebek', beetle: 'kaplumbaga', civic: 'petek', ken: 'ag', z280: 'baykus', mt07: 'kristal', duke: 'ari', vino: 'fener', bravo: 'capa', cub: 'yaprak', r3: 'labirent', v4: 'mercan', ds200: 'peri', dt125: 'degirmen', kx300: 'piston', rod: 'ors', glide: 'kule', hyper: 'nazar', ...SIGN_NEW };

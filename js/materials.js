@@ -210,7 +210,7 @@ export function initMaterials() {
     fRough: 'roughnessFactor = mix(roughnessFactor, .1, texture2D(uMask, vMapUv).r);',
     fEmissive: 'totalEmissiveRadiance += texture2D(uGlowT, vMapUv).rgb * (.05 + .5 * uNight);' });
   M.billboard = patch(std({ map: T.billboardTexture(), roughness: 0.5 }), { key: 'bill', fEmissive: 'totalEmissiveRadiance += diffuseColor.rgb * uNight * .95;' });
-  M.sign = patch(std({ map: T.signTexture(), roughness: 0.45, side: THREE.DoubleSide }), { key: 'sign', fEmissive: 'totalEmissiveRadiance += diffuseColor.rgb * uNight * .22;' });
+  M.sign = patch(std({ map: T.signTexture(), roughness: 0.45, side: THREE.DoubleSide }), { key: 'sign', fColor: 'if (!gl_FrontFacing) diffuseColor.rgb = vec3(.36, .38, .40);', fEmissive: 'totalEmissiveRadiance += diffuseColor.rgb * uNight * .22;' });
   const tu = T.tunnelTexture();
   M.tunnel = patch(std({ map: tu.map, roughness: 0.6, side: THREE.DoubleSide }), {
     key: 'tunnel', lamp: false, uniforms: { uGlowT: { value: tu.glow } }, fPars: 'uniform sampler2D uGlowT;\n',

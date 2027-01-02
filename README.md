@@ -38,7 +38,7 @@ Telefonda ekrandaki direksiyon, pedallar ve düğmeler, bilgisayarda oyun kolu d
 
 - `js/main.js`, `game.js`: açılış ve ana döngü
 - `js/terrain.js`, `roads.js`, `city.js`, `places.js`, `vegetation.js`, `world.js`: dünya ve mekânlar
-- `cars/`: 45 otomobilin ve 21 motosikletin sıkıştırılmış modelleri (gövde ve jant) ve trafik için sade kopyaları
+- `cars/`: 52 otomobilin ve 22 motosikletin sıkıştırılmış modelleri (gövde ve jant) ve trafik için sade kopyaları
 - `js/carData.js`: modellerden ölçülen boyutlar, menteşeler, göstergeler ve plaka yerleri
 - `js/carAssets.js`, `carModel.js`, `bolton.js`, `trafficModels.js`: modelleri yükleme, boya ve malzemeler, parça takma, trafik araçları
 - `js/vehicle.js`, `vehiclePhysics.js`, `maintenance.js`, `traffic.js`: sürüş, fizik, bakım ve trafik
@@ -66,7 +66,7 @@ Telefonda ekrandaki direksiyon, pedallar ve düğmeler, bilgisayarda oyun kolu d
 - `js/sound/`: ses. `takes.js` hangi aracın hangi gerçek kaydı kullandığı ve kayıtların zaman çizelgesi; `real.js` kaydı aracın ve takılan parçaların egzozuna göre süzer; `voice.js` döngüleri devre ve gaza göre karıştırır; `world.js` lastik, yol, hava, kapı, korna, siren ve çarpışma kayıtları; `engines.js` her aracın motoru ve fabrika egzozu; `parts.js` Egzoz Merkezi parçalarının etkisi; `duct.js` boru akustiği; `worker.js` ağır işi oyunun yanında yapar; `synth.js` kayıt yüklenemezse devreye giren hesaplanmış ses
 - `sound/`: gerçek kayıtlar (26 motor türü, egzoz patlamaları, çevre sesleri); birkaçı bir dosyada, yerleri `takes.js` içindeki `PACK` tablosunda. Yayında bu klasör de yüklenmelidir
 - `js/exhaustui.js`: Egzoz Merkezi ekranı; `js/flames.js`: egzozdan çıkan alev
-- `js/emblem.js`: araç amblemleri. 66 aracın her birine ayrı fabrika amblemi, renk ve kaplama seçenekleri, Modifiye > Logo ekranı; `js/emblemData.js`: her araçta amblemin yeri ve boyu (ön, arka, jant göbeği, direksiyon, motosiklette depo)
+- `js/emblem.js`: araç amblemleri. 74 aracın her birine ayrı fabrika amblemi, renk ve kaplama seçenekleri, Modifiye > Logo ekranı; `js/emblemData.js`: her araçta amblemin yeri ve boyu (ön, arka, jant göbeği, direksiyon, motosiklette depo)
 - `js/wear.js`, `js/closet.js`, `js/styleui.js`: kıyafet kataloğu, deneme odası ve ekranları; `js/poses.js`: hareketler
 - `js/raceway.js`, `circuit.js`, `cones.js`, `trackui.js`: Meridian Raceway, yarış, tur ve drift kuralları
 - `js/team.js`, `school.js`, `townui.js`: yarış takımı, sürücü kursu, marina ekranları
