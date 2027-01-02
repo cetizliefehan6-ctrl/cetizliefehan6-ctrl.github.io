@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { Plot } from './estates.js';
 import { buildGallery } from './galleryhall.js';
+import { buildPazar } from './live/pazar.js';
 import { L } from './config.js';
 import { SHOPS } from './districts.js';
 import { srgb } from './util.js';
@@ -53,7 +54,7 @@ export function buildAuto(world, p) {
   // Small shops. The walls stay, everything on the front belongs to whoever rents the place.
   const shop = (N, a, c, yaw, dist) => { const q = new Plot(world, p, N.x + a, N.y, N.z + c, yaw); q.o.bx(0, 0, -3.2, 8.4, 4, 6.4, C('#cfcabd')); q.o.bx(0, 4, -3.2, 9, 0.35, 7, C('#5a5650')); q.solid(0, 0, -3.2, 8.4, 4.2, 6.4); q.o.bx(0, 0, 0.6, 8.4, 0.08, 1.4, C('#b5b2a9')); q.lamp(0, 3, 0.8, 0); q.spot({ kind: 'shop', slot: slots.length }, 0, 2.6); slots.push({ p: q.pt(0, 0.03), dist }); q.finish(); };
   { const N = Z.autoS; for (let k = 0; k < 4; k++) shop(N, -78 + k * 10, 40.5, Math.PI, 'motor'); } { const N = Z.autoW; for (let k = 0; k < 4; k++) shop(N, 4 + k * 10, 42.4, Math.PI, 'west'); }
-  buildGallery(world, p, { bed, tree });
+  buildGallery(world, p, { bed, tree }); buildPazar(world, p);
   // Company totems at the two entrances
   { const N = Z.autoN, z = N.z + N.d / 2 - 5; p.box(N.gx - 11, N.y, z, 1.1, 8, 3, DARK); phys.box(N.gx - 11, N.y + 4, z, 1.2, 8, 3); S.totem = [[[N.gx - 11, N.y + 5.6, z + 1.53, 0], 1, 1]]; }
 }

@@ -295,6 +295,24 @@ Ayarlar > Grafik. Hazır ayar (Oto, En hafif, Düşük, Orta, Yüksek, Ultra) a�
 - **Sabit adım:** fizik saniyede 120 adım çalışır. Aynı sürüş 30, 60, 120 ve 144 karede ölçüldü, 85 metrelik yolda fark 0,2 m. Duran araç yarım saniye sonra hesaplanmaz, dokunulunca uyanır.
 - **"Sürüş yardımı" ayarı:** direksiyon ve pedalda usta eli gibidir (karşı direksiyon, gazı ve freni yumuşatma). Eskiden aracı döndüren görünmez kuvvet kaldırıldı. Drift yardımı durur, yolun tutuşuyla sınırlıdır.
 
+## Çevrimiçi
+
+Oyunun kendi sitesinde, hesabıyla girenler birbirini görür. Claude sayfasında hesap olmadığı için bu bölüm orada kapalıdır ve sayfa bunu söyler.
+
+- Her şehir ve her yol ayrı sunucudur, bir sunucuda 8 kişi olur; dolunca 2. sunucu açılır. **Büyük Pazar** bütün şehirlerin ortak sunucusudur: telefondaki Çevrimiçi uygulamasından gidilir, dönüşte gelinen yere bırakır.
+- Görünenler: diğer oyuncunun aracı (rengiyle), motordaki ya da yürüyen oyuncu, adı, haritadaki yeri. Serbest yazışma yoktur, yalnız hazır sözler vardır. Trafik ve hava herkeste kendine göredir; diğer oyuncular katı değildir, çarpılmaz.
+- Büyük Pazar’ın salonunda oyuncuların gerçek ilanları durur (en yeni 14). Alım satım yine yalnız sunucudaki pazar işlevleriyle olur; canlı hattan para ya da araç geçmez.
+- Canlı hat Supabase Realtime’dır. `server/010_online.sql` yalnız giriş yapmış ve askıda olmayan oyuncuları içeri alır. Gelen her veri denetlenir. Bir oyuncunun yazdığı ad ve konum sunucuda doğrulanmaz, o yüzden yalnız görüntüde kullanılır.
+- Ücretsiz planın sınırı aynı anda 200 bağlantı, saniyede 100 mesaj, ayda 2 milyon mesajdır. Oyun yakınlarda biri yoksa çok seyrek konuşur, kalabalıkta hızını kendi düşürür.
+
+| Dosya | İş |
+| --- | --- |
+| `js/live/line.js` | Sunucuyla canlı hat, kopunca yeniden bağlanma |
+| `js/live/live.js` | Sunucu seçimi, hareketin gönderilmesi ve tahmini, Büyük Pazar yolculuğu |
+| `js/live/cast.js`, `tag.js` | Diğer oyuncuların çizimi ve ad etiketleri |
+| `js/live/pazar.js` | Büyük Pazar binası, fiyat etiketleri, pano |
+| `js/live/liveui.js` | Telefondaki Çevrimiçi sayfası |
+
 ## Hesap ve kayıt
 
 Her para hareketi numaralı bir işlem olarak not edilir (`SaveSystem.op`). `Sync` saniyede bir kaydı tarar. Değişen bölümler bu cihaza yazılır ve toplu gönderilir: satın alma, mülk, görev ve seviye 1,5 saniye içinde, diğer ilerleme 6, konum ve yakıt 15 saniyede bir. Bağlantı yoksa her şey cihazda kalır ve sonra gönderilir. Her paketin bir numarası vardır, iki kez gönderilen paket bir kez sayılır.

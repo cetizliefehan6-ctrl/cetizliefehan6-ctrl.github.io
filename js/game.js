@@ -80,6 +80,7 @@ import { Travel } from './tr/travel.js';
 import { MatchNights } from './tr/stadium.js';
 import { Beams } from './beams.js';
 import { dryness } from './tr/far.js';
+import { Live } from './live/live.js';
 
 const STEP = 1 / 120;
 class Drift { // scores slides: longer, faster and wider angles are worth more, and contact loses the chain
@@ -127,7 +128,7 @@ export class Game {
     this.peds = new Pedestrians(this);
     this.sites = new Sites(this);
     this.fronts = new Fronts(this);
-    this.show = new Showcase(this);
+    this.show = new Showcase(this); this.live ||= new Live(this);
     this.indoor = new Indoors(this);
     if (first) { this.photo = new PhotoMode(this); }
     this.cones = new Cones(this); this.belediye = new Belediye(this); this.assist = new Assist(this);
@@ -307,6 +308,7 @@ export class Game {
   rescale(s) { this.pipe.scale = s; this.pipe.fit(); }
   step(dt) {
     if (this.tr?.busy) { if (this.world) this.stage.run(); return; }
+    this.live?.update(dt);
     this.stage.run(); workOn(this.state === 'driving' ? 2 : 6); if (++this.pins % 60 === 0) this.pin();
     this.time += dt; const pl = this.player, phone = this.state === 'phone', desk = this.state === 'paused' && this.desk, st = (phone && this.phoneLive) || desk ? 'driving' : this.state; if (st === 'photo') { this.studio(dt); return; } if (st === 'garage') { this.show.hum(dt); this.garage.update(dt, this.ui.inset()); this.input.update(dt); return; } if (st === 'style') { this.closet.update(dt, this.ui.inset()); this.input.update(dt); this.ui.update(dt); return; } const live = st === 'driving' || st === 'menu'; this.input.update(dt); if (!live) { this.ui.update(dt); return; }
     if (st === 'driving' && !phone && !desk) { this.tr.flow.update(dt); if (this.tr.busy) return; } G.uTime.value = (G.uTime.value + dt) % 7200; this.frame++; const w = this.world, ph = pl.ph; this.carGlow.begin();
@@ -326,7 +328,7 @@ export class Game {
   }
   nearMiss(dt) { if (this.onFoot) return; const ph = this.player.ph, p = this.player.pos; this.nmT = (this.nmT || 0) - dt; if (ph.speed < 19 || this.nmT > 0) return; for (const c of this.traffic.cars) { if (c.state !== 'lane') continue; const dx = c.x - p.x, dz = c.z - p.z; if (dx * dx + dz * dz > 40) continue; const r = this.player.right, s = Math.abs(dx * r.x + dz * r.z), f = Math.abs(dx * this.player.fwd.x + dz * this.player.fwd.z), rel = Math.hypot(this.player.vel.x + Math.sin(c.yaw) * c.v, this.player.vel.z + Math.cos(c.yaw) * c.v); if (s > 1.7 && s < 3 && f < 1.6 && rel > 13) { this.nmT = 1.4; if (!this.missions.active) this.earn(20); this.ui.pop(L('Near miss', 'Kıl payı'), this.missions.active ? '' : `+${fmtMoney(20)}`); return; } } }
   sound(dt) {
-    const pl = this.player, ph = pl.ph, cam = this.camera, near = []; if (this.audio.on) { const rx = -this.viewDir.z, rz = this.viewDir.x; for (const c of this.traffic.cars) { const dx = c.x - cam.position.x, dz = c.z - cam.position.z, d = Math.hypot(dx, dz); if (d > 62) continue; const vx = -Math.sin(c.yaw) * c.v - pl.vel.x, vz = -Math.cos(c.yaw) * c.v - pl.vel.z; near.push({ d, v: Math.abs(c.v), pan: clamp((dx * rx + dz * rz) / Math.max(6, d), -1, 1) * 0.8, rv: d > 1 ? (vx * dx + vz * dz) / d : 0 }); } near.sort((a, b) => a.d - b.d); near.length = Math.min(near.length, 4); }
+    const pl = this.player, ph = pl.ph, cam = this.camera, near = []; if (this.audio.on) { const rx = -this.viewDir.z, rz = this.viewDir.x; for (const c of this.traffic.cars) { const dx = c.x - cam.position.x, dz = c.z - cam.position.z, d = Math.hypot(dx, dz); if (d > 62) continue; const vx = -Math.sin(c.yaw) * c.v - pl.vel.x, vz = -Math.cos(c.yaw) * c.v - pl.vel.z; near.push({ d, v: Math.abs(c.v), pan: clamp((dx * rx + dz * rz) / Math.max(6, d), -1, 1) * 0.8, rv: d > 1 ? (vx * dx + vz * dz) / d : 0 }); } for (const c of this.live?.near || []) { const dx = c.x - cam.position.x, dz = c.z - cam.position.z, d = Math.hypot(dx, dz); if (d < 62) near.push({ d, v: Math.abs(c.sp), pan: clamp((dx * rx + dz * rz) / Math.max(6, d), -1, 1) * 0.8, rv: 0 }); } near.sort((a, b) => a.d - b.d); near.length = Math.min(near.length, 4); }
     this.audio.update(dt, { snd: ph.M.snd, pop: ph.M.pop, sport: ph.M.snd > 1.02, side: this.hearSide(pl, cam), boat: this.state === 'driving' ? this.marine.sound() : null, ph: this.state === 'driving' ? this.show.ph || ph : null, far: this.show.ph ? 1 : this.onFoot ? clamp01(1.05 - pl.pos.distanceTo(cam.position) / 26) ** 2 : 1, skid: pl.skid || 0, spin: pl.spin || 0, dust: pl.dust || 0, wet: G.uWet.value, rain: this.weather.cur.rain, wind: this.weather.cur.wind, cockpit: pl.cockpit.group.visible || !!this.show.seat, wipe: this.state === 'driving' && pl.cockpit.group.visible ? pl.screen.voice : null, shelter: this.weather.shelter, horn: this.input.horn && this.state === 'driving', city: this.city, sea: this.sea, nature: this.nature, night: G.uNight.value, near }); { const q = this.audio.popped; if (q) { this.audio.popped = 0; if (this.state === 'driving' && !this.show.ph && !this.onFoot && (this.audio.bang > 1.4 || (this.audio.bang > 0.9 && q > 0.5))) this.flames.fire(pl.model, clamp01(q * (this.audio.bang > 2.5 ? 1.1 : 0.75))); } this.flames.update(dt); }
   }
   draw() {

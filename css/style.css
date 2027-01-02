@@ -260,3 +260,7 @@ body.drv #dmode, body.drv #trip { display: none; } @media (min-width: 900px) { b
 .pics button.on{border-color:#f6f5ee;background:rgba(255,255,255,.16)}
 .pics i{width:72px;height:72px;border-radius:3px;background:url(jant.webp) calc(var(--x)*-72px) calc(var(--y)*-72px)/576px 216px no-repeat}
 @media (max-height:480px){.onbike .tricks{right:calc(112px + var(--sr));bottom:calc(122px + var(--sb))} .tricks button{width:74px;height:46px}}
+/* playing together */
+#livel { display: block; min-height: 0; margin-top: 5px; max-width: 100%; padding: 3px 9px 3px 7px; border: 0; border-radius: 3px; background: rgba(16, 20, 24, .62); color: #fff; font: 600 14px var(--head); text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: auto; cursor: pointer; } #livel[hidden] { display: none; } .touch #livel { font-size: 13px; padding: 6px 9px 6px 7px; }
+.ldot { display: inline-block; width: 9px; height: 9px; margin-right: 6px; border-radius: 50%; background: #8d979e; } .ldot.ok { background: #35c481; } .ldot.wait { background: #f0b429; } .ldot.bad { background: #ff5a3c; }
+.lvp .chips { display: flex; flex-wrap: wrap; gap: 6px; } .lvp .lst { display: flex; align-items: center; gap: 2px; font-size: 19px; } .lvp .lst span { margin-left: auto; font-size: 15px; opacity: .8; } .lsw { display: flex; align-items: center; gap: 12px; padding: 10px 0; cursor: pointer; } .lsw input { flex: none; width: 24px; height: 24px; accent-color: #35c481; } .lsw small { display: block; opacity: .75; }

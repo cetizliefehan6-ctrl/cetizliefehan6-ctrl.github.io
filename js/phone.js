@@ -12,6 +12,7 @@ import { CATS } from './bank.js';
 const $ = (s, r = document) => r.querySelector(s), esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const P = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 export const APPS = {
+  live: [['Online', 'Çevrimiçi'], '#16935a', P('<circle cx="8" cy="9" r="3"/><circle cx="16.5" cy="10" r="2.4"/><path d="M2.5 19c0-3 2.5-5 5.5-5s5.5 2 5.5 5M14.5 14.6c3-.6 6.5.8 6.5 4.4"/>')],
   tr: [['Türkiye', 'Türkiye'], '#c8102e', P('<path d="M3 9l4-2 4 1 5-2 5 2v6l-4 2-5-1-4 2-5-3zM9 11h.01M15 12h.01"/>')],
   gps: [['Navigation', 'Navigasyon'], '#2f7bff', P('<path d="M12 3l7 17-7-4-7 4z"/>')], map: [['Map', 'Harita'], '#2c9a5a', P('<path d="M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2zM9 4v14M15 6v14"/>')], cars: [['Garage', 'Garaj'], '#c33a22', P('<path d="M4 11l8-6 8 6v9H4zM8 20v-6h8v6"/>')], car: [['My car', 'Aracım'], '#5b6b75', P('<path d="M4 16v-4l2-5h12l2 5v4zM6 16v2M18 16v2M4 12h16"/>')],
   biz: [['Companies', 'Şirketler'], '#0f6e66', P('<path d="M4 20V9l6-4v5l5-4v5l5-3v12zM8 20v-4M12 20v-4M16 20v-4"/>')], market: [['Car market', 'Oto pazarı'], '#b4452c', P('<path d="M4 18l5-6 4 3 7-9M15 6h5v5"/>')], ins: [['Insurance', 'Sigorta'], '#1f4f86', P('<path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/>')],
