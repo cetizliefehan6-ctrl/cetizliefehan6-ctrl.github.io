@@ -38,6 +38,8 @@ Telefonda ekrandaki direksiyon, pedallar ve düğmeler, bilgisayarda oyun kolu d
 
 ## Yapı
 
+Kaynak `js/` altında küçük modüllerdir. Yayınlanan sürümde bunlar birkaç dosyada birleştirilir; telefon iki yüz yerine yirmi dosya indirir.
+
 - `js/main.js`, `game.js`: açılış ve ana döngü
 - `js/terrain.js`, `roads.js`, `city.js`, `places.js`, `vegetation.js`, `world.js`: dünya ve mekânlar
 - `cars/`: 52 otomobilin ve 22 motosikletin sıkıştırılmış modelleri (gövde ve jant) ve trafik için sade kopyaları
@@ -251,6 +253,23 @@ Serbest sürüşte yolun ilerisinde kendiliğinden olaylar çıkar (`js/yol/`). 
 | `sahne.js`, `tabela.js` | Çalışma ve kaza sahneleri, levhalar |
 | `acil.js` | Ambulans, itfaiye, polis, çekici |
 | `solla.js` | Sollama |
+
+## Oto yıkama
+
+Araç sürdükçe tozlanır, ıslak yolda ve toprakta çamurlanır. Her benzinlikte bir, her şehirde üç peronlu bir yıkama merkezi vardır (haritada pembe **Y**). Perona girip durunca `E` ile yıkama başlar.
+
+1. Makineye para at: her atışta 60 saniye eklenir. Süre yalnız püskürtürken işler.
+2. Sıcak su çamuru gevşetir, köpük ve pembe köpük kiri yumuşatır, fırça söker, durulama temizler, wax korur ve parlatır.
+3. Fareyle ya da parmağınla nereye tutarsan orası temizlenir. `A` `D` ya da yandaki oklarla aracın çevresinde yürürsün.
+
+Kuru fırça boyayı çizer. Wax yalnız temiz boyaya tutunur ve aracın daha geç kirlenmesini sağlar. Motosikletler de yıkanır.
+
+| Dosya (`js/yikama/`) | Ne yapar |
+| --- | --- |
+| `alan.js` | Peronlar, para makinesi, tabelalar |
+| `kat.js` | Aracın üstündeki kir, köpük ve wax katmanı |
+| `lans.js` | Lans, fırça, su ve köpük topakları |
+| `yikama.js` | Yıkama modu |
 
 ## Servis
 
