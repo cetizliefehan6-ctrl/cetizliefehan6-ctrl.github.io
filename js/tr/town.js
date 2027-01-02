@@ -1,4 +1,5 @@
 // Fills a drawn town: plots along every street, landmarks, parks, filling stations, signs. The town plan says what stands where; this file says how.
+import { ziyaret } from './ziyaret.js';
 import * as THREE from 'three';
 import { RNG, GeoBuilder, clamp, lerp, smoothstep } from '../util.js';
 import { M } from '../materials.js';
@@ -9,7 +10,7 @@ import { C, COL, Kit, PAL } from './build.js';
 import { LM as MARKS } from './landmarks.js';
 import { anitkabir } from './anitkabir.js';
 import { ANIT } from './anit.js';
-import { EV, YORE, ev } from './yore.js';
+import { EV, yoreOf, ev } from './yore.js';
 import { stadium } from './stadium.js';
 import { Boards } from './boards.js';
 import { ghosts } from './ghosts.js';
@@ -45,12 +46,12 @@ export function* buildTown(world, def) {
   /* ----- plots cut into the land ----- */
   const asphalt = new GeoBuilder(); for (const l of net.lots) { plots.add(Plots.box(l.x, l.z, l.w + 2, l.d + 3, l.yaw)); roadside(l); } yield 0.05;
   // The painted walls of the region are made one by one, so that no single step takes long.
-  for (const t of new Set((def.road ? [def.road.a.id, def.road.b.id] : [def.id]).flatMap((k) => YORE[k] || []))) { K.wall(EV[t].wall); yield 0.02; } M.stone(); yield 0.03;
+  for (const t of new Set((def.road ? [def.road.a.id, def.road.b.id] : [def.id]).flatMap((k) => yoreOf(k) || []))) { K.wall(EV[t].wall); yield 0.02; } M.stone(); yield 0.03;
   /* ----- landmarks ----- */
   // A landmark is moved to the nearest free spot when a street runs where the plan wants it.
-  const miss = []; for (const m of def.landmarks || []) { let [x, z] = m.at; const f = LM[m.k], W = m.size || [36, 36], yaw = m.yaw || 0; if (!f) continue; if (!m.water) { let ok = false; for (let r = 0; r <= (m.free ?? 170) && !ok; r += 9) for (let k = 0, n = r ? Math.ceil(r / 5) + 6 : 1; k < n && !ok; k++) { const a = (k / n) * 6.283, u = m.at[0] + Math.cos(a) * r, v = m.at[1] + Math.sin(a) * r; if (room(u, v, W[0], W[1], yaw, 0)) { x = u; z = v; ok = true; } } if (!ok) { miss.push(`${m.k} ${m.at} ${m.free ?? ''}`); continue; } } if (!m.water) plots.add(Plots.box(x, z, W[0] + (m.pad || 0), W[1] + (m.pad || 0), yaw)); const [a, b] = m.water ? [0, 0] : low(x, z, W[0] * 0.8, W[1] * 0.8, yaw); if (!m.water) world.footprints.push([x, z, Math.abs(Math.cos(yaw)) * W[0] + Math.abs(Math.sin(yaw)) * W[1], Math.abs(Math.sin(yaw)) * W[0] + Math.abs(Math.cos(yaw)) * W[1], W[0], W[1], yaw]); f(K, x, m.water ? m.y || 0 : Math.min(b + 0.1, a + 3), z, yaw, m); if (m.n) (world.sights ||= []).push({ n: m.n, x, z, yaw, w: Math.max(...W), k: m.m || m.k }); } world.miss = miss;
+  const miss = []; for (const m of def.landmarks || []) { let [x, z] = m.at; const f = LM[m.k], W = m.size || [36, 36], yaw = m.yaw || 0; if (!f) continue; if (!m.water) { let ok = false; for (let r = 0; r <= (m.free ?? 170) && !ok; r += 9) for (let k = 0, n = r ? Math.ceil(r / 5) + 6 : 1; k < n && !ok; k++) { const a = (k / n) * 6.283, u = m.at[0] + Math.cos(a) * r, v = m.at[1] + Math.sin(a) * r; if (room(u, v, W[0], W[1], yaw, 0)) { x = u; z = v; ok = true; } } if (!ok) { miss.push(`${m.k} ${m.at} ${m.free ?? ''}`); continue; } } if (!m.water) plots.add(Plots.box(x, z, W[0] + (m.pad || 0), W[1] + (m.pad || 0), yaw)); const [a, b] = m.water ? [0, 0] : low(x, z, W[0] * 0.8, W[1] * 0.8, yaw); if (!m.water) world.footprints.push([x, z, Math.abs(Math.cos(yaw)) * W[0] + Math.abs(Math.sin(yaw)) * W[1], Math.abs(Math.sin(yaw)) * W[0] + Math.abs(Math.cos(yaw)) * W[1], W[0], W[1], yaw]); f(K, x, m.water ? m.y || 0 : Math.min(b + 0.1, a + 3), z, yaw, m); if (m.n) (world.sights ||= []).push({ n: m.n, x, z, yaw, w: Math.max(...W), W: [W[0], W[1]], water: !!m.water, k: m.m || m.k }); } world.miss = miss;
   for (const e of net.edges) for (const d of e.deck || []) { if (d.name === def.stoneBridge || def.stone?.includes(d.name)) LM.arches(K, e, d); else if (def.hang?.[d.name]) LM.suspension(K, e, { ...d, half: def.hang[d.name].half }, def.hang[d.name]); }
-  yield 0.12;
+  yield* ziyaret(world, K, B, plots, def); yield 0.12;
   /* ----- parks ----- */
   for (const p of def.parks || []) { const [x, z] = p.at, r = p.r || 40; plots.add(Plots.box(x, z, r * 1.7, r * 1.7, 0)); for (let k = 0, n = Math.round(r * r * 0.02); k < n; k++) { const a = rng.range(0, 6.283), q = r * Math.sqrt(rng.next()), u = x + Math.cos(a) * q, v = z + Math.sin(a) * q; if (q > 7 && clear(u, v, 1.5)) tree(u, v, p.tree, rng.range(0.7, 1.15)); } if (p.pool) { const y = terrain.height(x, z), g = K.cell(x, z).prop; g.cyl(x, y - 1, z, 6, 6, 1.6, COL.light, 0, 22); g.cyl(x, y + 0.6, z, 5.4, 5.4, 0.03, C('#2d6470'), 0.4, 22); g.cyl(x, y, z, 0.9, 0.5, 2.6, COL.light, 0, 10); world.phys.box(x, y + 0.5, z, 9, 2, 9); } for (let k = 0; k < 6; k++) { const a = (k / 6) * 6.283, u = x + Math.cos(a) * 10, v = z + Math.sin(a) * 10, y = terrain.height(u, v); props.add('bench', u, y, v, Math.atan2(Math.cos(a), Math.sin(a)) + Math.PI); if (k % 2) { props.add('parklamp', u + 2, y, v, 0); lamps.push([u + 2, y, v, 0.6, 0]); } } }
   /* ----- houses along the streets ----- */
@@ -79,7 +80,7 @@ export function* buildTown(world, def) {
   function house(S, q, x, y, z, yaw, w, d, lo, big) {
     const fl = q.fl, floors = rng.int(fl[0], fl[1]) + (big && !S.tower ? 1 : 0); if (S.hall) return K.hall({ x, y, z, yaw, w, d, h: rng.range(6, 10), low: lo }); if (S.tower) return K.tower({ x, y, z, yaw, w, d, floors, low: lo });
     // Old quarters and villages are built the way the province builds; the second kind of house is mixed in.
-    const Y = def.road ? YORE[(q.c?.[0] ?? -1) < 0 ? def.road.a.id : def.road.b.id] : YORE[def.id]; if (Y && floors < 5 && S !== STYLE.villa && (S.kind === 'house' ? rng.chance(def.road ? 0.72 : 0.4) : S.kind === 'old' || S.kind === 'stone')) return ev(K, { x, y, z, yaw, w, d, floors: Math.min(3, floors), type: Y[Y.length > 1 && rng.chance(0.34) ? 1 : 0], shops: floors > 1 && rng.chance(big ? S.shop : S.shop * 0.5), low: lo });
+    const Y = yoreOf(def.road ? ((q.c?.[0] ?? -1) < 0 ? def.road.a.id : def.road.b.id) : def.id); if (Y && floors < 5 && S !== STYLE.villa && (S.kind === 'house' ? rng.chance(def.road ? 0.72 : 0.4) : S.kind === 'old' || S.kind === 'stone')) return ev(K, { x, y, z, yaw, w, d, floors: Math.min(3, floors), type: Y[Y.length > 1 && rng.chance(0.34) ? 1 : 0], shops: floors > 1 && rng.chance(big ? S.shop : S.shop * 0.5), low: lo });
     return K.block({ x, y, z, yaw, w, d, floors, kind: S.kind, pal: q.pal ? PAL[q.pal] : S.pal, face: S.face ? rng.pick(S.face) : S.kind === 'stone' ? rng.pick([1, 3]) : null, shops: floors > 1 && rng.chance(big ? Math.max(S.shop, 0.85) * (S.shop ? 1 : 0) : S.shop), low: lo, roof: rng.chance(q.roof ?? S.roof) ? 'tile' : 'flat', sun: sun && rng.chance(0.75) });
   }
   // Paving between the kerb-side walk and the house fronts.

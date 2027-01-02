@@ -345,6 +345,7 @@ export const TIRES = {
   drift:   { name: ['Drift', 'Drift'],            g: 0.985, wet: 0.92, off: -0.1,  sn: 0.19, ic: 0.08,  aq: 0.92, wear: 0.62, cost: 1300, win: [50, 150], cold: 0.05, psi: 37, slide: 0.1, mm: 6.5 },
   slick:   { name: ['Racing', 'Yarış'],           g: 1.1,  wet: 0.76, off: -0.25, sn: 0.13, ic: 0.065, aq: 0.7,  wear: 2,    cost: 1800, win: [66, 118], cold: 0.17, psi: 32, slide: 0, mm: 4 },
 };
+// tamF and tamR are priced by design: see tampon/index.js.
 export const COST = { bumperF: 1100, bumperR: 1000, skirt: 800, exhaust: 700, grille: 500, mirror: 350, tireW: 600, caliper: 300, plate: 150, dash: 900, cluster: 450, seat: 700, ambient: 400, logo: 250, logoFin: 120, logoCol: 120, paint: 400, finish: 600, rims: 1500, rimColor: 300, wheelSize: 700, suspension: 900, led: 1200, spoiler: 1400, kit: 2200, stripe: 500, tint: 250, headlight: 350, smoke: 900 };
 
 // Places on the map: letter, colour, ink, name and ring colour in the world.
